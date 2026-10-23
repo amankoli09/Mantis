@@ -8,6 +8,7 @@ import { initCommand } from './commands/init.js';
 import { baselineCreateCommand, baselinePruneCommand } from './commands/baseline.js';
 import { auditCommand } from './commands/audit.js';
 import { exportCommand } from './commands/export.js';
+import { checkSpecCommand } from './commands/check-spec.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -135,6 +136,25 @@ export function createCli(): Command {
     .option('--title <title>', 'Override collection/specification title')
     .action(async (targetPath: string, options) => {
       const exitCode = await exportCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('check-spec')
+    .description('Compare an OpenAPI 3.x specification file against the codebase')
+    .argument('<specFile>', 'Path to OpenAPI specification file (JSON or YAML)')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--json', 'Output findings as JSON')
+    .option('--markdown', 'Output findings as Markdown report')
+    .option('--out <file>', 'Write output to designated file path')
+    .option('--fail-on <severity>', 'Fail exit threshold (error, warning, info)')
+    .option('--baseline <file>', 'Custom baseline file path (default: .mantis/baseline.json)')
+    .option('--no-baseline', 'Do not filter findings using baseline')
+    .option('--server-base-path <url>', 'Override or specify OpenAPI server base path')
+    .action(async (specFile: string, targetPath: string, options) => {
+      const exitCode = await checkSpecCommand(specFile, targetPath, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }

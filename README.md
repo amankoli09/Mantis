@@ -108,6 +108,7 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 - 📋 **[Baselines & Suppressions](docs/baseline.md)**: 5-step legacy adoption workflow, deterministic fingerprinting, and suppression rules.
 - 🔍 **[Auth & Exposure Audit](docs/audit.md)**: Route protection review lists, middleware ordering pitfalls, intended-public configuration, and CI gating.
 - 📦 **[Exporting API Maps](docs/export.md)**: Export scanned APIs to Postman Collection v2.1, .http, and OpenAPI 3.0 without vendor lock-in.
+- 📐 **[OpenAPI Spec Verification](docs/check-spec.md)**: Compare OpenAPI 3.x specifications against Express codebase AST without sending network traffic.
 - 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0010).
 - 🚀 **[Packaging & Releasing](docs/releasing.md)**: Monorepo bundling architecture, smoke testing, and owner's manual publishing checklist.
 - 📜 **[Changelog](CHANGELOG.md)**: Release history and version updates.

@@ -1,0 +1,128 @@
+[
+  {
+    "ruleId": "MT-S001",
+    "severity": "warning",
+    "confidence": "high",
+    "confidenceReason": "Route implemented in Express codebase is completely missing from the OpenAPI specification",
+    "endpointId": "GET /api/internal/debug",
+    "message": "Endpoint \"GET /api/internal/debug\" is implemented in code but not documented in OpenAPI spec",
+    "evidence": {
+      "request": {
+        "method": "GET",
+        "path": "/api/internal/debug"
+      },
+      "response": {
+        "bodySnippet": "Route implemented in code but missing from OpenAPI paths"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/app/app.js",
+      "line": 37
+    }
+  },
+  {
+    "ruleId": "MT-S002",
+    "severity": "warning",
+    "confidence": "high",
+    "confidenceReason": "Route declared in OpenAPI specification has no matching implementation in the Express codebase",
+    "endpointId": "DELETE /api/legacy/cleanup",
+    "message": "Endpoint \"DELETE /api/legacy/cleanup\" is declared in OpenAPI spec but not implemented in code",
+    "evidence": {
+      "request": {
+        "method": "DELETE",
+        "path": "/api/legacy/cleanup"
+      },
+      "response": {
+        "bodySnippet": "Path declared in OpenAPI specification has no matching route in code"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/openapi.yaml",
+      "line": 46
+    }
+  },
+  {
+    "ruleId": "MT-S003",
+    "severity": "error",
+    "confidence": "high",
+    "confidenceReason": "Path exists in both specification and codebase, but HTTP methods disagree",
+    "endpointId": "PUT /api/users/:id",
+    "message": "Method mismatch on path \"/api/users/:id\": OpenAPI spec defines PUT, but code implements PATCH",
+    "evidence": {
+      "request": {
+        "method": "PUT",
+        "path": "/api/users/:id"
+      },
+      "response": {
+        "bodySnippet": "Spec defines PUT while code implements PATCH"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/app/app.js",
+      "line": 23
+    }
+  },
+  {
+    "ruleId": "MT-S004",
+    "severity": "warning",
+    "confidence": "high",
+    "confidenceReason": "Parameter marked as required in OpenAPI specification is never referenced or accessed in Express handler",
+    "endpointId": "GET /api/items",
+    "message": "Parameter \"filter\" is required by OpenAPI spec on \"GET /api/items\", but is never read in code",
+    "evidence": {
+      "request": {
+        "method": "GET",
+        "path": "/api/items"
+      },
+      "response": {
+        "bodySnippet": "Required parameter \"filter\" (query) not accessed in handler"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/app/app.js",
+      "line": 15
+    }
+  },
+  {
+    "ruleId": "MT-S005",
+    "severity": "warning",
+    "confidence": "high",
+    "confidenceReason": "Parameter accessed by Express handler is not documented in OpenAPI operation parameters or requestBody schema",
+    "endpointId": "GET /api/items",
+    "message": "Parameter \"category\" is read in code on \"GET /api/items\", but is not listed in OpenAPI spec",
+    "evidence": {
+      "request": {
+        "method": "GET",
+        "path": "/api/items"
+      },
+      "response": {
+        "bodySnippet": "Parameter \"category\" read in code but omitted from OpenAPI spec"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/app/app.js",
+      "line": 16
+    }
+  },
+  {
+    "ruleId": "MT-S006",
+    "severity": "error",
+    "confidence": "high",
+    "confidenceReason": "OpenAPI specification defines security requirements, but no authentication middleware or evidence was found in route handler chain",
+    "endpointId": "POST /api/articles",
+    "message": "OpenAPI spec declares \"POST /api/articles\" as secured, but no authentication evidence was found in code",
+    "evidence": {
+      "request": {
+        "method": "POST",
+        "path": "/api/articles"
+      },
+      "response": {
+        "bodySnippet": "Spec declares security schemes [bearerAuth] but handler has no auth middleware"
+      }
+    },
+    "source": {
+      "file": "fixtures/check-spec/app/app.js",
+      "line": 31
+    }
+  }
+]

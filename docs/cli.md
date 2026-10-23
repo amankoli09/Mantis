@@ -297,6 +297,43 @@ pnpm mantis export ./backend --format openapi --out ./openapi.json
 
 ---
 
+### 9. `mantis check-spec <specFile> [path]`
+
+Statically compares an OpenAPI 3.x specification file (JSON or YAML) against an Express codebase, identifying missing routes, stale routes, method mismatches, unread required parameters, undocumented code parameters, and unsecured endpoints. 100% static: performs zero network calls. See [docs/check-spec.md](check-spec.md) for full details and examples.
+
+```bash
+# Compare spec against current directory
+pnpm mantis check-spec openapi.yaml
+
+# Output GitHub Markdown report for PRs
+pnpm mantis check-spec openapi.yaml --markdown
+
+# Output machine-readable JSON
+pnpm mantis check-spec openapi.yaml --json
+
+# Fail CI only if errors are found
+pnpm mantis check-spec openapi.yaml --fail-on error
+```
+
+#### Arguments:
+
+- `<specFile>`: Path to OpenAPI specification file (JSON or YAML).
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--json` | Output machine-readable JSON format. |
+| `--markdown` | Output GitHub-flavored Markdown report. |
+| `--out <file>` | Path to destination output file (safely validated). |
+| `--fail-on <severity>` | Fail exit code threshold (`error`, `warning`, `info`). |
+| `--baseline <file>` | Custom baseline file to suppress accepted legacy findings. |
+| `--no-baseline` | Bypass baseline filtering and report all discrepancies. |
+| `--server-base-path <url>` | Override or specify OpenAPI server base path. |
+
+---
+
 ## Continuous Integration (CI / CD) Recipes
 
 ### GitHub Actions Workflow

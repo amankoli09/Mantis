@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: Check Spec Test API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Service healthy
+  /api/items:
+    get:
+      summary: List items
+      parameters:
+        - name: filter
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Items list
+  /api/users/{id}:
+    put:
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: User updated
+  /api/articles:
+    post:
+      summary: Create article
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Article created
+  /api/legacy/cleanup:
+    delete:
+      summary: Legacy cleanup route
+      responses:
+        '200':
+          description: Cleaned up
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

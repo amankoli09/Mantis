@@ -1,0 +1,9 @@
+{
+  "name": "check-spec-fixture",
+  "version": "1.0.0",
+  "description": "Express app fixture for mantis check-spec OpenAPI comparison testing",
+  "main": "app.js",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
