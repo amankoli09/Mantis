@@ -1,0 +1,86 @@
+{
+  "summary": {
+    "total": 9,
+    "withAuthEvidence": 4,
+    "noAuthEvidenceFound": 5,
+    "reviewFirst": 2,
+    "intendedPublic": 2,
+    "otherNoEvidence": 1
+  },
+  "reviewFirst": [
+    {
+      "id": "DELETE /api/unsecured/records/:id",
+      "method": "DELETE",
+      "path": "/api/unsecured/records/:id",
+      "effect": "destructive",
+      "status": "no evidence found",
+      "pitfall": "sibling router mounted without auth middleware"
+    },
+    {
+      "id": "POST /api/early-webhook",
+      "method": "POST",
+      "path": "/api/early-webhook",
+      "effect": "write",
+      "status": "no evidence found",
+      "pitfall": "registered before auth middleware in the same router"
+    }
+  ],
+  "intendedPublic": [
+    {
+      "id": "GET /health",
+      "method": "GET",
+      "path": "/health",
+      "effect": "read",
+      "status": "no evidence found",
+      "reason": "Public service liveness and health probe"
+    },
+    {
+      "id": "POST /auth/login",
+      "method": "POST",
+      "path": "/auth/login",
+      "effect": "write",
+      "status": "no evidence found",
+      "reason": "Public user authentication and token exchange"
+    }
+  ],
+  "noAuthEvidence": [
+    {
+      "id": "GET /api/unsecured/feed",
+      "method": "GET",
+      "path": "/api/unsecured/feed",
+      "effect": "read",
+      "status": "no evidence found",
+      "pitfall": "sibling router mounted without auth middleware"
+    }
+  ],
+  "withAuthEvidence": [
+    {
+      "id": "GET /api/profile",
+      "method": "GET",
+      "path": "/api/profile",
+      "effect": "read",
+      "authType": "bearer"
+    },
+    {
+      "id": "GET /api/secured/items",
+      "method": "GET",
+      "path": "/api/secured/items",
+      "effect": "read",
+      "authType": "bearer"
+    },
+    {
+      "id": "POST /api/secured/items",
+      "method": "POST",
+      "path": "/api/secured/items",
+      "effect": "write",
+      "authType": "bearer"
+    },
+    {
+      "id": "PUT /api/profile",
+      "method": "PUT",
+      "path": "/api/profile",
+      "effect": "write",
+      "authType": "bearer"
+    }
+  ]
+}

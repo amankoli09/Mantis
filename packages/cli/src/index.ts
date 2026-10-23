@@ -13,6 +13,7 @@ export * from './commands/test.js';
 export * from './commands/report.js';
 export * from './commands/init.js';
 export * from './commands/baseline.js';
+export * from './commands/audit.js';
 export * from './cli.js';
 
 // Determine if this file is the execution entrypoint

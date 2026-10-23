@@ -6,6 +6,7 @@ import { reportCommand } from './commands/report.js';
 import { diffCommand } from './commands/diff.js';
 import { initCommand } from './commands/init.js';
 import { baselineCreateCommand, baselinePruneCommand } from './commands/baseline.js';
+import { auditCommand } from './commands/audit.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -102,6 +103,22 @@ export function createCli(): Command {
     .option('--out <file>', 'Custom configuration output file path')
     .action(async (options) => {
       const exitCode = await initCommand(options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('audit')
+    .description('Statically audit API endpoints and middleware authentication chains')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--config <file>', 'Path to custom mantis.config.json configuration file')
+    .option('--json', 'Output report as machine-readable JSON')
+    .option('--markdown', 'Output report as Markdown')
+    .option('--out <file>', 'Write audit report to designated file path')
+    .option('--fail-on <condition>', 'Fail with exit code 1 if condition is met (e.g. review-first)')
+    .action(async (targetPath: string, options) => {
+      const exitCode = await auditCommand(targetPath, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }
