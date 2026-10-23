@@ -442,6 +442,119 @@
 </tr>
 </tbody></table></div>
 <h2 id="commands" class="docs-heading"><a href="#commands" class="anchor-link" aria-hidden="true">#</a> Commands</h2>
+<h3 id="mantis-audit-path" class="docs-heading"><a href="#mantis-audit-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis audit [path]</code></h3>
+<p class="docs-p">Statically audit API endpoints and middleware authentication chains</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>path</code></td>
+<td>Path to backend application root directory</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--config &lt;file&gt;</code></td>
+<td>Path to custom mantis.config.json configuration file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--fail-on &lt;condition&gt;</code></td>
+<td>Fail with exit code 1 if condition is met (e.g. review-first)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Output report as machine-readable JSON</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--markdown</code></td>
+<td>Output report as Markdown</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--out &lt;file&gt;</code></td>
+<td>Write audit report to designated file path</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h3 id="mantis-baseline" class="docs-heading"><a href="#mantis-baseline" class="anchor-link" aria-hidden="true">#</a> <code>mantis baseline</code></h3>
+<p class="docs-p">Manage baselines of accepted legacy findings and diagnostics</p>
+<h3 id="mantis-check-spec-specfile-path" class="docs-heading"><a href="#mantis-check-spec-specfile-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis check-spec &lt;specFile&gt; [path]</code></h3>
+<p class="docs-p">Compare an OpenAPI 3.x specification file against the codebase</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>specFile</code></td>
+<td>Path to OpenAPI specification file (JSON or YAML)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>path</code></td>
+<td>Path to backend application root directory</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--baseline &lt;file&gt;</code></td>
+<td>Custom baseline file path (default: .mantis/baseline.json)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--fail-on &lt;severity&gt;</code></td>
+<td>Fail exit threshold (error, warning, info)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Output findings as JSON</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--markdown</code></td>
+<td>Output findings as Markdown report</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--no-baseline</code></td>
+<td>Do not filter findings using baseline</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--out &lt;file&gt;</code></td>
+<td>Write output to designated file path</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--server-base-path &lt;url&gt;</code></td>
+<td>Override or specify OpenAPI server base path</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
 <h3 id="mantis-diff-filea-fileb" class="docs-heading"><a href="#mantis-diff-filea-fileb" class="anchor-link" aria-hidden="true">#</a> <code>mantis diff &lt;fileA&gt; &lt;fileB&gt;</code></h3>
 <p class="docs-p">Compare two ApiModels or two Reports</p>
 <h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
@@ -470,6 +583,11 @@
 <th>Default</th>
 </tr></thead><tbody>
 <tr>
+<td><code>--html</code></td>
+<td>Output standalone HTML Diff Report</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--json</code></td>
 <td>Output Diff JSON</td>
 <td>-</td>
@@ -477,6 +595,49 @@
 <tr>
 <td><code>--out &lt;file&gt;</code></td>
 <td>Write output to file</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
+<h3 id="mantis-export-path" class="docs-heading"><a href="#mantis-export-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis export [path]</code></h3>
+<p class="docs-p">Export scanned API map to Postman Collection v2.1, .http, or OpenAPI 3.0 specification</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>path</code></td>
+<td>Path to backend application root directory</td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--base-url &lt;url&gt;</code></td>
+<td>Override target API base URL</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--format &lt;format&gt;</code></td>
+<td>Export format (postman, http, openapi)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--out &lt;file&gt;</code></td>
+<td>Write exported artifact to designated file path</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--title &lt;title&gt;</code></td>
+<td>Override collection/specification title</td>
 <td>-</td>
 </tr>
 </tbody></table></div>
@@ -493,6 +654,54 @@
 <td><code>--out &lt;file&gt;</code></td>
 <td>Custom configuration output file path</td>
 <td>-</td>
+</tr>
+</tbody></table></div>
+<h3 id="mantis-pin-targetorsubcommand-extraarg" class="docs-heading"><a href="#mantis-pin-targetorsubcommand-extraarg" class="anchor-link" aria-hidden="true">#</a> <code>mantis pin [targetOrSubcommand] [extraArg]</code></h3>
+<p class="docs-p">Pin a finding as a permanent regression test, or manage existing pins</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>targetOrSubcommand</code></td>
+<td></td>
+<td>No</td>
+</tr>
+<tr>
+<td><code>extraArg</code></td>
+<td></td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--all</code></td>
+<td>Pin all findings in session</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--json</code></td>
+<td>Output as JSON</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--session &lt;file&gt;</code></td>
+<td>Session or report JSON file containing findings</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--state &lt;state&gt;</code></td>
+<td>Initial pin state (failing or fixed)</td>
+<td><code>&quot;failing&quot;</code></td>
 </tr>
 </tbody></table></div>
 <h3 id="mantis-report-session" class="docs-heading"><a href="#mantis-report-session" class="anchor-link" aria-hidden="true">#</a> <code>mantis report [session]</code></h3>
@@ -561,8 +770,18 @@
 <th>Default</th>
 </tr></thead><tbody>
 <tr>
+<td><code>--baseline &lt;file&gt;</code></td>
+<td>Custom baseline file path (default: .mantis/baseline.json)</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--json</code></td>
 <td>Output raw ApiModel JSON</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--no-baseline</code></td>
+<td>Do not filter findings using baseline</td>
 <td>-</td>
 </tr>
 <tr>
@@ -624,6 +843,11 @@
 <td>-</td>
 </tr>
 <tr>
+<td><code>--baseline &lt;file&gt;</code></td>
+<td>Custom baseline file path (default: .mantis/baseline.json)</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--config &lt;file&gt;</code></td>
 <td>Path to mantis.config.json</td>
 <td>-</td>
@@ -654,8 +878,18 @@
 <td><code>&quot;medium&quot;</code></td>
 </tr>
 <tr>
+<td><code>--no-baseline</code></td>
+<td>Do not filter findings using baseline</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--out &lt;file&gt;</code></td>
 <td>Write output to file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--pins</code></td>
+<td>Replay regression pins from .mantis/pins/ and report regressions</td>
 <td>-</td>
 </tr>
 <tr>

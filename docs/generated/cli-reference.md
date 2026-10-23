@@ -23,6 +23,53 @@ Mantis — Evidence-backed API Model extractor and safety-first runtime test eng
 
 ## Commands
 
+### `mantis audit [path]`
+
+Statically audit API endpoints and middleware authentication chains
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `path` | Path to backend application root directory | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--config <file>` | Path to custom mantis.config.json configuration file | - |
+| `--fail-on <condition>` | Fail with exit code 1 if condition is met (e.g. review-first) | - |
+| `--json` | Output report as machine-readable JSON | - |
+| `--markdown` | Output report as Markdown | - |
+| `--out <file>` | Write audit report to designated file path | - |
+
+### `mantis baseline`
+
+Manage baselines of accepted legacy findings and diagnostics
+
+### `mantis check-spec <specFile> [path]`
+
+Compare an OpenAPI 3.x specification file against the codebase
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `specFile` | Path to OpenAPI specification file (JSON or YAML) | Yes |
+| `path` | Path to backend application root directory | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--baseline <file>` | Custom baseline file path (default: .mantis/baseline.json) | - |
+| `--fail-on <severity>` | Fail exit threshold (error, warning, info) | - |
+| `--json` | Output findings as JSON | - |
+| `--markdown` | Output findings as Markdown report | - |
+| `--no-baseline` | Do not filter findings using baseline | - |
+| `--out <file>` | Write output to designated file path | - |
+| `--server-base-path <url>` | Override or specify OpenAPI server base path | - |
+
 ### `mantis diff <fileA> <fileB>`
 
 Compare two ApiModels or two Reports
@@ -38,8 +85,28 @@ Compare two ApiModels or two Reports
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--html` | Output standalone HTML Diff Report | - |
 | `--json` | Output Diff JSON | - |
 | `--out <file>` | Write output to file | - |
+
+### `mantis export [path]`
+
+Export scanned API map to Postman Collection v2.1, .http, or OpenAPI 3.0 specification
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `path` | Path to backend application root directory | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--base-url <url>` | Override target API base URL | - |
+| `--format <format>` | Export format (postman, http, openapi) | - |
+| `--out <file>` | Write exported artifact to designated file path | - |
+| `--title <title>` | Override collection/specification title | - |
 
 ### `mantis init`
 
@@ -50,6 +117,26 @@ Generate starter mantis.config.json configuration
 | Option | Description | Default |
 | :--- | :--- | :--- |
 | `--out <file>` | Custom configuration output file path | - |
+
+### `mantis pin [targetOrSubcommand] [extraArg]`
+
+Pin a finding as a permanent regression test, or manage existing pins
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `targetOrSubcommand` |  | No |
+| `extraArg` |  | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--all` | Pin all findings in session | - |
+| `--json` | Output as JSON | - |
+| `--session <file>` | Session or report JSON file containing findings | - |
+| `--state <state>` | Initial pin state (failing or fixed) | `"failing"` |
 
 ### `mantis report [session]`
 
@@ -84,7 +171,9 @@ Statically scan an Express codebase and produce an ApiModel
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--baseline <file>` | Custom baseline file path (default: .mantis/baseline.json) | - |
 | `--json` | Output raw ApiModel JSON | - |
+| `--no-baseline` | Do not filter findings using baseline | - |
 | `--openapi` | Export OpenAPI 3.0 specification JSON | - |
 | `--out <file>` | Write output to file | - |
 | `--verbose` | Show detailed parameter types and provenances | - |
@@ -107,12 +196,15 @@ Execute safe runtime tests against target API
 | `--allow-remote` | Allow testing non-local URLs | - |
 | `--allow-write` | Permit write mutation effects | - |
 | `--base-url <url>` | Override target API base URL | - |
+| `--baseline <file>` | Custom baseline file path (default: .mantis/baseline.json) | - |
 | `--config <file>` | Path to mantis.config.json | - |
 | `--dry-run` | Generate test plan and exit without sending HTTP requests | - |
 | `--fail-on <severity>` | Fail exit threshold (error, warning, info) | - |
 | `--html` | Output standalone HTML Report | - |
 | `--json` | Output Report JSON | - |
 | `--min-confidence <level>` | Minimum finding confidence to report (low, medium, high) | `"medium"` |
+| `--no-baseline` | Do not filter findings using baseline | - |
 | `--out <file>` | Write output to file | - |
+| `--pins` | Replay regression pins from .mantis/pins/ and report regressions | - |
 | `--yes` | Confirm destructive executions without prompting | - |
 
