@@ -2,6 +2,51 @@
 
 This document tracks all day-by-day work, architecture decisions, testing results, and feature additions across the Mantis project.
 
+## 📅 2026-10-23 — M3-08: Self-Contained HTML Report (`mantis report --html`, `mantis test --html`, `mantis diff --html`)
+
+### 🎯 Goal
+
+Generate completely self-contained, offline single-file HTML reports from test sessions, reports, and diffs with inline CSS and strict CSP. Support light/dark themes with high-contrast accessibility (WCAG 2.1 AA/AAA), real-time client-side search and filtering across method/confidence/effect/status, inspectable endpoint provenance and redacted evidence, diff visualization, and zero network calls with zero `eval`. Enforce a file size budget (< 2 MB for 500 endpoints).
+
+### 🛠️ Work Done
+
+- **Core HTML Generator (`@mantis/core`)**:
+  - Implemented `escapeHtml` and `safeJsonForHtml` in `packages/core/src/report/html-escape.ts` for ironclad XSS defense.
+  - Implemented `generateHtmlReport()` in `packages/core/src/report/html-report.ts`:
+    - Strict Content Security Policy (`default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; connect-src 'none';`).
+    - Zero `eval()`, zero inline event attributes; all DOM interaction wired programmatically via `addEventListener`.
+    - Light and dark themes matching the Mantis landing page aesthetic, with OS `prefers-color-scheme` detection and manual toggle button.
+    - Interactive endpoints table with real-time search and filter pills (Method, Confidence, Effect, Status) with live count indicator.
+    - Expandable endpoint provenance (file, line, mount chain, params) and redacted HTTP exchange (method, URL, headers, body, response status).
+    - Diagnostics section (`MT-P001`, `MT-R001`, `MT-R002`, `MT-R003`, `MT-I001`).
+    - Diff view for `mantis diff --html` displaying added/removed endpoints and introduced/resolved findings.
+    - Embedded raw JSON in `<script id="mantis-report-data" type="application/json">`.
+- **CLI Commands Integration (`@mantis/cli`)**:
+  - `mantis test [path]`: passes model and filtered report to HTML generator when `--html` is provided.
+  - `mantis report [session]`: outputs HTML report when `--html` is provided.
+  - `mantis diff <fileA> <fileB>`: added `--html` option supporting both `ReportDiff` and `ApiModelDiff`.
+- **Tests & Quality Verification**:
+  - Headless browser validation using `jsdom` with all network connections blocked: verified filtering, searching, theme toggling, and XSS immunity against hostile fixtures.
+  - File size budget test: verified 500-endpoint report stays under 2048 KB (generated size: ~1.5 MB).
+  - WCAG 2.1 AA/AAA contrast and accessibility compliance tests.
+  - Integration tests in `packages/cli/tests/diff.test.ts` and `packages/cli/tests/test.test.ts`.
+- **Documentation**:
+  - Authored `docs/html-report.md`.
+  - Updated `docs/cli.md` (Sections 2, 3, 4), `README.md`, `packages/cli/README.md`, and `docs/STATUS.md`.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 53 test files passed (603/603 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm check:branding` | Verify clean repository branding        | ✅ PASS | Clean branding verified                          |
+| `pnpm check:secrets`  | Verify zero leaked secrets in output | ✅ PASS | 0 leaked tokens across all outputs               |
+| `pnpm pack:smoke`| Smoke test and tarball verification      | ✅ PASS | Whitelist, budget, and publint/attw passed       |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
 ---
 
 ## 📅 2026-10-23 — M3-07: OpenAPI Spec Check (`mantis check-spec`)

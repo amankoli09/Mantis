@@ -218,4 +218,30 @@ describe('mantis diff', () => {
     expect(exitCode).toBe(2);
     expect(stderrChunks.join('\n')).toContain('Error:');
   });
+
+  it('compares two reports with --html and writes HTML diff report to file with --out', async () => {
+    const reportA = path.join(tempDir, 'reportA.json');
+    const reportB = path.join(tempDir, 'reportB.json');
+    await fs.writeFile(reportA, JSON.stringify(baseReport, null, 2), 'utf-8');
+    await fs.writeFile(reportB, JSON.stringify(regressedReport, null, 2), 'utf-8');
+
+    const htmlOut = path.join(tempDir, 'diff-report.html');
+    const exitCode = await runCli([
+      'node',
+      'mantis',
+      'diff',
+      reportA,
+      reportB,
+      '--html',
+      '--out',
+      htmlOut,
+    ]);
+
+    expect(exitCode).toBe(1);
+    const content = await fs.readFile(htmlOut, 'utf-8');
+    expect(content).toContain('<!DOCTYPE html>');
+    expect(content).toContain('Diff View');
+    expect(content).toContain('! NEW FINDING');
+    expect(content).toContain('DELETE /users/:id');
+  });
 });

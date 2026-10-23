@@ -165,15 +165,17 @@ pnpm mantis diff baseline-model.json current-model.json
 
 #### Options:
 
-| Flag           | Description                                       |
-| :------------- | :------------------------------------------------ |
-| `--json`       | Output diff comparison in structured JSON format. |
-| `--out <file>` | Write diff output to designated file path.        |
+| Flag           | Description                                                        |
+| :------------- | :----------------------------------------------------------------- |
+| `--json`       | Output diff comparison in structured JSON format.                  |
+| `--html`       | Output diff comparison as standalone visual HTML report.           |
+| `--out <file>` | Write diff output to designated file path.                         |
 
 #### Example:
 
 ```bash
-pnpm mantis diff baseline-report.json latest-report.json
+# Compare two test runs and generate an interactive HTML report
+pnpm mantis diff baseline-report.json latest-report.json --html --out diff.html
 ```
 
 ---

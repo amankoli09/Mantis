@@ -66,4 +66,9 @@ export * from './spec/parser.js';
 export * from './spec/checker.js';
 export * from './spec/formatters.js';
 
+// Self-contained HTML Report
+export * from './report/html-types.js';
+export * from './report/html-escape.js';
+export * from './report/html-report.js';
+
 

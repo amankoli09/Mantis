@@ -91,6 +91,7 @@ export function createCli(): Command {
     .argument('<fileA>', 'Baseline ApiModel or Report JSON')
     .argument('<fileB>', 'Target ApiModel or Report JSON')
     .option('--json', 'Output Diff JSON')
+    .option('--html', 'Output standalone HTML Diff Report')
     .option('--out <file>', 'Write output to file')
     .action(async (fileA: string, fileB: string, options) => {
       const exitCode = await diffCommand(fileA, fileB, options);
