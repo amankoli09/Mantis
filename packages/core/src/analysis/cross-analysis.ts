@@ -3,6 +3,7 @@ import type { Endpoint } from '../schema/endpoint.js';
 import type { RunnerConfig } from '../schema/runner.js';
 import type { TestResult, Finding } from '../schema/test-engine.js';
 import type { TestRunnerEngine } from '../plugins/types.js';
+import { CROSS_ANALYSIS_RULES } from '../schema/finding-rules.js';
 
 export interface CrossAnalysisOptions {
   model: ApiModel;
@@ -90,10 +91,11 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
 
         const reqHeaders = extractSemanticHeaders(baselineResult.request.headers);
         const resHeaders = extractSemanticHeaders(baselineResult.response?.headers);
+        const ruleDef = CROSS_ANALYSIS_RULES['route-in-code-404-live'];
 
         findings.push({
-          ruleId: 'route-in-code-404-live',
-          severity: 'warning',
+          ruleId: ruleDef.ruleId,
+          severity: ruleDef.defaultSeverity,
           endpointId: endpoint.id,
           message: `Endpoint "${endpoint.id}" defined in code returned 404 Not Found at runtime`,
           evidence: {
@@ -115,7 +117,7 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
             file: endpoint.provenance.filePath,
             line: endpoint.provenance.line,
           },
-          confidence: 'high',
+          confidence: ruleDef.defaultConfidence,
           confidenceReason: `Endpoint "${endpoint.id}" statically defined in code returned 404 across all runtime probe executions`,
         });
       }
@@ -148,9 +150,10 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
 
         if (probeResult.response && probeResult.response.status !== 404) {
           const resHeaders = extractSemanticHeaders(probeResult.response.headers);
+          const ruleDef = CROSS_ANALYSIS_RULES['live-route-not-in-code'];
           findings.push({
-            ruleId: 'live-route-not-in-code',
-            severity: 'warning',
+            ruleId: ruleDef.ruleId,
+            severity: ruleDef.defaultSeverity,
             endpointId: `GET ${probePath}`,
             message: `Live route responded at "${probePath}" (HTTP ${probeResult.response.status}), but was not found in static code analysis`,
             evidence: {
@@ -171,7 +174,7 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
               file: model.project?.root || 'mantis.config.json',
               line: 1,
             },
-            confidence: 'high',
+            confidence: ruleDef.defaultConfidence,
             confidenceReason: `Live HTTP probe succeeded with HTTP ${probeResult.response.status}, but route pattern "${probePath}" is absent from static source model`,
           });
         }
@@ -224,10 +227,11 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
             if (ep) {
               const reqHeaders = extractSemanticHeaders(result.request.headers);
               const resHeaders = extractSemanticHeaders(result.response?.headers);
+              const ruleDef = CROSS_ANALYSIS_RULES['consistency/status-code-deviation'];
 
               findings.push({
-                ruleId: 'consistency/status-code-deviation',
-                severity: 'info',
+                ruleId: ruleDef.ruleId,
+                severity: ruleDef.defaultSeverity,
                 endpointId: epId,
                 message: `Endpoint "${epId}" returned HTTP ${status} for ${genId}, differing from dominant HTTP ${dominantStatus} across the API`,
                 evidence: {
@@ -249,7 +253,7 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
                   file: ep.provenance.filePath,
                   line: ep.provenance.line,
                 },
-                confidence: 'medium',
+                confidence: ruleDef.defaultConfidence,
                 confidenceReason: `Endpoint "${epId}" returned HTTP ${status} for ${genId}, differing from dominant HTTP ${dominantStatus} across sibling routes`,
               });
             }
@@ -301,10 +305,11 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
           if (ep) {
             const reqHeaders = extractSemanticHeaders(result.request.headers);
             const resHeaders = extractSemanticHeaders(result.response?.headers);
+            const ruleDef = CROSS_ANALYSIS_RULES['consistency/error-response-shape'];
 
             findings.push({
-              ruleId: 'consistency/error-response-shape',
-              severity: 'info',
+              ruleId: ruleDef.ruleId,
+              severity: ruleDef.defaultSeverity,
               endpointId: epId,
               message: `Endpoint "${epId}" returned error response shape with keys [${shape}], differing from dominant shape [${dominantShape}] across the API`,
               evidence: {
@@ -326,7 +331,7 @@ export async function runCrossAnalysis(options: CrossAnalysisOptions): Promise<F
                 file: ep.provenance.filePath,
                 line: ep.provenance.line,
               },
-              confidence: 'medium',
+              confidence: ruleDef.defaultConfidence,
               confidenceReason: `Endpoint "${epId}" returned error response shape with keys [${shape}], differing from dominant shape [${dominantShape}] across the API`,
             });
           }

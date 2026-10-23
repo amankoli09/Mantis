@@ -21,9 +21,27 @@ function extractSemanticHeaders(headers?: Record<string, string>): Record<string
   return Object.keys(result).length > 0 ? result : undefined;
 }
 
+export const NO_5XX_ON_BAD_INPUT_RULE = {
+  ruleId: 'no-5xx-on-bad-input',
+  category: 'Robustness',
+  defaultSeverity: 'error',
+  defaultConfidence: 'high',
+  description:
+    'Server returned HTTP 5xx in response to synthesized invalid input instead of 4xx.',
+} as const;
+
+export const SERVER_ERROR_ON_VALID_INPUT_RULE = {
+  ruleId: 'server-error-on-valid-input',
+  category: 'Reliability',
+  defaultSeverity: 'warning',
+  defaultConfidence: 'low',
+  description: 'Server returned HTTP 5xx on a presumed-valid baseline request.',
+} as const;
+
 export const no5xxOnBadInputOracle: OraclePlugin = {
   id: 'no-5xx-on-bad-input',
   name: 'No 5xx on Bad Input Oracle',
+  rules: [NO_5XX_ON_BAD_INPUT_RULE, SERVER_ERROR_ON_VALID_INPUT_RULE],
   judge(testCase: TestCase, result: ExecutionResult, endpoint: Endpoint): Finding[] {
     const status = result.response?.status;
     if (status === undefined || status < 500) {
@@ -60,10 +78,11 @@ export const no5xxOnBadInputOracle: OraclePlugin = {
     }
 
     if (testCase.expectedBehavior === 'should-reject') {
+      const ruleDef = NO_5XX_ON_BAD_INPUT_RULE;
       return [
         {
-          ruleId: 'no-5xx-on-bad-input',
-          severity: 'error',
+          ruleId: ruleDef.ruleId,
+          severity: ruleDef.defaultSeverity,
           endpointId: endpoint.id,
           message: `Expected 4xx for invalid input, but server responded with ${status}`,
           evidence: {
@@ -75,17 +94,18 @@ export const no5xxOnBadInputOracle: OraclePlugin = {
             line: endpoint.provenance.line,
             ...(fieldProvenance ? { fieldProvenance } : {}),
           },
-          confidence: 'high',
+          confidence: ruleDef.defaultConfidence,
           confidenceReason: `Server returned HTTP ${status} for invalid input test case, violating 4xx client-error contract`,
         },
       ];
     }
 
     // 5xx on baseline input is a weaker claim since our guessed input may be incomplete/invalid
+    const baselineRuleDef = SERVER_ERROR_ON_VALID_INPUT_RULE;
     return [
       {
-        ruleId: 'server-error-on-valid-input',
-        severity: 'warning',
+        ruleId: baselineRuleDef.ruleId,
+        severity: baselineRuleDef.defaultSeverity,
         endpointId: endpoint.id,
         message: `Server responded with ${status} on presumed valid baseline request`,
         evidence: {
@@ -96,7 +116,7 @@ export const no5xxOnBadInputOracle: OraclePlugin = {
           file: endpoint.provenance.filePath,
           line: endpoint.provenance.line,
         },
-        confidence: 'low',
+        confidence: baselineRuleDef.defaultConfidence,
         confidenceReason: `Server returned HTTP ${status} on presumed valid baseline request, indicating an unhandled server failure`,
       },
     ];

@@ -68,9 +68,7 @@ export function FooterSection() {
               <ul className="footer-link-list">
                 <li>
                   <Link
-                    href="https://github.com/amankoli09/Mantis"
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="/docs/"
                     className="footer-nav-link"
                   >
                     Documentation

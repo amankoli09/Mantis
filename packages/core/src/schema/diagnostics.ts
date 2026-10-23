@@ -32,6 +32,7 @@ export interface DiagnosticDefinition<P = Record<string, unknown>> {
   code: DiagnosticCode;
   defaultSeverity: DiagnosticSeverity;
   title: string;
+  description: string;
   template: (params: P) => string;
 }
 
@@ -50,6 +51,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-P001',
     defaultSeverity: 'error',
     title: 'Parse Error',
+    description: 'Syntax or parse error encountered by Babel parser; file is safely skipped.',
     template: (params: { file: string; reason: string }) =>
       `Failed to parse file "${params.file}": ${params.reason}`,
   },
@@ -57,6 +59,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-R001',
     defaultSeverity: 'warning',
     title: 'Unresolved Import',
+    description: 'Imported router or controller file path cannot be resolved on disk.',
     template: (params: { importPath: string; sourceFile: string }) =>
       `Could not resolve import "${params.importPath}" from "${params.sourceFile}"`,
   },
@@ -64,6 +67,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-R002',
     defaultSeverity: 'warning',
     title: 'Unresolved Router Mount',
+    description: 'Router mount target cannot be resolved or forms a cyclic mount dependency.',
     template: (params: { mountPath: string; routerIdentifier?: string }) =>
       `Could not resolve router mounted at "${params.mountPath}"${params.routerIdentifier ? ` for identifier "${params.routerIdentifier}"` : ''}`,
   },
@@ -71,6 +75,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-R003',
     defaultSeverity: 'info',
     title: 'Dynamic Path',
+    description: 'Route path uses dynamic runtime expression (template, function, or variable).',
     template: (params: { rawExpression: string }) =>
       `Route path uses dynamic runtime expression: ${params.rawExpression}`,
   },
@@ -78,6 +83,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-R004',
     defaultSeverity: 'warning',
     title: 'Unmounted Router',
+    description: 'Router is declared with routes but is never mounted to the application graph.',
     template: (params: { routerIdentifier: string }) =>
       `Router "${params.routerIdentifier}" is declared but never mounted to the application`,
   },
@@ -85,6 +91,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-I001',
     defaultSeverity: 'info',
     title: 'Unresolved Handler',
+    description: 'Route handler expression could not be statically resolved.',
     template: (params: { handlerName?: string; reason?: string }) =>
       `Route handler could not be statically resolved${params.handlerName ? `: ${params.handlerName}` : ''}${params.reason ? ` (${params.reason})` : ''}`,
   },
@@ -92,6 +99,7 @@ export const DIAGNOSTICS_REGISTRY = {
     code: 'MT-I002',
     defaultSeverity: 'info',
     title: 'Unresolved Middleware',
+    description: 'Middleware expression could not be statically resolved.',
     template: (params: { middlewareName?: string; reason?: string }) =>
       `Middleware could not be statically resolved${params.middlewareName ? `: ${params.middlewareName}` : ''}${params.reason ? ` (${params.reason})` : ''}`,
   },

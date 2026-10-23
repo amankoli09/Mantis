@@ -160,4 +160,3 @@ describe('OpenAPI 3.0 Exporter', () => {
     expect(doc.info.description).toContain('MT-R003');
   });
 });
-

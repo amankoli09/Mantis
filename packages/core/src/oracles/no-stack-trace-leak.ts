@@ -33,6 +33,16 @@ const STACK_TRACE_PATTERNS = [
 export const noStackTraceLeakOracle: OraclePlugin = {
   id: 'no-stack-trace-leak',
   name: 'No Stack Trace Leak Oracle',
+  rules: [
+    {
+      ruleId: 'no-stack-trace-leak',
+      category: 'Security',
+      defaultSeverity: 'warning',
+      defaultConfidence: 'high',
+      description:
+        'Response body leaked internal call stacks, source lines, or module frame paths.',
+    },
+  ],
   judge(testCase: TestCase, result: ExecutionResult, endpoint: Endpoint): Finding[] {
     const body = result.response?.body;
     if (!body || typeof body !== 'string') {
@@ -46,11 +56,12 @@ export const noStackTraceLeakOracle: OraclePlugin = {
 
     const requestHeaders = extractSemanticHeaders(testCase.request.headers);
     const responseHeaders = extractSemanticHeaders(result.response?.headers);
+    const ruleDef = noStackTraceLeakOracle.rules![0];
 
     return [
       {
-        ruleId: 'no-stack-trace-leak',
-        severity: 'warning',
+        ruleId: ruleDef.ruleId,
+        severity: ruleDef.defaultSeverity,
         endpointId: endpoint.id,
         message: 'Response body contains stack trace or debug leak',
         evidence: {
@@ -70,7 +81,7 @@ export const noStackTraceLeakOracle: OraclePlugin = {
           file: endpoint.provenance.filePath,
           line: endpoint.provenance.line,
         },
-        confidence: 'high',
+        confidence: ruleDef.defaultConfidence,
         confidenceReason:
           'Response body leaked execution stack trace frames indicating unhandled error disclosure',
       },

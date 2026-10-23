@@ -25,9 +25,7 @@ export function AlphaCtaSection() {
                 View on GitHub
               </Link>
               <Link
-                href="https://github.com/amankoli09/Mantis#readme"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/docs/"
                 className="alpha-cta-link"
               >
                 Read the docs
