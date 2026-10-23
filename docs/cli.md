@@ -101,6 +101,7 @@ pnpm mantis test ./backend --base-url http://127.0.0.1:3000
 | `--out <file>`             | Write output to the designated file path.                                                                                                                                 |
 | `--baseline <file>`        | Custom baseline JSON file to suppress known findings (defaults to `.mantis/baseline.json`).                                                                              |
 | `--no-baseline`            | Disable baseline filtering and report all findings.                                                                                                                       |
+| `--pins`                   | Replay permanent regression pins from `.mantis/pins/` and report regressions.                                                                                             |
 
 #### Examples:
 
@@ -117,6 +118,9 @@ pnpm mantis test ./fixtures/simple \
   --min-confidence high \
   --fail-on error \
   --html --out mantis-report.html
+
+# 4. Replay committed regression pins in CI
+pnpm mantis test --pins --base-url http://127.0.0.1:3000
 ```
 
 ---
@@ -333,6 +337,42 @@ pnpm mantis check-spec openapi.yaml --fail-on error
 | `--baseline <file>` | Custom baseline file to suppress accepted legacy findings. |
 | `--no-baseline` | Bypass baseline filtering and report all discrepancies. |
 | `--server-base-path <url>` | Override or specify OpenAPI server base path. |
+
+---
+
+### 10. `mantis pin [findingId]`
+
+Freezes a finding from runtime testing into a permanent, replayable regression test committed to Git (`.mantis/pins/<fingerprint>.json`).
+
+```bash
+# Pin finding by fingerprint from latest session
+pnpm mantis pin b5c16d71ed97021a
+
+# List all committed regression pins
+pnpm mantis pin list
+
+# Prune pins that have been verified as fixed
+pnpm mantis pin prune
+
+# Remove a specific pin
+pnpm mantis pin remove b5c16d71ed97021a
+```
+
+#### Arguments:
+
+- `[findingId]`: Fingerprint or identifier of the finding to pin.
+- `[subcommand]`: `list`, `prune`, `remove <fingerprint>`.
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--session <file>` | Path to specific recorded session or report JSON file. |
+| `--all` | Pin all findings from the designated session. |
+| `--json` | Output pin list in machine-readable JSON format. |
+| `--state <state>` | Initial pin state (`failing` or `fixed`). |
+
+> **Secret Redaction**: Pins committed to Git strictly sanitize all authorization credentials, cookies, and secret payload values, replacing them with template references (e.g. `{{AUTH_TOKEN}}`).
 
 ---
 

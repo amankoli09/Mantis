@@ -6,7 +6,7 @@ import type { OraclePlugin } from '../plugins/types.js';
 function extractPath(urlStr: string): string {
   try {
     const parsed = new URL(urlStr);
-    return parsed.pathname;
+    return parsed.pathname + parsed.search;
   } catch {
     return urlStr;
   }

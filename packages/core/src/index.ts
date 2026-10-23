@@ -71,4 +71,7 @@ export * from './report/html-types.js';
 export * from './report/html-escape.js';
 export * from './report/html-report.js';
 
+// Regression Pins
+export * from './pins/index.js';
+
 

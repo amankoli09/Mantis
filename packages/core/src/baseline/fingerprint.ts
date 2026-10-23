@@ -61,7 +61,13 @@ function extractDeterministicHeaders(
  */
 export function computeEvidenceHash(evidence: FindingEvidence): string {
   const normalizedReqPath = extractPathOnly(evidence.request.path);
-  const normalizedReqBody = evidence.request.body ? evidence.request.body.trim() : '';
+  const rawBody = evidence.request.body;
+  const normalizedReqBody =
+    typeof rawBody === 'string'
+      ? rawBody.trim()
+      : rawBody !== undefined && rawBody !== null
+        ? JSON.stringify(rawBody)
+        : '';
   const reqHeaders = extractDeterministicHeaders(evidence.request.headers);
 
   const resStatus = evidence.response?.status ?? null;
