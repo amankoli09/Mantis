@@ -11,3 +11,5 @@ benchmarks/.clones
 .next
 out
 .env*.local
+.bin
+.pnpm-store

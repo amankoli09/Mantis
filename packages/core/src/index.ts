@@ -26,6 +26,7 @@ export * from './schema/runner.js';
 
 // Test Engine Schemas & Validation
 export * from './schema/test-engine.js';
+export * from './schema/finding-rules.js';
 
 // Plugin Interfaces
 export * from './plugins/types.js';

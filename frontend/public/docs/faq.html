@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Mantis Documentation</title>
+  <meta name="description" content="Official documentation for Mantis, the evidence-backed API model extractor and runtime contract testing tool for Node.js and Express.">
+  <link rel="icon" type="image/png" href="/assets/logos/mantislogo.png">
+  <style>
+    :root {
+      --bg: #090a0f;
+      --bg-surface: #12151f;
+      --bg-card: #181d2c;
+      --border: #22293e;
+      --border-accent: #3b82f6;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #22c55e;
+      --accent-glow: rgba(34, 197, 94, 0.15);
+      --link: #60a5fa;
+      --link-hover: #93c5fd;
+      --code-bg: #0d111a;
+      --code-border: #1e2536;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      font-size: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Top Navigation Header */
+    .site-header {
+      background: rgba(9, 10, 15, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 1.5rem;
+      height: 64px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand-badge {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      letter-spacing: 0.05em;
+    }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    .header-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .header-link:hover {
+      color: var(--text);
+    }
+
+    /* Main Docs Container */
+    .docs-layout {
+      display: flex;
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Sidebar Navigation */
+    .docs-sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      padding: 2rem 1rem;
+      position: sticky;
+      top: 64px;
+      height: calc(100vh - 64px);
+      overflow-y: auto;
+    }
+
+    .search-box {
+      margin-bottom: 1.5rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      color: var(--text);
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--border-accent);
+    }
+
+    .nav-section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-dim);
+      margin-bottom: 0.5rem;
+      padding-left: 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
+      margin-bottom: 2px;
+    }
+
+    .nav-item:hover {
+      background: var(--bg-surface);
+      color: var(--text);
+    }
+
+    .nav-item.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Content Area */
+    .docs-content {
+      flex: 1;
+      padding: 2.5rem 3.5rem;
+      max-width: 920px;
+      overflow-wrap: break-word;
+    }
+
+    .docs-heading {
+      color: var(--text);
+      margin-top: 2.5rem;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+      position: relative;
+    }
+
+    h1.docs-heading { font-size: 2.25rem; margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+    h2.docs-heading { font-size: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; margin-top: 2rem; }
+    h3.docs-heading { font-size: 1.2rem; margin-top: 1.5rem; }
+    h4.docs-heading { font-size: 1.05rem; }
+
+    .anchor-link {
+      opacity: 0;
+      text-decoration: none;
+      color: var(--text-dim);
+      margin-right: 4px;
+      transition: opacity 0.15s;
+    }
+
+    .docs-heading:hover .anchor-link {
+      opacity: 1;
+    }
+
+    .docs-p {
+      margin-bottom: 1.25rem;
+      color: #cbd5e1;
+    }
+
+    .docs-list {
+      margin-bottom: 1.25rem;
+      padding-left: 1.5rem;
+      color: #cbd5e1;
+    }
+
+    .docs-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    .docs-ordered-item {
+      margin-bottom: 0.5rem;
+      color: #cbd5e1;
+    }
+
+    .step-num {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .docs-callout {
+      background: var(--bg-surface);
+      border-left: 4px solid var(--accent);
+      padding: 1rem 1.25rem;
+      border-radius: 0 8px 8px 0;
+      margin: 1.5rem 0;
+      color: #cbd5e1;
+    }
+
+    .docs-divider {
+      border: 0;
+      height: 1px;
+      background: var(--border);
+      margin: 2rem 0;
+    }
+
+    /* Tables */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.875rem;
+    }
+
+    .docs-table th, .docs-table td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .docs-table th {
+      background: var(--bg-surface);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .docs-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .docs-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    /* Code blocks */
+    .code-wrapper {
+      background: var(--code-bg);
+      border: 1px solid var(--code-border);
+      border-radius: 8px;
+      margin: 1.25rem 0;
+      overflow: hidden;
+    }
+
+    .code-header {
+      background: #111622;
+      padding: 4px 12px;
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      color: var(--text-dim);
+      border-bottom: 1px solid var(--code-border);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    pre {
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.875em;
+    }
+
+    p code, td code, li code {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #93c5fd;
+    }
+
+    a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+      color: var(--link-hover);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-dim);
+      margin-top: auto;
+    }
+
+    @media (max-width: 900px) {
+      .docs-layout { flex-direction: column; }
+      .docs-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 1rem;
+      }
+      .docs-content { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a href="index.html" class="brand-group">
+      <span>Mantis</span>
+      <span class="brand-badge">Docs</span>
+    </a>
+    <div class="header-links">
+      <a href="compare.html" class="header-link">Mantis vs Postman</a>
+      <a href="https://github.com/amankoli1206/Mantis" target="_blank" rel="noopener noreferrer" class="header-link">GitHub</a>
+    </div>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar">
+      <div class="search-box">
+        <input type="text" id="filter-input" class="search-input" placeholder="Filter pages..." aria-label="Filter documentation pages" />
+      </div>
+      <nav aria-label="Documentation Navigation">
+        <div class="nav-section-title">Documentation</div>
+        <ul id="nav-list" class="nav-list">
+          <li><a href="index.html" class="nav-item ">Quick Start</a></li>
+<li><a href="how-scanning-works.html" class="nav-item ">How Scanning Works</a></li>
+<li><a href="safety-model.html" class="nav-item ">Safety Model</a></li>
+<li><a href="configuration.html" class="nav-item ">Configuration</a></li>
+<li><a href="cli-reference.html" class="nav-item ">CLI Reference</a></li>
+<li><a href="findings-and-rules.html" class="nav-item ">Findings and Rule Reference</a></li>
+<li><a href="troubleshooting.html" class="nav-item ">Troubleshooting</a></li>
+<li><a href="faq.html" class="nav-item active">FAQ</a></li>
+<li><a href="known-limitations.html" class="nav-item ">Known Limitations</a></li>
+<li><a href="compare.html" class="nav-item ">Compare — Mantis and Postman</a></li>
+        </ul>
+      </nav>
+    </aside>
+
+    <main class="docs-content">
+      <h1 id="frequently-asked-questions-faq" class="docs-heading"><a href="#frequently-asked-questions-faq" class="anchor-link" aria-hidden="true">#</a> Frequently Asked Questions (FAQ)</h1>
+<p class="docs-p">Answers to common questions regarding Mantis&#039;s architecture, philosophy, and practical usage.</p>
+<hr class="docs-divider" />
+<h2 id="1-what-is-mantis" class="docs-heading"><a href="#1-what-is-mantis" class="anchor-link" aria-hidden="true">#</a> 1. What is Mantis?</h2>
+<p class="docs-p">Mantis is an automated, framework-agnostic static analysis security and testing tool for backend REST APIs. It parses your backend source code into an Abstract Syntax Tree (AST), constructs a deterministic <strong>API Model</strong> of all endpoints, parameters, and authentication requirements, and executes safe contract tests against the running server.</p>
+<p class="docs-p">When an endpoint fails a contract test, Mantis pinpoints the exact file and line number in your codebase where the unhandled error occurred.</p>
+<hr class="docs-divider" />
+<h2 id="2-does-mantis-require-an-openapi-swagger-specification" class="docs-heading"><a href="#2-does-mantis-require-an-openapi-swagger-specification" class="anchor-link" aria-hidden="true">#</a> 2. Does Mantis require an OpenAPI / Swagger specification?</h2>
+<p class="docs-p"><strong>No.</strong> Mantis is designed specifically for codebases that lack OpenAPI specifications, or where specifications have drifted out of sync with real code. Mantis extracts the API Model directly from your source code.</p>
+<p class="docs-p">If you <em>need</em> an OpenAPI specification for downstream tooling, Mantis can generate and export an OpenAPI 3.0 document directly from your code via <code>mantis scan &lt;path&gt; --openapi --out openapi.json</code>.</p>
+<hr class="docs-divider" />
+<h2 id="3-does-mantis-execute-my-application-code-during-scanning" class="docs-heading"><a href="#3-does-mantis-execute-my-application-code-during-scanning" class="anchor-link" aria-hidden="true">#</a> 3. Does Mantis execute my application code during scanning?</h2>
+<p class="docs-p"><strong>Never.</strong> Static scanning uses Babel AST analysis exclusively. Mantis does not import, require, or run your application files. Database connections, listening sockets, and top-level side effects are never invoked during scanning.</p>
+<hr class="docs-divider" />
+<h2 id="4-how-does-mantis-ensure-it-wont-delete-my-database" class="docs-heading"><a href="#4-how-does-mantis-ensure-it-wont-delete-my-database" class="anchor-link" aria-hidden="true">#</a> 4. How does Mantis ensure it won&#039;t delete my database?</h2>
+<p class="docs-p">Mantis operates under a strict <strong>Safety Model</strong>:</p>
+<div class="docs-ordered-item"><span class="step-num">1.</span> By default, only endpoints classified with mutation effect <code>read</code> (such as <code>GET</code> routes) are executed.</div>
+<div class="docs-ordered-item"><span class="step-num">2.</span> <code>write</code> mutations require explicit opt-in via <code>--allow-write</code>.</div>
+<div class="docs-ordered-item"><span class="step-num">3.</span> <code>destructive</code> mutations (<code>DELETE</code>) require both <code>--allow-destructive</code> and explicit confirmation (<code>--yes</code>).</div>
+<div class="docs-ordered-item"><span class="step-num">4.</span> Endpoints with <code>unknown</code> effects or <code>uncertain</code> confidence are never executed.</div>
+<div class="docs-ordered-item"><span class="step-num">5.</span> All traffic is pinned to local loopback addresses unless <code>--allow-remote</code> is specified.</div>
+<hr class="docs-divider" />
+<h2 id="5-which-languages-and-frameworks-are-supported" class="docs-heading"><a href="#5-which-languages-and-frameworks-are-supported" class="anchor-link" aria-hidden="true">#</a> 5. Which languages and frameworks are supported?</h2>
+<p class="docs-p">In Phase 1, Mantis supports <strong>JavaScript / Node.js with Express</strong>.</p>
+<p class="docs-p">Phase 2 will introduce TypeScript type inference (via <code>ts-morph</code>) and adapters for Fastify and NestJS. The core engine (<code>@mantis/core</code>) and runner (<code>@mantis/runner</code>) are completely framework-agnostic.</p>
+<hr class="docs-divider" />
+<h2 id="6-how-does-mantis-compare-to-postman" class="docs-heading"><a href="#6-how-does-mantis-compare-to-postman" class="anchor-link" aria-hidden="true">#</a> 6. How does Mantis compare to Postman?</h2>
+<p class="docs-p">Postman is an interactive API client, collection workspace, and mock server designed for manual exploration and collaborative request authoring.</p>
+<p class="docs-p">Mantis is an automated, static-first contract tester and vulnerability engine. It automatically finds routes in your source code, plans fuzz and mutation test cases, and maps runtime failures back to source code lines.</p>
+<p class="docs-p">For a full breakdown and 5 practical use cases, see the <a href="compare.html">Mantis vs Postman Comparison</a>.</p>
+<hr class="docs-divider" />
+<h2 id="7-can-i-integrate-mantis-into-cicd-pipelines" class="docs-heading"><a href="#7-can-i-integrate-mantis-into-cicd-pipelines" class="anchor-link" aria-hidden="true">#</a> 7. Can I integrate Mantis into CI/CD pipelines?</h2>
+<p class="docs-p"><strong>Yes.</strong> Mantis is terminal-first and returns standard exit codes (<code>0</code> for clean, <code>1</code> for findings meeting the failure threshold, <code>2</code> for configuration/safety errors).</p>
+<p class="docs-p">In CI, run:</p>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test . --base-url http://127.0.0.1:3000 --fail-on error --json --out mantis-report.json</code></pre></div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p>Mantis Core &copy; 2026. Released under the MIT License. Evidence-backed API Model & Safety-first Contract Testing.</p>
+  </footer>
+
+  <script>
+    const filterInput = document.getElementById('filter-input');
+    const navList = document.getElementById('nav-list');
+    if (filterInput && navList) {
+      filterInput.addEventListener('input', (e) => {
+        const query = e.target.value.toLowerCase();
+        const items = navList.querySelectorAll('li');
+        items.forEach((item) => {
+          const text = item.textContent.toLowerCase();
+          item.style.display = text.includes(query) ? '' : 'none';
+        });
+      });
+    }
+  </script>
+</body>
+</html>

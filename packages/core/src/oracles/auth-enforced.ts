@@ -24,6 +24,16 @@ function extractSemanticHeaders(headers?: Record<string, string>): Record<string
 export const authEnforcedOracle: OraclePlugin = {
   id: 'auth-enforced',
   name: 'Authentication Enforcement Oracle',
+  rules: [
+    {
+      ruleId: 'auth-enforced',
+      category: 'Security',
+      defaultSeverity: 'error',
+      defaultConfidence: 'high',
+      description:
+        'Endpoint classified with required authentication accepted an unauthenticated request.',
+    },
+  ],
   judge(testCase: TestCase, result: ExecutionResult, endpoint: Endpoint): Finding[] {
     // Only applies to endpoints classified as requiring bearer or cookie authentication
     if (endpoint.auth.type !== 'bearer' && endpoint.auth.type !== 'cookie') {
@@ -54,14 +64,15 @@ export const authEnforcedOracle: OraclePlugin = {
 
     const requestHeaders = extractSemanticHeaders(testCase.request.headers);
     const responseHeaders = extractSemanticHeaders(result.response?.headers);
+    const ruleDef = authEnforcedOracle.rules![0];
 
-    // If endpoint confidence is uncertain, report with medium confidence
-    const confidence = endpoint.confidence === 'uncertain' ? 'medium' : 'high';
+    // If endpoint confidence is uncertain, report with medium confidence, else rule default
+    const confidence = endpoint.confidence === 'uncertain' ? 'medium' : ruleDef.defaultConfidence;
 
     return [
       {
-        ruleId: 'auth-enforced',
-        severity: 'error',
+        ruleId: ruleDef.ruleId,
+        severity: ruleDef.defaultSeverity,
         endpointId: endpoint.id,
         message: `Endpoint classified with ${endpoint.auth.type} authentication responded with HTTP ${status} without credentials`,
         evidence: {

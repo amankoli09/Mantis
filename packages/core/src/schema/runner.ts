@@ -54,18 +54,52 @@ export const ExecutionResultSchema = z.object({
 export type ExecutionResult = z.infer<typeof ExecutionResultSchema>;
 
 export const RunnerLimitsSchema = z.object({
-  timeoutMs: z.number().int().positive().default(5000),
-  maxResponseBytes: z.number().int().positive().default(1024 * 1024),
-  maxRequests: z.number().int().positive().default(50),
-  concurrency: z.number().int().positive().default(5),
-  retries: z.number().int().nonnegative().default(0),
+  timeoutMs: z
+    .number()
+    .int()
+    .positive()
+    .default(5000)
+    .describe('Maximum request duration in milliseconds before aborting.'),
+  maxResponseBytes: z
+    .number()
+    .int()
+    .positive()
+    .default(1024 * 1024)
+    .describe('Maximum response body bytes before truncating stream.'),
+  maxRequests: z
+    .number()
+    .int()
+    .positive()
+    .default(50)
+    .describe('Maximum number of HTTP requests allowed per session.'),
+  concurrency: z
+    .number()
+    .int()
+    .positive()
+    .default(5)
+    .describe('Maximum concurrent in-flight HTTP requests.'),
+  retries: z
+    .number()
+    .int()
+    .nonnegative()
+    .default(0)
+    .describe('Number of automated retries on network errors.'),
 });
 export type RunnerLimits = z.infer<typeof RunnerLimitsSchema>;
 
 export const RunnerAuthSchema = z.object({
-  header: z.string().default('Authorization'),
-  value: z.string().optional(),
-  envVar: z.string().optional(),
+  header: z
+    .string()
+    .default('Authorization')
+    .describe('Header name to attach credentials to.'),
+  value: z
+    .string()
+    .optional()
+    .describe('Static token value (prefer envVar to avoid committing secrets).'),
+  envVar: z
+    .string()
+    .optional()
+    .describe('Environment variable name holding secret token (read at runtime, redacted from reports).'),
 });
 export type RunnerAuth = z.infer<typeof RunnerAuthSchema>;
 
@@ -73,15 +107,36 @@ export const AllowedEffectSchema = z.enum(['read', 'write', 'destructive']);
 export type AllowedEffect = z.infer<typeof AllowedEffectSchema>;
 
 export const RunnerConfigSchema = z.object({
-  baseUrl: z.string().url('baseUrl must be a valid URL'),
-  auth: RunnerAuthSchema.optional(),
-  skip: z.array(z.string()).default([]),
-  allowedEffects: z.array(AllowedEffectSchema).default(['read']),
-  pathParamSamples: z.record(z.union([z.string(), z.number()])).default({}),
-  limits: RunnerLimitsSchema.default({}),
-  allowRemote: z.boolean().default(false),
-  followRedirects: z.boolean().default(false),
-  probePaths: z.array(z.string()).optional(),
+  baseUrl: z
+    .string()
+    .url('baseUrl must be a valid URL')
+    .describe('Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true.'),
+  auth: RunnerAuthSchema.optional().describe('Optional authentication credentials for authenticated test generation.'),
+  skip: z
+    .array(z.string())
+    .default([])
+    .describe('List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing.'),
+  allowedEffects: z
+    .array(AllowedEffectSchema)
+    .default(['read'])
+    .describe('Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag.'),
+  pathParamSamples: z
+    .record(z.union([z.string(), z.number()]))
+    .default({})
+    .describe('Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint.'),
+  limits: RunnerLimitsSchema.default({}).describe('Safety resource limits for request timeouts, concurrency, max response size, and retries.'),
+  allowRemote: z
+    .boolean()
+    .default(false)
+    .describe('Permit testing remote, non-loopback base URLs (disables local-only Host Guard).'),
+  followRedirects: z
+    .boolean()
+    .default(false)
+    .describe('Follow HTTP redirects. When enabled, redirects are strictly constrained to the same host.'),
+  probePaths: z
+    .array(z.string())
+    .optional()
+    .describe('List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code).'),
 });
 export type RunnerConfig = z.infer<typeof RunnerConfigSchema>;
 export type RunnerConfigInput = z.input<typeof RunnerConfigSchema>;

@@ -127,6 +127,16 @@ function findSensitivePathsAndRedact(
 export const noSensitiveFieldsOracle: OraclePlugin = {
   id: 'no-sensitive-fields',
   name: 'No Sensitive Fields Oracle',
+  rules: [
+    {
+      ruleId: 'no-sensitive-fields',
+      category: 'Security',
+      defaultSeverity: 'warning',
+      defaultConfidence: 'high',
+      description:
+        'Response JSON contained sensitive credential fields (password, secret, privatekey).',
+    },
+  ],
   judge(testCase: TestCase, result: ExecutionResult, endpoint: Endpoint): Finding[] {
     const body = result.response?.body;
     if (!body || typeof body !== 'string') {
@@ -152,11 +162,12 @@ export const noSensitiveFieldsOracle: OraclePlugin = {
 
     const requestHeaders = extractSemanticHeaders(testCase.request.headers);
     const responseHeaders = extractSemanticHeaders(result.response?.headers);
+    const ruleDef = noSensitiveFieldsOracle.rules![0];
 
     return [
       {
-        ruleId: 'no-sensitive-fields',
-        severity: 'warning',
+        ruleId: ruleDef.ruleId,
+        severity: ruleDef.defaultSeverity,
         endpointId: endpoint.id,
         message: `Response JSON contains sensitive field at path: ${sensitivePaths.join(', ')}`,
         evidence: {
@@ -176,7 +187,7 @@ export const noSensitiveFieldsOracle: OraclePlugin = {
           file: endpoint.provenance.filePath,
           line: endpoint.provenance.line,
         },
-        confidence: 'high',
+        confidence: ruleDef.defaultConfidence,
         confidenceReason: `Response JSON exposed sensitive credential field at: ${sensitivePaths.join(', ')}`,
       },
     ];

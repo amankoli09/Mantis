@@ -18,6 +18,8 @@
     "pack:smoke": "node scripts/pack-smoke.js",
     "check:branding": "node scripts/check-branding.js",
     "check:secrets": "node scripts/check-secret-leak.js",
+    "docs:build": "node scripts/build-docs.js",
+    "docs:generate": "node scripts/generate-docs.js",
     "docs:check": "node scripts/check-docs.js",
     "benchmark": "tsx scripts/run-benchmarks.ts"
   },

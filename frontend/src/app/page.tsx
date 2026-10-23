@@ -24,14 +24,19 @@ export default function HomePage() {
               />
             </Link>
 
-            <Link
-              href="https://github.com/amankoli1206/Mantis"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="nav-link"
-            >
-              GitHub
-            </Link>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+              <Link href="/docs/" className="nav-link">
+                Documentation
+              </Link>
+              <Link
+                href="https://github.com/amankoli1206/Mantis"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nav-link"
+              >
+                GitHub
+              </Link>
+            </div>
           </header>
 
           {/* Hero Section */}
