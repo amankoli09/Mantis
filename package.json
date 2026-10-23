@@ -22,9 +22,12 @@
     "benchmark": "tsx scripts/run-benchmarks.ts"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^9.20.0",
     "@types/node": "^26.6.3",
+    "ajv": "^8.20.0",
+    "ajv-draft-04": "^1.0.0",
     "eslint": "^9.20.0",
     "eslint-config-prettier": "^10.0.1",
     "mantis": "workspace:*",

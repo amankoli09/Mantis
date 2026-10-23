@@ -4,6 +4,44 @@ This document tracks all day-by-day work, architecture decisions, testing result
 
 ---
 
+## 📅 2026-10-23 — M3-06: Export to Postman, .http and OpenAPI (`mantis export`)
+
+### 🎯 Goal
+
+Implement static, zero-network API export (`mantis export --format postman|http|openapi`) writing ready-to-use collections and specifications from the scanned API map. Support Postman Collection v2.1 with folder prefixes, path variables (`:id`), and disabled placeholders; `.http` files compatible with VS Code REST Client and JetBrains HTTP Client; improved OpenAPI 3.0 specifications with path templates, parameter types, `x-mantis-confidence` and `x-mantis-source` extensions, and security evidence boundaries; visible flagging of uncertain endpoints; deterministic sorted output with zero secrets.
+
+### 🛠️ Work Done
+
+- **Golden Files First (`fixtures/nested-routers/`)**:
+  - Authored `expected.postman_collection.json` validated against official Postman Collection v2.1 JSON Schema.
+  - Authored `expected.http` with `@baseUrl`, `@authToken`, prefix section headers, source annotations, and disabled uncertain requests.
+  - Authored `expected.openapi.json` validated with `@apidevtools/swagger-parser`.
+  - Added test suite `fixtures/__tests__/export-golden-validation.test.ts` (7 tests) validating schema conformance, exact equality, and zero secrets.
+- **Exporters (`@mantis/core`)**:
+  - `exportPostman()` in `packages/core/src/export/postman.ts`: Mount prefix folders, one request per endpoint, `{{baseUrl}}` / `{{authToken}}` variables, path params as `:id` variables, inferred query and body placeholders disabled by default, source line descriptions, `[UNCERTAIN]` annotations and collection summary.
+  - `exportHttp()` in `packages/core/src/export/http.ts`: Prefix section dividers, variables at the top, request lines, headers, body templates, and disabled uncertain requests with top summary.
+  - `exportOpenApi()` in `packages/core/src/export/openapi.ts`: Improved path templating (`:id` and dynamic expressions to `{param}`), parameter typing, `x-mantis-confidence`, `x-mantis-source`, `deprecated: true` for uncertain endpoints, and security schemes only where positive auth evidence exists.
+- **CLI Command (`@mantis/cli`)**:
+  - Implemented `mantis export [path] --format <postman|http|openapi>` in `packages/cli/src/commands/export.ts`.
+  - Added support for `--out <file>` with safe path traversal resolution, `--base-url <url>`, and `--title <title>`.
+  - Validated 0 network requests executed during export (spies on HTTP, HTTPS, net, fetch).
+  - Added integration test suite `packages/cli/tests/export.test.ts` (9 tests).
+- **Documentation**:
+  - Created complete guide [docs/export.md](export.md) including import walkthroughs for Postman, Thunder Client, and VS Code REST Client.
+  - Updated `docs/cli.md` (Section 8), `README.md`, `packages/cli/README.md`, and `docs/STATUS.md`.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 49 test files passed (565/565 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
+---
+
 ## 📅 2026-10-23 — M3-05: Auth and Exposure Report (`mantis audit`)
 
 ### 🎯 Goal

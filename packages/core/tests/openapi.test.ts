@@ -110,5 +110,54 @@ describe('OpenAPI 3.0 Exporter', () => {
       scheme: 'bearer',
       bearerFormat: 'JWT',
     });
+
+    // Check extensions
+    expect(getOp?.['x-mantis-confidence']).toBe('confirmed');
+    expect(getOp?.['x-mantis-source']).toEqual({
+      filePath: 'routes.js',
+      line: 10,
+    });
+    // POST has auth none -> NO security requirement
+    expect(postOp?.security).toBeUndefined();
+  });
+
+  it('marks uncertain endpoints with deprecated: true, x-mantis-confidence, and summary in info description', () => {
+    const uncertainModel: ApiModel = {
+      modelVersion: '1.2.0',
+      project: { name: 'uncertain-api', framework: 'express', language: 'javascript', root: 'src' },
+      endpoints: [
+        {
+          id: 'GET /dynamic/<expr()>',
+          method: 'GET',
+          path: '/dynamic/<expr()>',
+          auth: { type: 'unknown' },
+          effect: 'read',
+          params: [],
+          responses: [],
+          middleware: [],
+          mountChain: [],
+          provenance: { kind: 'unresolved', filePath: 'dyn.js', line: 42, column: 5 },
+          confidence: 'uncertain',
+          confidenceReason: 'MT-R003',
+        },
+      ],
+      diagnostics: [],
+    };
+
+    const doc = exportOpenApi(uncertainModel);
+    expect(doc.paths['/dynamic/{dynamicSegment}']).toBeDefined();
+    const op = doc.paths['/dynamic/{dynamicSegment}'].get;
+    expect(op?.deprecated).toBe(true);
+    expect(op?.['x-mantis-confidence']).toBe('uncertain');
+    expect(op?.['x-mantis-confidence-reason']).toBe('MT-R003');
+    expect(op?.summary).toBe('[UNCERTAIN] GET /dynamic/<expr()>');
+    expect(op?.parameters?.[0]).toMatchObject({
+      name: 'dynamicSegment',
+      in: 'path',
+      required: true,
+    });
+    expect(doc.info.description).toContain('Uncertain Endpoints (1)');
+    expect(doc.info.description).toContain('MT-R003');
   });
 });
+

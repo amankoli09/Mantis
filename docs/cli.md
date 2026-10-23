@@ -267,6 +267,36 @@ Mantis strictly uses the phrase **"no evidence found"** (never "unprotected" or 
 
 ---
 
+### 8. `mantis export [path]`
+
+Statically exports the extracted API map into ready-to-use artifacts for request clients: Postman Collection v2.1, `.http` files (VS Code REST Client and JetBrains), and OpenAPI 3.0 specifications. See [docs/export.md](export.md) for full details.
+
+```bash
+# Export Postman Collection
+pnpm mantis export ./backend --format postman --out ./postman.json
+
+# Export .http file for VS Code REST Client
+pnpm mantis export ./backend --format http --out ./api.http
+
+# Export OpenAPI 3.0 specification
+pnpm mantis export ./backend --format openapi --out ./openapi.json
+```
+
+#### Arguments:
+
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--format <format>` | Required: `postman`, `http`, or `openapi`. |
+| `--out <file>` | Path to destination output file (safely validated). |
+| `--base-url <url>` | Override default target API base URL (`http://localhost:3000`). |
+| `--title <title>` | Override collection / specification title. |
+
+---
+
 ## Continuous Integration (CI / CD) Recipes
 
 ### GitHub Actions Workflow
