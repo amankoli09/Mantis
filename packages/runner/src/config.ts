@@ -1,10 +1,11 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { RunnerConfigSchema, type RunnerConfig } from '@mantis/core';
+import { RunnerConfigSchema, checkExpiredSuppressions, type RunnerConfig } from '@mantis/core';
 
 /**
  * Validates a raw configuration object against RunnerConfigSchema.
  * Produces clear, human-readable error messages pointing to specific invalid fields.
+ * Fails loudly on expired suppressions.
  */
 export function validateConfig(raw: unknown): RunnerConfig {
   const result = RunnerConfigSchema.safeParse(raw);
@@ -17,7 +18,26 @@ export function validateConfig(raw: unknown): RunnerConfig {
       .join('\n');
     throw new Error(`Invalid runner configuration:\n${formattedErrors}`);
   }
-  return result.data;
+
+  const config = result.data;
+
+  // Check for expired suppressions and fail loudly
+  if (config.suppressions && config.suppressions.length > 0) {
+    const { expired } = checkExpiredSuppressions(config.suppressions);
+    if (expired.length > 0) {
+      const expiredDetails = expired
+        .map((s) => {
+          const target = s.fingerprint ?? s.rule ?? s.endpoint ?? 'suppression';
+          return `  - ${target} (expired on ${s.expires}): "${s.reason}"`;
+        })
+        .join('\n');
+      throw new Error(
+        `Invalid runner configuration: Expired suppression(s) detected:\n${expiredDetails}\nExpired suppressions fail loudly and must be renewed or removed from configuration.`,
+      );
+    }
+  }
+
+  return config;
 }
 
 /**

@@ -4,6 +4,48 @@ This document tracks all day-by-day work, architecture decisions, testing result
 
 ---
 
+## 📅 2026-10-23 — M3-04: Baselines and Suppressions
+
+### 🎯 Goal
+
+Implement stable, line-drift-independent finding fingerprints (`ruleId::endpointId::evidenceHash`), deterministic `.mantis/baseline.json` storage, CLI commands (`mantis baseline create`, `mantis baseline prune`), `--baseline` / `--no-baseline` filtering in `test` and `scan`, suppression and public endpoint configuration validation, ADR 0010, and comprehensive 5-step adoption documentation.
+
+### 🛠️ Work Done
+
+- **Fingerprint Engine (`@mantis/core`)**:
+  - Implemented `computeFindingFingerprint` (`ruleId::endpointId::evidenceHash`) and `computeDiagnosticFingerprint` (`code::file::locationHash`).
+  - Evidence hashing normalizes CRLF/LF line endings, machine-specific root directories, and stack trace line/column numbers (`:line:col`).
+  - Finding fingerprints remain completely invariant to line number drift from insertions or deletions in surrounding code.
+- **Deterministic Baseline Schema & Serialization (`@mantis/core`)**:
+  - Added `BaselineSchema` with `version: 1`, `createdAt`, `updatedAt`, `findings`, and `diagnostics`.
+  - Implemented `serializeDeterministicBaseline()` using recursive key sorting and canonical fingerprint/code sorting for byte-identical reproducibility.
+- **Suppression & Public Endpoint Config Schemas (`@mantis/core`, `@mantis/runner`)**:
+  - Added `SuppressionSchema` requiring `reason` (`min(1)`), supporting `ruleId`, `endpointId`, `fingerprint`, and ISO 8601 `expires`.
+  - Added `PublicEndpointSchema` (`endpointId`, optional `reason`) for intentional unauthenticated route exposure tracking.
+  - Implemented loud configuration failures when suppression reasons are omitted or suppressions have expired (`checkExpiredSuppressions`).
+- **Baseline Filtering & Stale Detection (`@mantis/core`)**:
+  - Implemented `filterFindings()` and `filterDiagnostics()` to separate active findings from baselined/suppressed ones.
+  - Detects stale baseline entries when previously baselined fingerprints no longer match any active findings.
+- **CLI Subcommands & Options (`@mantis/cli`)**:
+  - Implemented `mantis baseline create [path]` and `mantis baseline prune [path]`.
+  - Added `--baseline <file>` and `--no-baseline` options to `mantis test` and `mantis scan`.
+  - Added stale baseline warnings to test summary and updated exit code semantics so baselined findings allow clean CI exits.
+- **Documentation & Architecture Decisions**:
+  - Authored [ADR 0010](decisions/0010-baseline-fingerprint-and-suppression-design.md) detailing fingerprint structure, drift tolerance, and suppression lifecycles.
+  - Authored [docs/baseline.md](baseline.md) outlining the 5-step adoption flow and CLI commands.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 43 test files passed (533/533 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
+---
+
 ## 📅 2026-10-01 — Step 4: Express Detection & Deterministic File Walking
 
 ### 🎯 Goal

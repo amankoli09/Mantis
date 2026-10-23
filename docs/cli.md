@@ -50,12 +50,14 @@ pnpm mantis scan ./backend
 
 #### Options:
 
-| Flag           | Description                                                                         |
-| :------------- | :---------------------------------------------------------------------------------- |
-| `--json`       | Output raw JSON conforming to the `ApiModel` schema (`v1.2.0`).                     |
-| `--openapi`    | Export an OpenAPI 3.0 specification JSON generated from the static model.           |
-| `--out <file>` | Write terminal output, JSON, or OpenAPI spec to the designated file.                |
-| `--verbose`    | Display detailed parameter inference types, locations, and source line provenances. |
+| Flag                | Description                                                                         |
+| :------------------ | :---------------------------------------------------------------------------------- |
+| `--json`            | Output raw JSON conforming to the `ApiModel` schema (`v1.2.0`).                     |
+| `--openapi`         | Export an OpenAPI 3.0 specification JSON generated from the static model.           |
+| `--out <file>`      | Write terminal output, JSON, or OpenAPI spec to the designated file.                |
+| `--verbose`         | Display detailed parameter inference types, locations, and source line provenances. |
+| `--baseline <file>` | Custom baseline JSON file to suppress known diagnostics (defaults to `.mantis/baseline.json`). |
+| `--no-baseline`     | Disable baseline filtering and report all diagnostics.                              |
 
 #### Example:
 
@@ -97,6 +99,8 @@ pnpm mantis test ./backend --base-url http://127.0.0.1:3000
 | `--json`                   | Output machine-readable `Report` JSON.                                                                                                                                    |
 | `--html`                   | Output standalone, zero-dependency HTML report.                                                                                                                           |
 | `--out <file>`             | Write output to the designated file path.                                                                                                                                 |
+| `--baseline <file>`        | Custom baseline JSON file to suppress known findings (defaults to `.mantis/baseline.json`).                                                                              |
+| `--no-baseline`            | Disable baseline filtering and report all findings.                                                                                                                       |
 
 #### Examples:
 
@@ -189,6 +193,50 @@ pnpm mantis init
 | `--out <file>` | Designate a custom configuration file path (defaults to `./mantis.config.json`). |
 
 > **Atomic Safety Guarantee**: `mantis init` uses the atomic file creation flag (`wx`) and **refuses to overwrite** an existing configuration file, exiting with code 2 to prevent accidental data loss.
+
+---
+
+### 6. `mantis baseline <create|prune> [path]`
+
+Manages finding and diagnostic baselines (`.mantis/baseline.json`) to adopt Mantis on existing legacy codebases without blocking CI on pre-existing issues. See [docs/baseline.md](baseline.md) for the complete 5-step adoption guide and ADR 0010 for fingerprint design.
+
+#### Subcommands:
+
+##### `mantis baseline create [path]`
+
+Runs static scanning and runtime contract tests, captures current findings and diagnostics, and serializes a deterministic, sorted `.mantis/baseline.json` file.
+
+```bash
+pnpm mantis baseline create ./backend --base-url http://127.0.0.1:3000
+```
+
+###### Options:
+
+| Flag                  | Description                                                                                          |
+| :-------------------- | :--------------------------------------------------------------------------------------------------- |
+| `--config <file>`     | Custom configuration file path (defaults to `./mantis.config.json`).                                 |
+| `--base-url <url>`    | Target API base URL for runtime testing.                                                             |
+| `--out <file>`        | Custom output baseline file path (defaults to `<path>/.mantis/baseline.json`).                       |
+| `--allow-write`       | Permit executing `write` mutation endpoints (`POST`, `PUT`, `PATCH`).                                 |
+| `--allow-destructive` | Permit executing `destructive` mutation endpoints (`DELETE`).                                        |
+| `--allow-remote`      | Permit testing non-loopback URLs.                                                                    |
+| `--yes`               | Automatically confirm destructive executions without interactive prompting.                          |
+
+##### `mantis baseline prune [path]`
+
+Identifies stale entries in `.mantis/baseline.json` that are now fixed and removes them to prevent baseline bloat.
+
+```bash
+pnpm mantis baseline prune ./backend --base-url http://127.0.0.1:3000
+```
+
+###### Options:
+
+| Flag               | Description                                                                                   |
+| :----------------- | :-------------------------------------------------------------------------------------------- |
+| `--config <file>`  | Custom configuration file path.                                                               |
+| `--base-url <url>` | Target API base URL for runtime testing.                                                      |
+| `--file <file>`    | Baseline JSON file path to prune (defaults to `<path>/.mantis/baseline.json`).                |
 
 ---
 

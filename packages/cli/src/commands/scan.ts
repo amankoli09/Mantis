@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { exportOpenApi } from '@mantis/core';
+import { exportOpenApi, filterDiagnostics, parseBaseline, type Baseline } from '@mantis/core';
 import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import { formatScanTerminal } from '../ui/formatters.js';
@@ -10,6 +10,8 @@ export interface ScanCliOptions {
   openapi?: boolean;
   out?: string;
   verbose?: boolean;
+  noBaseline?: boolean;
+  baseline?: string;
 }
 
 /**
@@ -58,7 +60,26 @@ export async function scanCommand(
   // 2. Run static scan
   const model = await scanProject(resolvedPath);
 
-  // 3. Output results
+  // 3. Filter diagnostics against baseline (unless --no-baseline is specified)
+  let baselinedDiagnosticsCount = 0;
+  const isBaselineDisabled = options.noBaseline === true || (options.baseline as unknown) === false;
+  if (!isBaselineDisabled) {
+    const customPath = typeof options.baseline === 'string' ? options.baseline : undefined;
+    const baselineCandidate = customPath
+      ? resolveSafeOutputPath(customPath)
+      : path.join(resolvedPath, '.mantis', 'baseline.json');
+    try {
+      const rawBaseline = await fs.readFile(baselineCandidate, 'utf8');
+      const baseline: Baseline = parseBaseline(rawBaseline);
+      const filterResult = filterDiagnostics(model.diagnostics, baseline, [], resolvedPath);
+      model.diagnostics = filterResult.activeDiagnostics;
+      baselinedDiagnosticsCount = filterResult.baselinedDiagnostics.length;
+    } catch {
+      // Baseline does not exist or is unreadable; proceed with no baseline
+    }
+  }
+
+  // 4. Output results
   if (options.openapi) {
     const openApiSpec = exportOpenApi(model);
     const jsonOutput = JSON.stringify(openApiSpec, null, 2);
@@ -82,7 +103,11 @@ export async function scanCommand(
     return 0;
   }
 
-  const formatted = formatScanTerminal(model, { verbose: options.verbose });
+  let formatted = formatScanTerminal(model, { verbose: options.verbose });
+  if (baselinedDiagnosticsCount > 0) {
+    formatted += `\n\nℹ ${baselinedDiagnosticsCount} diagnostic(s) suppressed by baseline (run with --no-baseline to report all).`;
+  }
+
   if (options.out) {
     await fs.writeFile(safeOutPath!, formatted, 'utf-8');
     console.log(`Scan summary written to ${options.out}`);

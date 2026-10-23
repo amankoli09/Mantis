@@ -72,6 +72,50 @@ export type RunnerAuth = z.infer<typeof RunnerAuthSchema>;
 export const AllowedEffectSchema = z.enum(['read', 'write', 'destructive']);
 export type AllowedEffect = z.infer<typeof AllowedEffectSchema>;
 
+export const SuppressionSchema = z.object({
+  rule: z.string().optional(),
+  endpoint: z.string().optional(),
+  fingerprint: z.string().optional(),
+  reason: z
+    .string({ required_error: 'Suppression reason is required' })
+    .min(1, 'Suppression reason is required'),
+  expires: z.string().optional(),
+});
+export type Suppression = z.infer<typeof SuppressionSchema>;
+
+export const PublicEndpointSchema = z.object({
+  endpoint: z.string().min(1, 'Endpoint identifier is required'),
+  reason: z.string().min(1, 'Public endpoint reason is required'),
+});
+export type PublicEndpoint = z.infer<typeof PublicEndpointSchema>;
+
+/**
+ * Checks a list of suppressions for any that have expired past the given date.
+ */
+export function checkExpiredSuppressions(
+  suppressions: Suppression[],
+  now: Date = new Date(),
+): { expired: Suppression[]; valid: Suppression[] } {
+  const expired: Suppression[] = [];
+  const valid: Suppression[] = [];
+
+  for (const s of suppressions) {
+    if (s.expires) {
+      const expDate = new Date(s.expires);
+      if (isNaN(expDate.getTime())) {
+        throw new Error(`Invalid expiration date format for suppression: "${s.expires}"`);
+      }
+      if (expDate.getTime() < now.getTime()) {
+        expired.push(s);
+        continue;
+      }
+    }
+    valid.push(s);
+  }
+
+  return { expired, valid };
+}
+
 export const RunnerConfigSchema = z.object({
   baseUrl: z.string().url('baseUrl must be a valid URL'),
   auth: RunnerAuthSchema.optional(),
@@ -82,6 +126,8 @@ export const RunnerConfigSchema = z.object({
   allowRemote: z.boolean().default(false),
   followRedirects: z.boolean().default(false),
   probePaths: z.array(z.string()).optional(),
+  suppressions: z.array(SuppressionSchema).optional(),
+  public: z.array(z.union([z.string(), PublicEndpointSchema])).optional(),
 });
 export type RunnerConfig = z.infer<typeof RunnerConfigSchema>;
 export type RunnerConfigInput = z.input<typeof RunnerConfigSchema>;

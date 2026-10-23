@@ -46,3 +46,9 @@ export * from './analysis/cross-analysis.js';
 
 // Exporters
 export * from './export/openapi.js';
+
+// Baselines, Fingerprints & Suppressions
+export * from './baseline/schema.js';
+export * from './baseline/fingerprint.js';
+export * from './baseline/filter.js';
+
