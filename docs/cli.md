@@ -240,6 +240,33 @@ pnpm mantis baseline prune ./backend --base-url http://127.0.0.1:3000
 
 ---
 
+### 7. `mantis audit [path]`
+
+Performs a purely static security audit of API route exposure and middleware authentication chains without sending any network requests. Produces an actionable pre-release review list highlighting mutating endpoints with no auth evidence found. See [docs/audit.md](audit.md) for the complete reference.
+
+```bash
+pnpm mantis audit ./backend
+```
+
+#### Arguments:
+
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag                    | Description                                                                                     |
+| :---------------------- | :---------------------------------------------------------------------------------------------- |
+| `--config <file>`       | Path to custom `mantis.config.json` configuration file.                                         |
+| `--json`                | Output audit report as machine-readable JSON.                                                   |
+| `--markdown`            | Output audit report as GitHub-flavored Markdown linking each entry to source file and line.     |
+| `--out <file>`          | Write audit report to designated file path.                                                     |
+| `--fail-on <condition>` | Gate CI pipeline; currently supports `review-first` (exits 1 if review-first list is non-empty). |
+
+#### Wording Guarantee:
+Mantis strictly uses the phrase **"no evidence found"** (never "unprotected" or "has no auth") to describe endpoints lacking positive authentication evidence, avoiding overclaims regarding upstream gateways or proxy authenticators.
+
+---
+
 ## Continuous Integration (CI / CD) Recipes
 
 ### GitHub Actions Workflow

@@ -52,3 +52,9 @@ export * from './baseline/schema.js';
 export * from './baseline/fingerprint.js';
 export * from './baseline/filter.js';
 
+// Auth & Exposure Audit
+export * from './audit/types.js';
+export * from './audit/analyzer.js';
+export * from './audit/formatters.js';
+
+

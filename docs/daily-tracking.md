@@ -4,6 +4,45 @@ This document tracks all day-by-day work, architecture decisions, testing result
 
 ---
 
+## 📅 2026-10-23 — M3-05: Auth and Exposure Report (`mantis audit`)
+
+### 🎯 Goal
+
+Implement static, zero-network security audit (`mantis audit`) categorizing API endpoints into review lists: endpoints with positive auth evidence, endpoints with no auth evidence found, "review first" mutating endpoints, and intended-public endpoints configured with reasons. Detect middleware ordering pitfalls (routes before auth, unprotected sibling routers), enforce strict "no evidence found" wording, and provide terminal, JSON, and Markdown formats with `--fail-on review-first` CI gating.
+
+### 🛠️ Work Done
+
+- **Audit Core Engine (`@mantis/core`)**:
+  - Implemented `analyzeAuthAudit(model, config)` in `packages/core/src/audit/analyzer.ts`.
+  - Classifies endpoints into 4 groups: `reviewFirst` (mutating endpoints with no auth evidence), `intendedPublic` (configured in `mantis.config.json` with documented reason), `noAuthEvidence` (read-only endpoints with no auth evidence), and `withAuthEvidence`.
+  - Detects ordering pitfalls: `before-middleware` (route declared before `app.use(auth)`) and `sibling-router-without-auth` (sibling router mounted without auth middleware).
+  - Enforced strict language invariants: no output ever says an endpoint "has no auth" or is "unprotected"; every line states "no evidence found".
+- **Formatters (`@mantis/core`)**:
+  - Implemented `formatAuditTerminal`, `formatAuditMarkdown`, and `formatAuditJson` in `packages/core/src/audit/formatters.ts`.
+- **CLI Command (`@mantis/cli`)**:
+  - Implemented `mantis audit [path]` in `packages/cli/src/commands/audit.ts`.
+  - Added support for `--config <file>`, `--json`, `--markdown`, `--out <file>`, and `--fail-on review-first` (exits 1 if review-first list is non-empty).
+  - Confirmed 0 network calls executed during audit (asserted by HTTP/net/fetch spies).
+- **Fixtures & Tests**:
+  - Created `fixtures/auth-audit` covering all 4 exposure cases (protected, before-middleware, sibling-router, no evidence) and expected audit golden file `expected.audit.json` written before the code.
+  - Added unit test suite `packages/core/tests/audit.test.ts` (4 tests).
+  - Added CLI integration test suite `packages/cli/tests/audit.test.ts` (7 tests).
+- **Documentation**:
+  - Created `docs/audit.md` complete guide.
+  - Updated `docs/cli.md`, `README.md`, `packages/cli/README.md`, `docs/STATUS.md`.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 45 test files passed (544/544 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
+---
+
 ## 📅 2026-10-23 — M3-04: Baselines and Suppressions
 
 ### 🎯 Goal
