@@ -298,7 +298,7 @@ export async function testCommand(
 
   // 11. Print / Write Report Output
   if (options.html) {
-    const htmlOutput = generateHtmlReport(filteredReport);
+    const htmlOutput = generateHtmlReport({ report: filteredReport, model });
     if (options.out) {
       await fs.writeFile(safeOutPath!, htmlOutput, 'utf-8');
       console.log(`Report written to ${options.out}`);
