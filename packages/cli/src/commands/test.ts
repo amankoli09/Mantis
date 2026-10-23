@@ -9,10 +9,22 @@ import {
   type Report,
   type Session,
   type Baseline,
+  type RequestPlan,
+  type ExecutionResult,
   planTests,
   runTests,
   filterFindings,
   parseBaseline,
+  loadAllPins,
+  savePin,
+  findMatchingEndpoint,
+  checkPinSafety,
+  evaluatePinReplay,
+  formatPinsTerminal,
+  formatPinsJson,
+  computePinSummary,
+  type PinReplayResult,
+  type RegressionPin,
 } from '@mantis/core';
 import {
   loadConfig,
@@ -21,6 +33,8 @@ import {
   resolveSafeOutputPath,
   createTestRunner,
   saveSession,
+  executeRequest,
+  redactExecutionResult,
 } from '@mantis/runner';
 import { formatTestTerminal, formatTestBanner } from '../ui/formatters.js';
 import { generateHtmlReport } from '../ui/html-report.js';
@@ -40,6 +54,7 @@ export interface TestCliOptions {
   minConfidence?: 'low' | 'medium' | 'high';
   noBaseline?: boolean;
   baseline?: string;
+  pins?: boolean;
 }
 
 async function promptDestructiveConfirmation(): Promise<boolean> {
@@ -192,6 +207,163 @@ export async function testCommand(
   } catch (err) {
     console.error(`Error scanning target: ${(err as Error).message}`);
     return 2;
+  }
+
+  // 5b. Regression Pins Replay Mode (--pins)
+  if (options.pins) {
+    const pins = await loadAllPins(resolvedTarget);
+    if (pins.length === 0) {
+      console.log('No regression pins found in .mantis/pins/.\nRun "mantis pin <finding-id>" to pin a finding.');
+      return 0;
+    }
+
+    const allowWrite = Boolean(options.allowWrite || config.allowedEffects.includes('write'));
+    const allowDestructive = Boolean(options.allowDestructive || config.allowedEffects.includes('destructive'));
+
+    if (options.dryRun) {
+      const plannedReplays = pins.map((pin: RegressionPin) => {
+        const matched = findMatchingEndpoint(pin, model);
+        if (!matched) {
+          return { pin: pin.fingerprint, endpointId: pin.endpointId, status: 'changed (endpoint missing)' };
+        }
+        const safety = checkPinSafety(matched, { allowWrite, allowDestructive });
+        if (!safety.allowed) {
+          return { pin: pin.fingerprint, endpointId: pin.endpointId, status: `skipped (${safety.skipReason})` };
+        }
+        return {
+          pin: pin.fingerprint,
+          endpointId: pin.endpointId,
+          status: 'planned',
+          method: pin.request.method,
+          path: pin.request.path,
+        };
+      });
+
+      if (options.json) {
+        const output = JSON.stringify({ dryRun: true, pins: plannedReplays }, null, 2);
+        if (options.out) {
+          await fs.writeFile(safeOutPath!, output, 'utf-8');
+        } else {
+          console.log(output);
+        }
+      } else {
+        console.log(`\n📌 Mantis Regression Pins — Dry Run (${pins.length} pins)\n`);
+        for (const p of plannedReplays) {
+          console.log(`  - [${p.pin}] ${p.endpointId}: ${p.status}`);
+        }
+        console.log('\nDry run complete: 0 HTTP requests sent.');
+      }
+      return 0;
+    }
+
+    const pinResults: PinReplayResult[] = [];
+    const recordedRequests: ExecutionResult[] = [];
+
+    for (const pin of pins) {
+      const matchedEndpoint = findMatchingEndpoint(pin, model);
+      if (!matchedEndpoint) {
+        pinResults.push(evaluatePinReplay(pin, model));
+        continue;
+      }
+
+      const safety = checkPinSafety(matchedEndpoint, { allowWrite, allowDestructive });
+      if (!safety.allowed) {
+        pinResults.push(evaluatePinReplay(pin, model, undefined, { allowWrite, allowDestructive }));
+        continue;
+      }
+
+      // Replay HTTP request
+      const normalizedPath = pin.request.path.startsWith('/') ? pin.request.path : `/${pin.request.path}`;
+      const urlObj = new URL(`${config.baseUrl.replace(/\/$/, '')}${normalizedPath}`);
+      if (pin.request.query) {
+        for (const [k, v] of Object.entries(pin.request.query)) {
+          if (v !== undefined && v !== null) {
+            urlObj.searchParams.set(k, String(v));
+          }
+        }
+      }
+      const url = urlObj.toString();
+      const planBody =
+        typeof pin.request.body === 'string'
+          ? pin.request.body
+          : pin.request.body !== undefined && pin.request.body !== null
+            ? JSON.stringify(pin.request.body)
+            : undefined;
+
+      const plan: RequestPlan = {
+        endpointId: pin.endpointId,
+        method: pin.request.method,
+        url,
+        headers: pin.request.headers,
+        body: planBody,
+        effect: matchedEndpoint.effect,
+      };
+
+      const rawResult = await executeRequest({
+        plan,
+        limits: config.limits,
+        followRedirects: config.followRedirects,
+      });
+
+      const redacted = redactExecutionResult(rawResult, config.auth?.value, config.auth?.header);
+      recordedRequests.push(redacted);
+
+      const replayResult = evaluatePinReplay(pin, model, redacted, { allowWrite, allowDestructive });
+      pinResults.push(replayResult);
+
+      // If state is fixed and wasn't previously fixed, update pin file
+      if (replayResult.state === 'fixed' && pin.lastKnownState !== 'fixed') {
+        pin.lastKnownState = 'fixed';
+        await savePin(resolvedTarget, pin);
+      }
+    }
+
+    // Save session
+    const session: Session = {
+      meta: {
+        sessionId: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        durationMs: 0,
+        targetBaseUrl: config.baseUrl,
+        toolVersion: '0.1.0',
+      },
+      config,
+      requests: recordedRequests,
+      skips: [],
+    };
+    try {
+      await saveSession(session, path.join(resolvedTarget, '.mantis/sessions'));
+    } catch {
+      // non-fatal
+    }
+
+    // Output formatting
+    if (options.json) {
+      const jsonOut = formatPinsJson(pinResults);
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, jsonOut, 'utf-8');
+        console.log(`Report written to ${options.out}`);
+      } else {
+        console.log(jsonOut);
+      }
+    } else {
+      const termOut = formatPinsTerminal(pinResults);
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, termOut, 'utf-8');
+        console.log(`Report written to ${options.out}`);
+      } else {
+        console.log(termOut);
+      }
+    }
+
+    const summary = computePinSummary(pinResults);
+    if (summary.regressed > 0) {
+      return 1;
+    }
+    if (options.failOn && summary.stillFailing > 0) {
+      return 1;
+    }
+    return 0;
   }
 
   // 6. Plan tests

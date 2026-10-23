@@ -2,6 +2,68 @@
 
 This document tracks all day-by-day work, architecture decisions, testing results, and feature additions across the Mantis project.
 
+## 📅 2026-10-23 — M3-09: Regression Pins (`mantis pin`, `mantis test --pins`)
+
+### 🎯 Goal
+
+Save a concrete reproducer request as a committed test case when a finding is fixed, replaying it on subsequent runs to prevent regressions without a full fuzz session. Support deterministic pin creation (`mantis pin <finding-id>`), stable on-disk storage (`.mantis/pins/<fingerprint>.json`), sanitization of authentication tokens and request bodies, safety gating (`--allow-write`, `--allow-destructive`), pin replay states (`still-failing`, `fixed`, `regressed`, `changed`, `skipped`), and automatic cleanup (`mantis pin prune`).
+
+### 🛠️ Work Done
+
+- **Architecture Decision Record**:
+  - Authored ADR 0011 (`docs/decisions/0011-regression-pins-format.md`) covering pin file format, deterministic byte-stable serialization, redaction of sensitive credentials, five replay outcome states, and regression exit code semantics.
+  - Indexed ADR 0011 in `docs/decisions/README.md`.
+- **Core Pinning Engine (`@mantis/core`)**:
+  - Created pin data models and schemas in `packages/core/src/pins/types.ts`: `RegressionPin`, `PinnedRequest`, `PinExpectedBehavior`, `PinReplayState`, `PinReplayResult`, and `PinReplaySummary`.
+  - Implemented `pin-creator.ts`:
+    - `createPinFromFinding()`: extracts exact path, query params, headers, and body from findings.
+    - Sanitizes auth tokens and request bodies to replace sensitive secrets with placeholders (`{{AUTH_TOKEN}}`, `{{SECRET_REFERENCE}}`).
+    - Infers expected status code and behavior based on finding category, rule ID, and oracle response.
+  - Implemented `io.ts`:
+    - `serializeDeterministicPin()`: guarantees byte-stable key ordering for clean git diffs.
+    - `savePin()`, `loadPin()`, `loadAllPins()`, `deletePin()`, and `pruneFixedPins()`.
+  - Implemented `evaluator.ts`:
+    - `evaluatePinReplay()`: executes pin request evaluation against live HTTP server or route model.
+    - Detects 5 lifecycle states: `still-failing`, `fixed`, `regressed`, `changed`, and `skipped`.
+    - Safety checks enforcing `--allow-write` and `--allow-destructive` flags before replaying mutating requests.
+  - Implemented `formatter.ts`:
+    - Terminal table and JSON outputs with color-coded status badges and summary counts.
+  - Exported pins API in `packages/core/src/index.ts`.
+- **CLI Commands Integration (`@mantis/cli`)**:
+  - Implemented `mantis pin [findingId]` in `packages/cli/src/commands/pin.ts`:
+    - Pin creation from session findings or active report (`mantis pin <finding-id>`).
+    - Listing active pins with details and status (`mantis pin list`).
+    - Pruning fixed pins (`mantis pin prune`).
+    - Removing individual pins (`mantis pin remove <fingerprint>`).
+  - Integrated `--pins` into `mantis test [path]` in `packages/cli/src/commands/test.ts`:
+    - Safety gating with `--allow-write` and `--allow-destructive`.
+    - Preserves and attaches query parameters during pin replay.
+    - Updates pin file status to `fixed` when a reproducer passes.
+    - Records pin replay summary in session output and fails CI with exit code 1 when any pin has `regressed`.
+  - Registered CLI flags and command routing in `packages/cli/src/cli.ts`.
+- **Tests & Quality Verification**:
+  - Core unit test suite in `packages/core/tests/pins.test.ts` (13 tests): testing deterministic serialization, credential redaction, schema validation, and evaluator logic.
+  - CLI integration test suite in `packages/cli/tests/pin.test.ts` (4 tests): verifies full lifecycle with ephemeral server (creation -> still-failing -> fix applied -> fixed -> regression injected -> exit code 1 -> prune -> route removed / changed).
+  - Full workspace test suite: 55 test files passing (620/620 tests).
+- **Documentation**:
+  - Authored `docs/pins.md`.
+  - Updated `docs/cli.md` (Section 10), `README.md`, `packages/cli/README.md`, and `docs/STATUS.md`.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 55 test files passed (620/620 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm check:branding` | Verify clean repository branding        | ✅ PASS | Clean branding verified                          |
+| `pnpm check:secrets`  | Verify zero leaked secrets in output | ✅ PASS | 0 leaked tokens across all outputs               |
+| `pnpm pack:smoke`| Smoke test and tarball verification      | ✅ PASS | Whitelist, budget, and publint/attw passed       |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
+---
+
 ## 📅 2026-10-23 — M3-08: Self-Contained HTML Report (`mantis report --html`, `mantis test --html`, `mantis diff --html`)
 
 ### 🎯 Goal

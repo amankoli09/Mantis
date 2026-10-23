@@ -48,6 +48,8 @@ Phase 1 focuses on Node.js/Express backends, parsing JavaScript ASTs to extract 
 | **M3-05**              | Auth and exposure report (`mantis audit`, zero-network review list, ordering pitfalls, intended-public config, strict "no evidence found" wording)                              | **Done** | Issue #39                                                                 |
 | **M3-06**              | Export to Postman, .http and OpenAPI (`mantis export`, Postman Collection v2.1, REST Client .http, OpenAPI 3.0, prefix folders, `:id` variables, zero secrets)                  | **Done** | Issue #40                                                                 |
 | **M3-07**              | OpenAPI spec comparison (`mantis check-spec`, JSON & YAML parsing, path normalisation, 6 discrepancy rules MT-S001-S006, baseline filtering, 0 network requests)                | **Done** | Issue #41                                                                 |
+| **M3-08**              | Self-contained HTML report (`--html` for `report`, `test`, `diff`, zero-eval CSP, dark/light themes, offline search/filter, < 2MB budget)                                         | **Done** | Issue #42                                                                 |
+| **M3-09**              | Regression pins (`mantis pin`, `mantis test --pins`, deterministic storage, secret sanitization, replay states, exit 1 on regression, ADR 0011)                                    | **Done** | Issue #43                                                                 |
 
 
 ---

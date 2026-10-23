@@ -9,6 +9,7 @@ import { baselineCreateCommand, baselinePruneCommand } from './commands/baseline
 import { auditCommand } from './commands/audit.js';
 import { exportCommand } from './commands/export.js';
 import { checkSpecCommand } from './commands/check-spec.js';
+import { pinCommand } from './commands/pin.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -63,6 +64,7 @@ export function createCli(): Command {
     .option('--min-confidence <level>', 'Minimum finding confidence to report (low, medium, high)', 'medium')
     .option('--no-baseline', 'Do not filter findings using baseline')
     .option('--baseline <file>', 'Custom baseline file path (default: .mantis/baseline.json)')
+    .option('--pins', 'Replay regression pins from .mantis/pins/ and report regressions')
     .action(async (targetPath: string, options) => {
       const exitCode = await testCommand(targetPath, options);
       if (exitCode !== 0) {
@@ -198,6 +200,20 @@ export function createCli(): Command {
     .option('--yes', 'Confirm destructive executions without prompting')
     .action(async (targetPath: string, options) => {
       const exitCode = await baselinePruneCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('pin [targetOrSubcommand] [extraArg]')
+    .description('Pin a finding as a permanent regression test, or manage existing pins')
+    .option('--session <file>', 'Session or report JSON file containing findings')
+    .option('--state <state>', 'Initial pin state (failing or fixed)', 'failing')
+    .option('--all', 'Pin all findings in session')
+    .option('--json', 'Output as JSON')
+    .action(async (targetOrSubcommand: string | undefined, extraArg: string | undefined, options) => {
+      const exitCode = await pinCommand(targetOrSubcommand, extraArg, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }
