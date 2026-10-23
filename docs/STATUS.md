@@ -46,6 +46,7 @@ Phase 1 focuses on Node.js/Express backends, parsing JavaScript ASTs to extract 
 | **M2-01**              | Packaging and npm release dry-run (single `mantis` public package, tsup bundling, `pnpm pack:smoke`, publint/attw, ADR 0009, releasing.md)                                      | **Done** | Issue #30                                                                 |
 | **M3-04**              | Baselines and suppressions (fingerprint algorithm, deterministic `.mantis/baseline.json`, `mantis baseline create/prune`, suppression schema, ADR 0010)                         | **Done** | Issue #38                                                                 |
 | **M3-05**              | Auth and exposure report (`mantis audit`, zero-network review list, ordering pitfalls, intended-public config, strict "no evidence found" wording)                              | **Done** | Issue #39                                                                 |
+| **M3-06**              | Export to Postman, .http and OpenAPI (`mantis export`, Postman Collection v2.1, REST Client .http, OpenAPI 3.0, prefix folders, `:id` variables, zero secrets)                  | **Done** | Issue #40                                                                 |
 
 
 ---

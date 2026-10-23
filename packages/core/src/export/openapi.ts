@@ -1,16 +1,13 @@
 import type { ApiModel } from '../schema/model.js';
+import type { OpenApiExportOptions } from './types.js';
 
-export interface OpenApiExportOptions {
-  title?: string;
-  version?: string;
-  description?: string;
-  servers?: Array<{ url: string; description?: string }>;
-}
+export { OpenApiExportOptions };
 
 export interface OpenApiOperation {
   operationId?: string;
   summary?: string;
   description?: string;
+  deprecated?: boolean;
   parameters?: Array<{
     name: string;
     in: string;
@@ -24,6 +21,14 @@ export interface OpenApiOperation {
   };
   responses: Record<string, { description: string }>;
   security?: Array<Record<string, string[]>>;
+  'x-mantis-confidence'?: string;
+  'x-mantis-confidence-reason'?: string;
+  'x-mantis-source'?: {
+    filePath: string;
+    line: number;
+    column?: number;
+  };
+  [key: `x-${string}`]: unknown;
 }
 
 export interface OpenApiDocument {
@@ -42,10 +47,12 @@ export interface OpenApiDocument {
 }
 
 /**
- * Converts Express-style colon path segments (:param) into OpenAPI curly bracket format ({param}).
+ * Converts Express-style colon path segments (:param) and dynamic expressions into OpenAPI curly bracket format ({param}).
  */
 export function expressPathToOpenApiPath(expressPath: string): string {
-  return expressPath.replace(/:([a-zA-Z0-9_]+)/g, '{$1}');
+  return expressPath
+    .replace(/:([a-zA-Z0-9_]+)/g, '{$1}')
+    .replace(/<[^>]+>/g, '{dynamicSegment}');
 }
 
 /**
@@ -68,13 +75,22 @@ export function exportOpenApi(
   model: ApiModel,
   options: OpenApiExportOptions = {}
 ): OpenApiDocument {
-  const paths: Record<string, Record<string, OpenApiOperation>> = {};
+  const rawPaths: Record<string, Record<string, OpenApiOperation>> = {};
   const usedSecuritySchemes = new Set<string>();
 
-  for (const endpoint of model.endpoints) {
+  // Deterministically sort endpoints by path then method
+  const sortedEndpoints = [...model.endpoints].sort((a, b) => {
+    const pathCmp = a.path.localeCompare(b.path);
+    if (pathCmp !== 0) return pathCmp;
+    return a.method.localeCompare(b.method);
+  });
+
+  const uncertainEndpoints = sortedEndpoints.filter((e) => e.confidence === 'uncertain');
+
+  for (const endpoint of sortedEndpoints) {
     const openApiPath = expressPathToOpenApiPath(endpoint.path);
-    if (!paths[openApiPath]) {
-      paths[openApiPath] = {};
+    if (!rawPaths[openApiPath]) {
+      rawPaths[openApiPath] = {};
     }
 
     const methodLower = endpoint.method.toLowerCase();
@@ -95,7 +111,7 @@ export function exportOpenApi(
           required: true,
           description: param.description ?? `Path parameter ${param.name}`,
           schema: param.schema ?? {
-            type: param.type === 'unknown' ? 'string' : param.type,
+            type: param.type && param.type !== 'unknown' ? param.type : 'string',
           },
         });
       } else if (param.in === 'query') {
@@ -105,7 +121,7 @@ export function exportOpenApi(
           required: param.required === true,
           description: param.description ?? `Query parameter ${param.name}`,
           schema: param.schema ?? {
-            type: param.type === 'unknown' ? 'string' : param.type,
+            type: param.type && param.type !== 'unknown' ? param.type : 'string',
           },
         });
       } else if (param.in === 'header') {
@@ -114,6 +130,22 @@ export function exportOpenApi(
           in: 'header',
           required: param.required === true,
           description: param.description ?? `Header ${param.name}`,
+          schema: { type: 'string' },
+        });
+      }
+    }
+
+    // 1b. Check if openApiPath contains {dynamicSegment} not declared in parameters
+    const templateMatches = openApiPath.match(/\{([a-zA-Z0-9_]+)\}/g) || [];
+    for (const match of templateMatches) {
+      const varName = match.slice(1, -1);
+      if (!parameters.some((p) => p.name === varName && p.in === 'path')) {
+        const dynamicExpr = endpoint.path.match(/<([^>]+)>/)?.[0] ?? varName;
+        parameters.push({
+          name: varName,
+          in: 'path',
+          required: true,
+          description: `Dynamic runtime path segment: ${dynamicExpr}`,
           schema: { type: 'string' },
         });
       }
@@ -138,7 +170,7 @@ export function exportOpenApi(
 
         for (const bp of bodyParams) {
           properties[bp.name] = bp.schema ?? {
-            type: bp.type === 'unknown' ? 'string' : bp.type,
+            type: bp.type && bp.type !== 'unknown' ? bp.type : 'string',
             ...(bp.description ? { description: bp.description } : {}),
           };
           if (bp.required === true) {
@@ -161,7 +193,7 @@ export function exportOpenApi(
       }
     }
 
-    // 3. Map security
+    // 3. Map security only where positive auth evidence exists
     const security: Array<Record<string, string[]>> = [];
     if (endpoint.auth.type === 'bearer') {
       security.push({ bearerAuth: [] });
@@ -193,24 +225,48 @@ export function exportOpenApi(
       responses['400'] = { description: 'Bad Request — validation or parameter constraint violation' };
     }
 
+    const isUncertain = endpoint.confidence === 'uncertain';
+    const summary = isUncertain
+      ? `[UNCERTAIN] ${endpoint.method} ${endpoint.path}`
+      : `${endpoint.method} ${endpoint.path}`;
+
+    let description: string;
+    if (isUncertain) {
+      const matchDynamic = endpoint.path.match(/<([^>]+)>/)?.[0];
+      const reasonPart = endpoint.confidenceReason ? ` Reason: ${endpoint.confidenceReason}.` : '';
+      const dynPart = matchDynamic
+        ? `Route path contains dynamic runtime expression: ${matchDynamic}.`
+        : 'Endpoint confidence could not be confirmed statically.';
+      description = `WARNING: Uncertain endpoint. ${dynPart}${reasonPart}`;
+    } else {
+      description = `Inferred effect: ${endpoint.effect}. Confidence: ${endpoint.confidence}.`;
+    }
+
     const operation: OpenApiOperation = {
-      operationId: generateOperationId(endpoint.method, endpoint.path),
-      summary: `${endpoint.method} ${endpoint.path}`,
-      description: `Inferred effect: ${endpoint.effect}. Confidence: ${endpoint.confidence}.`,
+      operationId: generateOperationId(endpoint.method, openApiPath),
+      summary,
+      description,
+      ...(isUncertain ? { deprecated: true } : {}),
+      ...(parameters.length > 0 ? { parameters } : {}),
+      ...(requestBody ? { requestBody } : {}),
       responses,
+      ...(security.length > 0 ? { security } : {}),
+      'x-mantis-confidence': endpoint.confidence,
+      ...(endpoint.confidenceReason ? { 'x-mantis-confidence-reason': endpoint.confidenceReason } : {}),
+      ...(endpoint.provenance
+        ? {
+            'x-mantis-source': {
+              filePath: endpoint.provenance.filePath,
+              line: endpoint.provenance.line,
+              ...(typeof endpoint.provenance.column === 'number'
+                ? { column: endpoint.provenance.column }
+                : {}),
+            },
+          }
+        : {}),
     };
 
-    if (parameters.length > 0) {
-      operation.parameters = parameters;
-    }
-    if (requestBody) {
-      operation.requestBody = requestBody;
-    }
-    if (security.length > 0) {
-      operation.security = security;
-    }
-
-    paths[openApiPath]![methodLower] = operation;
+    rawPaths[openApiPath]![methodLower] = operation;
   }
 
   // 5. Components & Security Schemes
@@ -241,17 +297,51 @@ export function exportOpenApi(
     components.securitySchemes = securitySchemes;
   }
 
+  // Deterministically sort paths and their operations
+  const methodOrder = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head'];
+  const sortedPaths: Record<string, Record<string, OpenApiOperation>> = {};
+  for (const pathKey of Object.keys(rawPaths).sort()) {
+    sortedPaths[pathKey] = {};
+    const ops = rawPaths[pathKey]!;
+    for (const m of methodOrder) {
+      if (ops[m]) {
+        sortedPaths[pathKey]![m] = ops[m]!;
+      }
+    }
+    // Include any other methods if present
+    for (const m of Object.keys(ops).sort()) {
+      if (!methodOrder.includes(m) && ops[m]) {
+        sortedPaths[pathKey]![m] = ops[m]!;
+      }
+    }
+  }
+
+  const frameworkName = model.project?.framework
+    ? model.project.framework.charAt(0).toUpperCase() + model.project.framework.slice(1)
+    : 'Express';
+  let docDescription =
+    options.description ??
+    `OpenAPI 3.0 specification statically generated by Mantis from ${frameworkName} backend.`;
+
+  if (uncertainEndpoints.length > 0) {
+    docDescription += `\n\n### Uncertain Endpoints (${uncertainEndpoints.length})\n` +
+      uncertainEndpoints
+        .map(
+          (u) =>
+            `- \`${u.method} ${u.path}\` (Reason: ${u.confidenceReason ?? 'unknown'}, Source: ${u.provenance?.filePath}:${u.provenance?.line}${u.provenance?.column ? `:${u.provenance.column}` : ''})`
+        )
+        .join('\n');
+  }
+
   return {
     openapi: '3.0.3',
     info: {
       title: options.title ?? model.project?.name ?? 'Mantis Exported API',
       version: options.version ?? '1.0.0',
-      description:
-        options.description ??
-        `OpenAPI 3.0 specification statically generated by Mantis from ${model.project?.framework ?? 'Express'} backend.`,
+      description: docDescription,
     },
     ...(options.servers && options.servers.length > 0 ? { servers: options.servers } : {}),
-    paths,
+    paths: sortedPaths,
     ...(Object.keys(components).length > 0 ? { components } : {}),
   };
 }

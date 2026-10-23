@@ -1,0 +1,75 @@
+@baseUrl = http://localhost:3000
+@authToken = your-auth-token-here
+
+# ============================================================================
+# Mantis API Export
+# Project: nested-routers-fixture
+# Total Endpoints: 6 (Confirmed: 5, Uncertain: 1)
+#
+# Uncertain Endpoints Summary:
+# - GET /api/products/<getDetailSegment()> (Reason: MT-R003, Source: fixtures/nested-routers/app/routes/products.js:17:7)
+# ============================================================================
+
+### ============================================================================
+### /api/admin
+### ============================================================================
+
+### GET /api/admin/metrics
+# Source: fixtures/nested-routers/app/routes/admin.js:5:7
+# Effect: read | Confidence: confirmed
+GET {{baseUrl}}/api/admin/metrics
+Accept: application/json
+# Authorization: Bearer {{authToken}}
+
+
+### ============================================================================
+### /api/products
+### ============================================================================
+
+### GET /api/products
+# Source: fixtures/nested-routers/app/routes/products.js:8:7
+# Effect: read | Confidence: confirmed
+GET {{baseUrl}}/api/products
+Accept: application/json
+# Authorization: Bearer {{authToken}}
+
+### [UNCERTAIN] GET /api/products/<getDetailSegment()>
+# WARNING: Uncertain endpoint (Reason: MT-R003)
+# Source: fixtures/nested-routers/app/routes/products.js:17:7
+# Effect: read | Confidence: uncertain
+# Disabled by default due to dynamic runtime path expression:
+# GET {{baseUrl}}/api/products/<getDetailSegment()>
+# Accept: application/json
+# Authorization: Bearer {{authToken}}
+
+
+### ============================================================================
+### /api/users
+### ============================================================================
+
+### GET /api/users
+# Source: fixtures/nested-routers/app/routes/users.js:10:3
+# Effect: read | Confidence: confirmed
+GET {{baseUrl}}/api/users
+Accept: application/json
+# Authorization: Bearer {{authToken}}
+
+### POST /api/users
+# Source: fixtures/nested-routers/app/routes/users.js:13:3
+# Effect: write | Confidence: confirmed
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+Accept: application/json
+# Authorization: Bearer {{authToken}}
+
+{
+  "email": ""
+}
+
+### GET /api/users/:id
+# Source: fixtures/nested-routers/app/routes/users.js:19:7
+# Effect: read | Confidence: confirmed
+# Path param: id (string) - User identifier extracted from path segment :id.
+GET {{baseUrl}}/api/users/:id
+Accept: application/json
+# Authorization: Bearer {{authToken}}

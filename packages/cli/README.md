@@ -40,6 +40,7 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 - **Cross-Analysis**: Flags routes in code that 404 at runtime (`route-in-code-404-live`), undocumented live routes (`live-route-not-in-code`), and status code or error shape inconsistencies across endpoints.
 - **Baselines & Suppressions**: Adopt Mantis on legacy projects in one command (`mantis baseline create`). Suppress existing findings deterministically via line-independent fingerprints (`.mantis/baseline.json`), fail CI only on new regressions, and prune stale entries when fixed (`mantis baseline prune`).
 - **Auth & Exposure Audit**: Review pre-release endpoint exposure statically with zero network requests (`mantis audit`). Detects middleware ordering pitfalls (routes before auth, unprotected sibling routers), highlights mutating endpoints with no auth evidence found, and gates CI via `--fail-on review-first`.
+- **Export to Postman, .http & OpenAPI**: Export scanned API maps instantly without lock-in (`mantis export --format postman|http|openapi`). Preserves prefix grouping, path variables (`:id`), and parameter schemas while flagging uncertain endpoints.
 - **Replayable Reports & Diffing**: Replay recorded sessions offline with pure oracles (`mantis report`), compare models or reports over time (`mantis diff`), and generate standalone HTML reports (`--html`).
 
 ---
@@ -105,6 +106,7 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 - 🛡️ **[Safety Architecture](docs/safety.md)**: Comprehensive threat model and attack verification matrix.
 - 📋 **[Baselines & Suppressions](docs/baseline.md)**: 5-step legacy adoption workflow, deterministic fingerprinting, and suppression rules.
 - 🔍 **[Auth & Exposure Audit](docs/audit.md)**: Route protection review lists, middleware ordering pitfalls, intended-public configuration, and CI gating.
+- 📦 **[Exporting API Maps](docs/export.md)**: Export scanned APIs to Postman Collection v2.1, .http, and OpenAPI 3.0 without vendor lock-in.
 - 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0010).
 - 📜 **[Changelog](CHANGELOG.md)**: Release history and version updates.
 

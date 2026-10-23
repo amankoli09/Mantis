@@ -1,0 +1,225 @@
+{
+  "info": {
+    "_postman_id": "591b9e20-b6fa-4bd2-86aa-dba2f9d8d3ed",
+    "name": "nested-routers-fixture",
+    "description": "Exported by Mantis from Express backend.\n\n### Endpoints Summary\n- Total: 6\n- Confirmed: 5\n- Uncertain: 1\n\n### Uncertain Endpoints\n- `GET /api/products/<getDetailSegment()>` (Reason: MT-R003, Source: fixtures/nested-routers/app/routes/products.js:17:7)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "authToken",
+      "value": "your-auth-token-here",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "/api/admin",
+      "description": "Endpoints mounted under /api/admin",
+      "item": [
+        {
+          "name": "GET /api/admin/metrics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/metrics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "metrics"
+              ]
+            },
+            "description": "Source: fixtures/nested-routers/app/routes/admin.js:5:7\nEffect: read\nConfidence: confirmed"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/products",
+      "description": "Endpoints mounted under /api/products",
+      "item": [
+        {
+          "name": "GET /api/products",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products"
+              ]
+            },
+            "description": "Source: fixtures/nested-routers/app/routes/products.js:8:7\nEffect: read\nConfidence: confirmed"
+          },
+          "response": []
+        },
+        {
+          "name": "[UNCERTAIN] GET /api/products/<getDetailSegment()>",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/products/<getDetailSegment()>",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "products",
+                "<getDetailSegment()>"
+              ]
+            },
+            "description": "WARNING: Uncertain endpoint (Reason: MT-R003)\nSource: fixtures/nested-routers/app/routes/products.js:17:7\nEffect: read\nConfidence: uncertain\nPath contains dynamic runtime expression."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "/api/users",
+      "description": "Endpoints mounted under /api/users",
+      "item": [
+        {
+          "name": "GET /api/users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Source: fixtures/nested-routers/app/routes/users.js:10:3\nEffect: read\nConfidence: confirmed"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "description": "Source: fixtures/nested-routers/app/routes/users.js:13:3\nEffect: write\nConfidence: confirmed"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/users/:id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}",
+                "type": "text",
+                "disabled": true,
+                "description": "Auth header placeholder (disabled by default)"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "",
+                  "description": "User identifier extracted from path segment :id."
+                }
+              ]
+            },
+            "description": "Source: fixtures/nested-routers/app/routes/users.js:19:7\nEffect: read\nConfidence: confirmed"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

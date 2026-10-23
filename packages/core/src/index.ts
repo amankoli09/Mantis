@@ -45,7 +45,10 @@ export * from './engine/orchestrator.js';
 export * from './analysis/cross-analysis.js';
 
 // Exporters
+export * from './export/types.js';
 export * from './export/openapi.js';
+export * from './export/postman.js';
+export * from './export/http.js';
 
 // Baselines, Fingerprints & Suppressions
 export * from './baseline/schema.js';
