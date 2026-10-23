@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { validateModel, validateReport } from '@mantis/core';
+import { validateModel, validateReport, generateHtmlReport } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import {
   diffApiModels,
@@ -11,6 +11,7 @@ import {
 
 export interface DiffCliOptions {
   json?: boolean;
+  html?: boolean;
   out?: string;
 }
 
@@ -71,7 +72,24 @@ export async function diffCommand(
   if (resReportA.success && resReportB.success && resReportA.data && resReportB.data) {
     const diff = diffReports(resReportA.data, resReportB.data);
 
-    if (options.json) {
+    if (options.html) {
+      const htmlOutput = generateHtmlReport({
+        diff: {
+          titleA: fileA,
+          titleB: fileB,
+          summaryDelta: diff.summaryDelta,
+          newFindings: diff.newFindings,
+          resolvedFindings: diff.resolvedFindings,
+        },
+        title: `Mantis Report Diff: ${path.basename(fileA)} vs ${path.basename(fileB)}`,
+      });
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, htmlOutput, 'utf-8');
+        console.log(`Diff report written to ${options.out}`);
+      } else {
+        console.log(htmlOutput);
+      }
+    } else if (options.json) {
       const output = JSON.stringify(diff, null, 2);
       if (options.out) {
         await fs.writeFile(safeOutPath!, output, 'utf-8');
@@ -101,7 +119,29 @@ export async function diffCommand(
   if (resModelA.success && resModelB.success && resModelA.data && resModelB.data) {
     const diff = diffApiModels(resModelA.data, resModelB.data);
 
-    if (options.json) {
+    if (options.html) {
+      const htmlOutput = generateHtmlReport({
+        diff: {
+          titleA: fileA,
+          titleB: fileB,
+          addedEndpoints: diff.addedEndpoints.map((e) => e.id),
+          removedEndpoints: diff.removedEndpoints.map((e) => e.id),
+          modifiedEndpoints: diff.modifiedEndpoints.map((m) => ({
+            endpointId: m.id,
+            changes: Object.entries(m.changes ?? {}).map(
+              ([k, v]) => `${k}: ${(v as { from?: unknown }).from} -> ${(v as { to?: unknown }).to}`
+            ),
+          })),
+        },
+        title: `Mantis API Model Diff: ${path.basename(fileA)} vs ${path.basename(fileB)}`,
+      });
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, htmlOutput, 'utf-8');
+        console.log(`Diff report written to ${options.out}`);
+      } else {
+        console.log(htmlOutput);
+      }
+    } else if (options.json) {
       const output = JSON.stringify(diff, null, 2);
       if (options.out) {
         await fs.writeFile(safeOutPath!, output, 'utf-8');

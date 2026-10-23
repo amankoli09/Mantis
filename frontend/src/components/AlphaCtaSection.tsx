@@ -17,7 +17,7 @@ export function AlphaCtaSection() {
             </p>
             <div className="alpha-cta-actions">
               <Link
-                href="https://github.com/amankoli1206/Mantis"
+                href="https://github.com/amankoli09/Mantis"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="alpha-cta-btn"

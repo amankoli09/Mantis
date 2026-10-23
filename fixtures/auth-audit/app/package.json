@@ -1,0 +1,9 @@
+{
+  "name": "auth-audit-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Express fixture testing auth and exposure audit: protected, before-middleware, sibling-router, and no-evidence cases",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}

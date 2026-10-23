@@ -251,6 +251,35 @@ describe('mantis test', () => {
       expect(parsed.summary).toBeDefined();
       expect(parsed.results).toBeInstanceOf(Array);
     });
+
+    it('outputs HTML report and writes to file with --html and --out', async () => {
+      const fixturePath = path.join(FIXTURES_DIR, 'simple');
+      const outFile = path.join(tempDir, 'test-report.html');
+
+      const exitCode = await runCli([
+        'node',
+        'mantis',
+        'test',
+        fixturePath,
+        '--base-url',
+        baseUrl,
+        '--html',
+        '--out',
+        outFile,
+      ]);
+
+      expect(exitCode).toBe(0);
+      const exists = await fs
+        .stat(outFile)
+        .then(() => true)
+        .catch(() => false);
+      expect(exists).toBe(true);
+
+      const htmlContent = await fs.readFile(outFile, 'utf-8');
+      expect(htmlContent).toContain('<!DOCTYPE html>');
+      expect(htmlContent).toContain('Content-Security-Policy');
+      expect(htmlContent).toContain('id="mantis-report-data"');
+    });
   });
 
   describe('exit code 1 on findings / 500 error', () => {

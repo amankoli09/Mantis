@@ -46,4 +46,31 @@ export * from './engine/orchestrator.js';
 export * from './analysis/cross-analysis.js';
 
 // Exporters
+export * from './export/types.js';
 export * from './export/openapi.js';
+export * from './export/postman.js';
+export * from './export/http.js';
+
+// Baselines, Fingerprints & Suppressions
+export * from './baseline/schema.js';
+export * from './baseline/fingerprint.js';
+export * from './baseline/filter.js';
+
+// Auth & Exposure Audit
+export * from './audit/types.js';
+export * from './audit/analyzer.js';
+export * from './audit/formatters.js';
+
+// OpenAPI Spec Checker
+export * from './spec/types.js';
+export * from './spec/parser.js';
+export * from './spec/checker.js';
+export * from './spec/formatters.js';
+
+// Self-contained HTML Report
+export * from './report/html-types.js';
+export * from './report/html-escape.js';
+export * from './report/html-report.js';
+
+// Regression Pins
+export * from './pins/index.js';

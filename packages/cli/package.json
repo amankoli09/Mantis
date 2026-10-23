@@ -5,12 +5,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/amankoli1206/Mantis.git"
+    "url": "git+https://github.com/amankoli09/Mantis.git"
   },
   "bugs": {
-    "url": "https://github.com/amankoli1206/Mantis/issues"
+    "url": "https://github.com/amankoli09/Mantis/issues"
   },
-  "homepage": "https://github.com/amankoli1206/Mantis#readme",
+  "homepage": "https://github.com/amankoli09/Mantis#readme",
   "keywords": [
     "api",
     "contract-testing",
@@ -64,6 +64,7 @@
     "commander": "^13.1.0",
     "picocolors": "^1.1.1",
     "undici": "^8.11.2",
+    "yaml": "^2.9.1",
     "zod": "^3.24.2"
   },
   "devDependencies": {

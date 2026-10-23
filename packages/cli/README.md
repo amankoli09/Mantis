@@ -38,6 +38,11 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 - **Host Guard & Safety by Default**: Strictly restricts HTTP requests to local loopbacks (`localhost`, `127.0.0.1`, `[::1]`) with DNS pinning, SSRF protection, secret redaction (`[REDACTED]`), and proxy bypass.
 - **Pure Response Oracles**: Detects unhandled 5xx crashes on invalid inputs (`no-5xx-on-bad-input`), stack trace leaks (`no-stack-trace-leak`), sensitive field exposure (`no-sensitive-fields`), and broken authentication (`auth-enforced`).
 - **Cross-Analysis**: Flags routes in code that 404 at runtime (`route-in-code-404-live`), undocumented live routes (`live-route-not-in-code`), and status code or error shape inconsistencies across endpoints.
+- **Baselines & Suppressions**: Adopt Mantis on legacy projects in one command (`mantis baseline create`). Suppress existing findings deterministically via line-independent fingerprints (`.mantis/baseline.json`), fail CI only on new regressions, and prune stale entries when fixed (`mantis baseline prune`).
+- **Auth & Exposure Audit**: Review pre-release endpoint exposure statically with zero network requests (`mantis audit`). Detects middleware ordering pitfalls (routes before auth, unprotected sibling routers), highlights mutating endpoints with no auth evidence found, and gates CI via `--fail-on review-first`.
+- **Export to Postman, .http & OpenAPI**: Export scanned API maps instantly without lock-in (`mantis export --format postman|http|openapi`). Preserves prefix grouping, path variables (`:id`), and parameter schemas while flagging uncertain endpoints.
+- **OpenAPI Spec Verification**: Compare OpenAPI 3.x specifications against Express codebase AST without sending network traffic (`mantis check-spec openapi.yaml`). Uncovers undocumented routes, stale spec paths, method mismatches, unread required parameters, undocumented code parameters, and unauthenticated endpoints.
+- **Regression Pins**: Freeze findings into permanent, replayable regression tests in Git (`mantis pin <finding-id>`). In CI, `mantis test --pins` replays pins to ensure fixed bugs never silently regress.
 - **Replayable Reports & Diffing**: Replay recorded sessions offline with pure oracles (`mantis report`), compare models or reports over time (`mantis diff`), and generate standalone HTML reports (`--html`).
 
 ---
@@ -101,7 +106,10 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 - ⚠️ **[Diagnostic Codes Reference](docs/diagnostics.md)**: `MT-` diagnostic codes, troubleshooting guide, and known limitations.
 - 📐 **[API Model Specification](docs/api-model.md)**: Data schema specification (`v1.2.0`) and the **1.x Stability Promise**.
 - 🛡️ **[Safety Architecture](docs/safety.md)**: Comprehensive threat model and attack verification matrix.
-- 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0008).
+- 📋 **[Baselines & Suppressions](docs/baseline.md)**: 5-step legacy adoption workflow, deterministic fingerprinting, and suppression rules.
+- 🔍 **[Auth & Exposure Audit](docs/audit.md)**: Route protection review lists, middleware ordering pitfalls, intended-public configuration, and CI gating.
+- 📦 **[Exporting API Maps](docs/export.md)**: Export scanned APIs to Postman Collection v2.1, .http, and OpenAPI 3.0 without vendor lock-in.
+- 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0010).
 - 📜 **[Changelog](CHANGELOG.md)**: Release history and version updates.
 
 ---
@@ -121,6 +129,6 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 
 If you encounter a bug, false positive, or unsupported Express pattern:
 
-1. Open an issue on GitHub: **[amankoli1206/Mantis/issues](https://github.com/amankoli1206/Mantis/issues)**
+1. Open an issue on GitHub: **[amankoli09/Mantis/issues](https://github.com/amankoli09/Mantis/issues)**
 2. Include the output of `pnpm mantis scan <path> --verbose` or the relevant `MT-` diagnostic code.
 3. For false-positive findings, attach the sanitized report generated with `--json`.

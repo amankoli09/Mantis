@@ -5,6 +5,11 @@ import { testCommand } from './commands/test.js';
 import { reportCommand } from './commands/report.js';
 import { diffCommand } from './commands/diff.js';
 import { initCommand } from './commands/init.js';
+import { baselineCreateCommand, baselinePruneCommand } from './commands/baseline.js';
+import { auditCommand } from './commands/audit.js';
+import { exportCommand } from './commands/export.js';
+import { checkSpecCommand } from './commands/check-spec.js';
+import { pinCommand } from './commands/pin.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -32,6 +37,8 @@ export function createCli(): Command {
     .option('--openapi', 'Export OpenAPI 3.0 specification JSON')
     .option('--out <file>', 'Write output to file')
     .option('--verbose', 'Show detailed parameter types and provenances')
+    .option('--no-baseline', 'Do not filter findings using baseline')
+    .option('--baseline <file>', 'Custom baseline file path (default: .mantis/baseline.json)')
     .action(async (targetPath: string, options) => {
       const exitCode = await scanCommand(targetPath, options);
       if (exitCode !== 0) {
@@ -55,6 +62,9 @@ export function createCli(): Command {
     .option('--out <file>', 'Write output to file')
     .option('--fail-on <severity>', 'Fail exit threshold (error, warning, info)')
     .option('--min-confidence <level>', 'Minimum finding confidence to report (low, medium, high)', 'medium')
+    .option('--no-baseline', 'Do not filter findings using baseline')
+    .option('--baseline <file>', 'Custom baseline file path (default: .mantis/baseline.json)')
+    .option('--pins', 'Replay regression pins from .mantis/pins/ and report regressions')
     .action(async (targetPath: string, options) => {
       const exitCode = await testCommand(targetPath, options);
       if (exitCode !== 0) {
@@ -83,6 +93,7 @@ export function createCli(): Command {
     .argument('<fileA>', 'Baseline ApiModel or Report JSON')
     .argument('<fileB>', 'Target ApiModel or Report JSON')
     .option('--json', 'Output Diff JSON')
+    .option('--html', 'Output standalone HTML Diff Report')
     .option('--out <file>', 'Write output to file')
     .action(async (fileA: string, fileB: string, options) => {
       const exitCode = await diffCommand(fileA, fileB, options);
@@ -97,6 +108,112 @@ export function createCli(): Command {
     .option('--out <file>', 'Custom configuration output file path')
     .action(async (options) => {
       const exitCode = await initCommand(options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('audit')
+    .description('Statically audit API endpoints and middleware authentication chains')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--config <file>', 'Path to custom mantis.config.json configuration file')
+    .option('--json', 'Output report as machine-readable JSON')
+    .option('--markdown', 'Output report as Markdown')
+    .option('--out <file>', 'Write audit report to designated file path')
+    .option('--fail-on <condition>', 'Fail with exit code 1 if condition is met (e.g. review-first)')
+    .action(async (targetPath: string, options) => {
+      const exitCode = await auditCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('export')
+    .description('Export scanned API map to Postman Collection v2.1, .http, or OpenAPI 3.0 specification')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--format <format>', 'Export format (postman, http, openapi)')
+    .option('--out <file>', 'Write exported artifact to designated file path')
+    .option('--base-url <url>', 'Override target API base URL')
+    .option('--title <title>', 'Override collection/specification title')
+    .action(async (targetPath: string, options) => {
+      const exitCode = await exportCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('check-spec')
+    .description('Compare an OpenAPI 3.x specification file against the codebase')
+    .argument('<specFile>', 'Path to OpenAPI specification file (JSON or YAML)')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--json', 'Output findings as JSON')
+    .option('--markdown', 'Output findings as Markdown report')
+    .option('--out <file>', 'Write output to designated file path')
+    .option('--fail-on <severity>', 'Fail exit threshold (error, warning, info)')
+    .option('--baseline <file>', 'Custom baseline file path (default: .mantis/baseline.json)')
+    .option('--no-baseline', 'Do not filter findings using baseline')
+    .option('--server-base-path <url>', 'Override or specify OpenAPI server base path')
+    .action(async (specFile: string, targetPath: string, options) => {
+      const exitCode = await checkSpecCommand(specFile, targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  const baseline = program
+    .command('baseline')
+    .description('Manage baselines of accepted legacy findings and diagnostics');
+
+  baseline
+    .command('create')
+    .description('Record current findings into .mantis/baseline.json')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--config <file>', 'Path to mantis.config.json')
+    .option('--base-url <url>', 'Override target API base URL')
+    .option('--out <file>', 'Custom baseline output path (default: .mantis/baseline.json)')
+    .option('--min-confidence <level>', 'Minimum finding confidence to record (low, medium, high)', 'medium')
+    .option('--allow-write', 'Permit write mutation effects')
+    .option('--allow-destructive', 'Permit destructive mutation effects (DELETE)')
+    .option('--allow-remote', 'Allow testing non-local URLs')
+    .option('--yes', 'Confirm destructive executions without prompting')
+    .action(async (targetPath: string, options) => {
+      const exitCode = await baselineCreateCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  baseline
+    .command('prune')
+    .description('Remove stale entries from .mantis/baseline.json')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--config <file>', 'Path to mantis.config.json')
+    .option('--base-url <url>', 'Override target API base URL')
+    .option('--file <file>', 'Baseline file path (default: .mantis/baseline.json)')
+    .option('--min-confidence <level>', 'Minimum finding confidence (low, medium, high)', 'medium')
+    .option('--allow-write', 'Permit write mutation effects')
+    .option('--allow-destructive', 'Permit destructive mutation effects (DELETE)')
+    .option('--allow-remote', 'Allow testing non-local URLs')
+    .option('--yes', 'Confirm destructive executions without prompting')
+    .action(async (targetPath: string, options) => {
+      const exitCode = await baselinePruneCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('pin [targetOrSubcommand] [extraArg]')
+    .description('Pin a finding as a permanent regression test, or manage existing pins')
+    .option('--session <file>', 'Session or report JSON file containing findings')
+    .option('--state <state>', 'Initial pin state (failing or fixed)', 'failing')
+    .option('--all', 'Pin all findings in session')
+    .option('--json', 'Output as JSON')
+    .action(async (targetOrSubcommand: string | undefined, extraArg: string | undefined, options) => {
+      const exitCode = await pinCommand(targetOrSubcommand, extraArg, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }

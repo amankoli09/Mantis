@@ -50,12 +50,14 @@ pnpm mantis scan ./backend
 
 #### Options:
 
-| Flag           | Description                                                                         |
-| :------------- | :---------------------------------------------------------------------------------- |
-| `--json`       | Output raw JSON conforming to the `ApiModel` schema (`v1.2.0`).                     |
-| `--openapi`    | Export an OpenAPI 3.0 specification JSON generated from the static model.           |
-| `--out <file>` | Write terminal output, JSON, or OpenAPI spec to the designated file.                |
-| `--verbose`    | Display detailed parameter inference types, locations, and source line provenances. |
+| Flag                | Description                                                                         |
+| :------------------ | :---------------------------------------------------------------------------------- |
+| `--json`            | Output raw JSON conforming to the `ApiModel` schema (`v1.2.0`).                     |
+| `--openapi`         | Export an OpenAPI 3.0 specification JSON generated from the static model.           |
+| `--out <file>`      | Write terminal output, JSON, or OpenAPI spec to the designated file.                |
+| `--verbose`         | Display detailed parameter inference types, locations, and source line provenances. |
+| `--baseline <file>` | Custom baseline JSON file to suppress known diagnostics (defaults to `.mantis/baseline.json`). |
+| `--no-baseline`     | Disable baseline filtering and report all diagnostics.                              |
 
 #### Example:
 
@@ -97,6 +99,9 @@ pnpm mantis test ./backend --base-url http://127.0.0.1:3000
 | `--json`                   | Output machine-readable `Report` JSON.                                                                                                                                    |
 | `--html`                   | Output standalone, zero-dependency HTML report.                                                                                                                           |
 | `--out <file>`             | Write output to the designated file path.                                                                                                                                 |
+| `--baseline <file>`        | Custom baseline JSON file to suppress known findings (defaults to `.mantis/baseline.json`).                                                                              |
+| `--no-baseline`            | Disable baseline filtering and report all findings.                                                                                                                       |
+| `--pins`                   | Replay permanent regression pins from `.mantis/pins/` and report regressions.                                                                                             |
 
 #### Examples:
 
@@ -113,6 +118,9 @@ pnpm mantis test ./fixtures/simple \
   --min-confidence high \
   --fail-on error \
   --html --out mantis-report.html
+
+# 4. Replay committed regression pins in CI
+pnpm mantis test --pins --base-url http://127.0.0.1:3000
 ```
 
 ---
@@ -161,15 +169,17 @@ pnpm mantis diff baseline-model.json current-model.json
 
 #### Options:
 
-| Flag           | Description                                       |
-| :------------- | :------------------------------------------------ |
-| `--json`       | Output diff comparison in structured JSON format. |
-| `--out <file>` | Write diff output to designated file path.        |
+| Flag           | Description                                                        |
+| :------------- | :----------------------------------------------------------------- |
+| `--json`       | Output diff comparison in structured JSON format.                  |
+| `--html`       | Output diff comparison as standalone visual HTML report.           |
+| `--out <file>` | Write diff output to designated file path.                         |
 
 #### Example:
 
 ```bash
-pnpm mantis diff baseline-report.json latest-report.json
+# Compare two test runs and generate an interactive HTML report
+pnpm mantis diff baseline-report.json latest-report.json --html --out diff.html
 ```
 
 ---
@@ -189,6 +199,180 @@ pnpm mantis init
 | `--out <file>` | Designate a custom configuration file path (defaults to `./mantis.config.json`). |
 
 > **Atomic Safety Guarantee**: `mantis init` uses the atomic file creation flag (`wx`) and **refuses to overwrite** an existing configuration file, exiting with code 2 to prevent accidental data loss.
+
+---
+
+### 6. `mantis baseline <create|prune> [path]`
+
+Manages finding and diagnostic baselines (`.mantis/baseline.json`) to adopt Mantis on existing legacy codebases without blocking CI on pre-existing issues. See [docs/baseline.md](baseline.md) for the complete 5-step adoption guide and ADR 0010 for fingerprint design.
+
+#### Subcommands:
+
+##### `mantis baseline create [path]`
+
+Runs static scanning and runtime contract tests, captures current findings and diagnostics, and serializes a deterministic, sorted `.mantis/baseline.json` file.
+
+```bash
+pnpm mantis baseline create ./backend --base-url http://127.0.0.1:3000
+```
+
+###### Options:
+
+| Flag                  | Description                                                                                          |
+| :-------------------- | :--------------------------------------------------------------------------------------------------- |
+| `--config <file>`     | Custom configuration file path (defaults to `./mantis.config.json`).                                 |
+| `--base-url <url>`    | Target API base URL for runtime testing.                                                             |
+| `--out <file>`        | Custom output baseline file path (defaults to `<path>/.mantis/baseline.json`).                       |
+| `--allow-write`       | Permit executing `write` mutation endpoints (`POST`, `PUT`, `PATCH`).                                 |
+| `--allow-destructive` | Permit executing `destructive` mutation endpoints (`DELETE`).                                        |
+| `--allow-remote`      | Permit testing non-loopback URLs.                                                                    |
+| `--yes`               | Automatically confirm destructive executions without interactive prompting.                          |
+
+##### `mantis baseline prune [path]`
+
+Identifies stale entries in `.mantis/baseline.json` that are now fixed and removes them to prevent baseline bloat.
+
+```bash
+pnpm mantis baseline prune ./backend --base-url http://127.0.0.1:3000
+```
+
+###### Options:
+
+| Flag               | Description                                                                                   |
+| :----------------- | :-------------------------------------------------------------------------------------------- |
+| `--config <file>`  | Custom configuration file path.                                                               |
+| `--base-url <url>` | Target API base URL for runtime testing.                                                      |
+| `--file <file>`    | Baseline JSON file path to prune (defaults to `<path>/.mantis/baseline.json`).                |
+
+---
+
+### 7. `mantis audit [path]`
+
+Performs a purely static security audit of API route exposure and middleware authentication chains without sending any network requests. Produces an actionable pre-release review list highlighting mutating endpoints with no auth evidence found. See [docs/audit.md](audit.md) for the complete reference.
+
+```bash
+pnpm mantis audit ./backend
+```
+
+#### Arguments:
+
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag                    | Description                                                                                     |
+| :---------------------- | :---------------------------------------------------------------------------------------------- |
+| `--config <file>`       | Path to custom `mantis.config.json` configuration file.                                         |
+| `--json`                | Output audit report as machine-readable JSON.                                                   |
+| `--markdown`            | Output audit report as GitHub-flavored Markdown linking each entry to source file and line.     |
+| `--out <file>`          | Write audit report to designated file path.                                                     |
+| `--fail-on <condition>` | Gate CI pipeline; currently supports `review-first` (exits 1 if review-first list is non-empty). |
+
+#### Wording Guarantee:
+Mantis strictly uses the phrase **"no evidence found"** (never "unprotected" or "has no auth") to describe endpoints lacking positive authentication evidence, avoiding overclaims regarding upstream gateways or proxy authenticators.
+
+---
+
+### 8. `mantis export [path]`
+
+Statically exports the extracted API map into ready-to-use artifacts for request clients: Postman Collection v2.1, `.http` files (VS Code REST Client and JetBrains), and OpenAPI 3.0 specifications. See [docs/export.md](export.md) for full details.
+
+```bash
+# Export Postman Collection
+pnpm mantis export ./backend --format postman --out ./postman.json
+
+# Export .http file for VS Code REST Client
+pnpm mantis export ./backend --format http --out ./api.http
+
+# Export OpenAPI 3.0 specification
+pnpm mantis export ./backend --format openapi --out ./openapi.json
+```
+
+#### Arguments:
+
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--format <format>` | Required: `postman`, `http`, or `openapi`. |
+| `--out <file>` | Path to destination output file (safely validated). |
+| `--base-url <url>` | Override default target API base URL (`http://localhost:3000`). |
+| `--title <title>` | Override collection / specification title. |
+
+---
+
+### 9. `mantis check-spec <specFile> [path]`
+
+Statically compares an OpenAPI 3.x specification file (JSON or YAML) against an Express codebase, identifying missing routes, stale routes, method mismatches, unread required parameters, undocumented code parameters, and unsecured endpoints. 100% static: performs zero network calls. See [docs/check-spec.md](check-spec.md) for full details and examples.
+
+```bash
+# Compare spec against current directory
+pnpm mantis check-spec openapi.yaml
+
+# Output GitHub Markdown report for PRs
+pnpm mantis check-spec openapi.yaml --markdown
+
+# Output machine-readable JSON
+pnpm mantis check-spec openapi.yaml --json
+
+# Fail CI only if errors are found
+pnpm mantis check-spec openapi.yaml --fail-on error
+```
+
+#### Arguments:
+
+- `<specFile>`: Path to OpenAPI specification file (JSON or YAML).
+- `[path]`: Path to the backend application root (defaults to `.`).
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--json` | Output machine-readable JSON format. |
+| `--markdown` | Output GitHub-flavored Markdown report. |
+| `--out <file>` | Path to destination output file (safely validated). |
+| `--fail-on <severity>` | Fail exit code threshold (`error`, `warning`, `info`). |
+| `--baseline <file>` | Custom baseline file to suppress accepted legacy findings. |
+| `--no-baseline` | Bypass baseline filtering and report all discrepancies. |
+| `--server-base-path <url>` | Override or specify OpenAPI server base path. |
+
+---
+
+### 10. `mantis pin [findingId]`
+
+Freezes a finding from runtime testing into a permanent, replayable regression test committed to Git (`.mantis/pins/<fingerprint>.json`).
+
+```bash
+# Pin finding by fingerprint from latest session
+pnpm mantis pin b5c16d71ed97021a
+
+# List all committed regression pins
+pnpm mantis pin list
+
+# Prune pins that have been verified as fixed
+pnpm mantis pin prune
+
+# Remove a specific pin
+pnpm mantis pin remove b5c16d71ed97021a
+```
+
+#### Arguments:
+
+- `[findingId]`: Fingerprint or identifier of the finding to pin.
+- `[subcommand]`: `list`, `prune`, `remove <fingerprint>`.
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--session <file>` | Path to specific recorded session or report JSON file. |
+| `--all` | Pin all findings from the designated session. |
+| `--json` | Output pin list in machine-readable JSON format. |
+| `--state <state>` | Initial pin state (`failing` or `fixed`). |
+
+> **Secret Redaction**: Pins committed to Git strictly sanitize all authorization credentials, cookies, and secret payload values, replacing them with template references (e.g. `{{AUTH_TOKEN}}`).
 
 ---
 

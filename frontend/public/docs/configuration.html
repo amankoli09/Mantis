@@ -454,10 +454,23 @@
 <td>List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code).</td>
 </tr>
 <tr>
+<td><code>public</code></td>
+<td>string</td>
+<td>object[]</td>
+<td><code>undefined</code></td>
+<td>Optional public endpoint declarations, provided as endpoint strings or objects with a reason.</td>
+</tr>
+<tr>
 <td><code>skip</code></td>
 <td><code>string[]</code></td>
 <td><code>[]</code></td>
 <td>List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing.</td>
+</tr>
+<tr>
+<td><code>suppressions</code></td>
+<td><code>object[]</code></td>
+<td><code>undefined</code></td>
+<td>Optional finding suppressions, matched by rule, endpoint, or fingerprint, with a required reason and optional expiration.</td>
 </tr>
 </tbody></table></div>
 <h2 id="auth-options-runnerauth" class="docs-heading"><a href="#auth-options-runnerauth" class="anchor-link" aria-hidden="true">#</a> <code>auth</code> Options (<code>RunnerAuth</code>)</h2>

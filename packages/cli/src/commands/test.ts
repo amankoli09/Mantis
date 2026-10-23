@@ -8,8 +8,23 @@ import {
   type AllowedEffect,
   type Report,
   type Session,
+  type Baseline,
+  type RequestPlan,
+  type ExecutionResult,
   planTests,
   runTests,
+  filterFindings,
+  parseBaseline,
+  loadAllPins,
+  savePin,
+  findMatchingEndpoint,
+  checkPinSafety,
+  evaluatePinReplay,
+  formatPinsTerminal,
+  formatPinsJson,
+  computePinSummary,
+  type PinReplayResult,
+  type RegressionPin,
 } from '@mantis/core';
 import {
   loadConfig,
@@ -18,6 +33,8 @@ import {
   resolveSafeOutputPath,
   createTestRunner,
   saveSession,
+  executeRequest,
+  redactExecutionResult,
 } from '@mantis/runner';
 import { formatTestTerminal, formatTestBanner } from '../ui/formatters.js';
 import { generateHtmlReport } from '../ui/html-report.js';
@@ -35,6 +52,9 @@ export interface TestCliOptions {
   out?: string;
   failOn?: 'error' | 'warning' | 'info';
   minConfidence?: 'low' | 'medium' | 'high';
+  noBaseline?: boolean;
+  baseline?: string;
+  pins?: boolean;
 }
 
 async function promptDestructiveConfirmation(): Promise<boolean> {
@@ -105,6 +125,8 @@ export async function testCommand(
       allowRemote: false,
       followRedirects: false,
       probePaths: [],
+      suppressions: [],
+      public: [],
     };
   } else {
     console.error(
@@ -187,6 +209,163 @@ export async function testCommand(
     return 2;
   }
 
+  // 5b. Regression Pins Replay Mode (--pins)
+  if (options.pins) {
+    const pins = await loadAllPins(resolvedTarget);
+    if (pins.length === 0) {
+      console.log('No regression pins found in .mantis/pins/.\nRun "mantis pin <finding-id>" to pin a finding.');
+      return 0;
+    }
+
+    const allowWrite = Boolean(options.allowWrite || config.allowedEffects.includes('write'));
+    const allowDestructive = Boolean(options.allowDestructive || config.allowedEffects.includes('destructive'));
+
+    if (options.dryRun) {
+      const plannedReplays = pins.map((pin: RegressionPin) => {
+        const matched = findMatchingEndpoint(pin, model);
+        if (!matched) {
+          return { pin: pin.fingerprint, endpointId: pin.endpointId, status: 'changed (endpoint missing)' };
+        }
+        const safety = checkPinSafety(matched, { allowWrite, allowDestructive });
+        if (!safety.allowed) {
+          return { pin: pin.fingerprint, endpointId: pin.endpointId, status: `skipped (${safety.skipReason})` };
+        }
+        return {
+          pin: pin.fingerprint,
+          endpointId: pin.endpointId,
+          status: 'planned',
+          method: pin.request.method,
+          path: pin.request.path,
+        };
+      });
+
+      if (options.json) {
+        const output = JSON.stringify({ dryRun: true, pins: plannedReplays }, null, 2);
+        if (options.out) {
+          await fs.writeFile(safeOutPath!, output, 'utf-8');
+        } else {
+          console.log(output);
+        }
+      } else {
+        console.log(`\n📌 Mantis Regression Pins — Dry Run (${pins.length} pins)\n`);
+        for (const p of plannedReplays) {
+          console.log(`  - [${p.pin}] ${p.endpointId}: ${p.status}`);
+        }
+        console.log('\nDry run complete: 0 HTTP requests sent.');
+      }
+      return 0;
+    }
+
+    const pinResults: PinReplayResult[] = [];
+    const recordedRequests: ExecutionResult[] = [];
+
+    for (const pin of pins) {
+      const matchedEndpoint = findMatchingEndpoint(pin, model);
+      if (!matchedEndpoint) {
+        pinResults.push(evaluatePinReplay(pin, model));
+        continue;
+      }
+
+      const safety = checkPinSafety(matchedEndpoint, { allowWrite, allowDestructive });
+      if (!safety.allowed) {
+        pinResults.push(evaluatePinReplay(pin, model, undefined, { allowWrite, allowDestructive }));
+        continue;
+      }
+
+      // Replay HTTP request
+      const normalizedPath = pin.request.path.startsWith('/') ? pin.request.path : `/${pin.request.path}`;
+      const urlObj = new URL(`${config.baseUrl.replace(/\/$/, '')}${normalizedPath}`);
+      if (pin.request.query) {
+        for (const [k, v] of Object.entries(pin.request.query)) {
+          if (v !== undefined && v !== null) {
+            urlObj.searchParams.set(k, String(v));
+          }
+        }
+      }
+      const url = urlObj.toString();
+      const planBody =
+        typeof pin.request.body === 'string'
+          ? pin.request.body
+          : pin.request.body !== undefined && pin.request.body !== null
+            ? JSON.stringify(pin.request.body)
+            : undefined;
+
+      const plan: RequestPlan = {
+        endpointId: pin.endpointId,
+        method: pin.request.method,
+        url,
+        headers: pin.request.headers,
+        body: planBody,
+        effect: matchedEndpoint.effect,
+      };
+
+      const rawResult = await executeRequest({
+        plan,
+        limits: config.limits,
+        followRedirects: config.followRedirects,
+      });
+
+      const redacted = redactExecutionResult(rawResult, config.auth?.value, config.auth?.header);
+      recordedRequests.push(redacted);
+
+      const replayResult = evaluatePinReplay(pin, model, redacted, { allowWrite, allowDestructive });
+      pinResults.push(replayResult);
+
+      // If state is fixed and wasn't previously fixed, update pin file
+      if (replayResult.state === 'fixed' && pin.lastKnownState !== 'fixed') {
+        pin.lastKnownState = 'fixed';
+        await savePin(resolvedTarget, pin);
+      }
+    }
+
+    // Save session
+    const session: Session = {
+      meta: {
+        sessionId: crypto.randomUUID(),
+        createdAt: new Date().toISOString(),
+        durationMs: 0,
+        targetBaseUrl: config.baseUrl,
+        toolVersion: '0.1.0',
+      },
+      config,
+      requests: recordedRequests,
+      skips: [],
+    };
+    try {
+      await saveSession(session, path.join(resolvedTarget, '.mantis/sessions'));
+    } catch {
+      // non-fatal
+    }
+
+    // Output formatting
+    if (options.json) {
+      const jsonOut = formatPinsJson(pinResults);
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, jsonOut, 'utf-8');
+        console.log(`Report written to ${options.out}`);
+      } else {
+        console.log(jsonOut);
+      }
+    } else {
+      const termOut = formatPinsTerminal(pinResults);
+      if (options.out) {
+        await fs.writeFile(safeOutPath!, termOut, 'utf-8');
+        console.log(`Report written to ${options.out}`);
+      } else {
+        console.log(termOut);
+      }
+    }
+
+    const summary = computePinSummary(pinResults);
+    if (summary.regressed > 0) {
+      return 1;
+    }
+    if (options.failOn && summary.stillFailing > 0) {
+      return 1;
+    }
+    return 0;
+  }
+
   // 6. Plan tests
   const testCases = planTests(model, config);
   const plannedCount = testCases.filter((tc) => !tc.skip).length;
@@ -226,7 +405,40 @@ export async function testCommand(
   const minConfidence = options.minConfidence ?? 'medium';
   const report: Report = await runTests({ model, config, runner, minConfidence });
 
-  // 9. Save session recording
+  // 9. Load baseline and filter findings (unless --no-baseline is specified)
+  let baseline: Baseline | undefined;
+  const isBaselineDisabled = options.noBaseline === true || (options.baseline as unknown) === false;
+  if (!isBaselineDisabled) {
+    const customPath = typeof options.baseline === 'string' ? options.baseline : undefined;
+    const baselineCandidate = customPath
+      ? resolveSafeOutputPath(customPath)
+      : path.join(resolvedTarget, '.mantis', 'baseline.json');
+    try {
+      const rawBaseline = await fs.readFile(baselineCandidate, 'utf8');
+      baseline = parseBaseline(rawBaseline);
+    } catch {
+      // Baseline does not exist or is unreadable; proceed with no baseline
+    }
+  }
+
+  const filterResult = filterFindings(
+    report.findings,
+    isBaselineDisabled ? undefined : baseline,
+    config.suppressions ?? [],
+    config.public ?? [],
+  );
+
+  const activeFindings = filterResult.activeFindings;
+  const baselinedFindings = filterResult.baselinedFindings;
+  const suppressedFindings = filterResult.suppressedFindings;
+  const staleBaselineEntries = isBaselineDisabled ? [] : filterResult.staleBaselineEntries;
+
+  const filteredReport: Report = {
+    ...report,
+    findings: activeFindings,
+  };
+
+  // 10. Save session recording
   const session: Session = {
     meta: {
       sessionId: crypto.randomUUID(),
@@ -256,9 +468,9 @@ export async function testCommand(
     // Non-fatal if session saving fails
   }
 
-  // 10. Print / Write Report Output
+  // 11. Print / Write Report Output
   if (options.html) {
-    const htmlOutput = generateHtmlReport(report);
+    const htmlOutput = generateHtmlReport({ report: filteredReport, model });
     if (options.out) {
       await fs.writeFile(safeOutPath!, htmlOutput, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -266,7 +478,7 @@ export async function testCommand(
       console.log(htmlOutput);
     }
   } else if (options.json) {
-    const jsonOutput = JSON.stringify(report, null, 2);
+    const jsonOutput = JSON.stringify(filteredReport, null, 2);
     if (options.out) {
       await fs.writeFile(safeOutPath!, jsonOutput, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -274,7 +486,31 @@ export async function testCommand(
       console.log(jsonOutput);
     }
   } else {
-    const formatted = formatTestTerminal(report, banner);
+    let formatted = formatTestTerminal(filteredReport, banner);
+    const extraLines: string[] = [];
+
+    if (baselinedFindings.length > 0) {
+      extraLines.push(
+        `\nℹ ${baselinedFindings.length} finding(s) suppressed by baseline (run with --no-baseline to report all).`,
+      );
+    }
+    if (suppressedFindings.length > 0) {
+      extraLines.push(`ℹ ${suppressedFindings.length} finding(s) suppressed by configuration.`);
+    }
+    if (staleBaselineEntries.length > 0) {
+      extraLines.push(
+        `\n⚠ Stale baseline entries (${staleBaselineEntries.length} fixed, remove from baseline):`,
+      );
+      for (const stale of staleBaselineEntries) {
+        extraLines.push(`    - [${stale.ruleId}] ${stale.endpointId}`);
+      }
+      extraLines.push(`  Run "mantis baseline prune" to update .mantis/baseline.json.`);
+    }
+
+    if (extraLines.length > 0) {
+      formatted += '\n' + extraLines.join('\n');
+    }
+
     if (options.out) {
       await fs.writeFile(safeOutPath!, formatted, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -283,7 +519,8 @@ export async function testCommand(
     }
   }
 
-  // 11. Exit code evaluation
+  // 12. Exit code evaluation
+  const hasActiveBaseline = baseline !== undefined && !isBaselineDisabled;
   const failOn = options.failOn;
   if (failOn) {
     const severities =
@@ -292,9 +529,16 @@ export async function testCommand(
         : failOn === 'warning'
           ? ['warning', 'error']
           : ['error'];
-    const hasThresholdFindings = report.findings.some((f) => severities.includes(f.severity));
+    const hasThresholdFindings = activeFindings.some((f) => severities.includes(f.severity));
+    if (hasActiveBaseline) {
+      return hasThresholdFindings ? 1 : 0;
+    }
     return hasThresholdFindings || report.summary.failed > 0 ? 1 : 0;
   }
 
-  return report.summary.failed > 0 || report.findings.length > 0 ? 1 : 0;
+  if (hasActiveBaseline) {
+    return activeFindings.length > 0 ? 1 : 0;
+  }
+
+  return report.summary.failed > 0 || activeFindings.length > 0 ? 1 : 0;
 }

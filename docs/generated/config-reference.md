@@ -16,7 +16,9 @@ The `mantis.config.json` configuration file controls test execution parameters, 
 | `limits` | `RunnerLimits` | `{}` | Safety resource limits for request timeouts, concurrency, max response size, and retries. |
 | `pathParamSamples` | `Record<string, string | number>` | `{}` | Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint. |
 | `probePaths` | `string[]` | `undefined` | List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code). |
+| `public` | string | object[] | `undefined` | Optional public endpoint declarations, provided as endpoint strings or objects with a reason. |
 | `skip` | `string[]` | `[]` | List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing. |
+| `suppressions` | `object[]` | `undefined` | Optional finding suppressions, matched by rule, endpoint, or fingerprint, with a required reason and optional expiration. |
 
 ## `auth` Options (`RunnerAuth`)
 

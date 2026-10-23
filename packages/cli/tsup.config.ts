@@ -14,6 +14,7 @@ export default defineConfig({
     'commander',
     'picocolors',
     'undici',
+    'yaml',
     'zod',
   ],
 });
