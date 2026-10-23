@@ -60,4 +60,10 @@ export * from './audit/types.js';
 export * from './audit/analyzer.js';
 export * from './audit/formatters.js';
 
+// OpenAPI Spec Checker
+export * from './spec/types.js';
+export * from './spec/parser.js';
+export * from './spec/checker.js';
+export * from './spec/formatters.js';
+
 

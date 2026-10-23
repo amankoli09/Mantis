@@ -41,6 +41,7 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 - **Baselines & Suppressions**: Adopt Mantis on legacy projects in one command (`mantis baseline create`). Suppress existing findings deterministically via line-independent fingerprints (`.mantis/baseline.json`), fail CI only on new regressions, and prune stale entries when fixed (`mantis baseline prune`).
 - **Auth & Exposure Audit**: Review pre-release endpoint exposure statically with zero network requests (`mantis audit`). Detects middleware ordering pitfalls (routes before auth, unprotected sibling routers), highlights mutating endpoints with no auth evidence found, and gates CI via `--fail-on review-first`.
 - **Export to Postman, .http & OpenAPI**: Export scanned API maps instantly without lock-in (`mantis export --format postman|http|openapi`). Preserves prefix grouping, path variables (`:id`), and parameter schemas while flagging uncertain endpoints.
+- **OpenAPI Spec Verification**: Compare OpenAPI 3.x specifications against Express codebase AST without sending network traffic (`mantis check-spec openapi.yaml`). Uncovers undocumented routes, stale spec paths, method mismatches, unread required parameters, undocumented code parameters, and unauthenticated endpoints.
 - **Replayable Reports & Diffing**: Replay recorded sessions offline with pure oracles (`mantis report`), compare models or reports over time (`mantis diff`), and generate standalone HTML reports (`--html`).
 
 ---

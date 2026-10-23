@@ -4,6 +4,56 @@ This document tracks all day-by-day work, architecture decisions, testing result
 
 ---
 
+## 📅 2026-10-23 — M3-07: OpenAPI Spec Check (`mantis check-spec`)
+
+### 🎯 Goal
+
+Implement static, zero-network OpenAPI specification comparison (`mantis check-spec <specFile> [path]`) identifying all discrepancies between an OpenAPI 3.x specification (JSON or YAML) and an Express codebase AST. Support path normalisation (`{id}` and `:id`), server base path matching, 6 discrepancy rules (`MT-S001` through `MT-S006`), baseline and suppression filtering (`.mantis/baseline.json`), safe path resolution, terminal, JSON, and Markdown formats, and `--fail-on <severity>` CI gating. Separate dynamic uncertain endpoints to prevent false "missing" reports.
+
+### 🛠️ Work Done
+
+- **Fixture & Golden File First (`fixtures/check-spec/`)**:
+  - Authored Express fixture application (`fixtures/check-spec/app/app.js`) with 6 distinct routes covering all mismatch cases and an uncertain dynamic route.
+  - Authored `fixtures/check-spec/openapi.yaml` (OpenAPI 3.0.3) covering all 6 discrepancy rules and base servers.
+  - Authored `fixtures/check-spec/expected.findings.json` documenting expected findings for `MT-S001` through `MT-S006`.
+  - Added golden verification test suite `fixtures/__tests__/check-spec-golden.test.ts` validating that all 6 rules match the golden file and that uncertain endpoints are never reported as missing.
+- **Spec Parser & Comparison Engine (`@mantis/core`)**:
+  - Added zero-dependency `yaml` parser and internal OpenAPI 3.x reader in `packages/core/src/spec/parser.ts`: extracts paths, operations, parameters, request body schemas, server base paths, and security requirements.
+  - Implemented `canonicalizePath()` and `extractServerBasePath()` for robust path template matching (`/users/{id}` <-> `/users/:id`).
+  - Implemented `checkSpecVsModel()` in `packages/core/src/spec/checker.ts`:
+    - `MT-S001`: Endpoint in code but omitted from OpenAPI spec (undocumented).
+    - `MT-S002`: Endpoint in spec but not implemented in code (stale or dead).
+    - `MT-S003`: Method mismatch on matching path (e.g., PUT in spec vs PATCH in code).
+    - `MT-S004`: Parameter required by spec is never accessed in code handler.
+    - `MT-S005`: Parameter read in code handler is not listed in spec parameters or body schema.
+    - `MT-S006`: Spec declares route secured, but handler has no auth evidence found.
+    - Separates uncertain endpoints (`confidence: 'uncertain'`) so they are never flagged as `MT-S001` or `MT-S002`.
+  - Implemented formatters: `formatSpecCheckTerminal()`, `formatSpecCheckMarkdown()`, and `formatSpecCheckJson()`.
+  - Added core unit test suite `packages/core/tests/check-spec.test.ts` (18 tests).
+- **CLI Command (`@mantis/cli`)**:
+  - Implemented `mantis check-spec <specFile> [path]` in `packages/cli/src/commands/check-spec.ts`.
+  - Registered command with flags: `--json`, `--markdown`, `--out <file>`, `--fail-on <severity>`, `--baseline <file>`, `--no-baseline`, `--server-base-path <url>`.
+  - Integrated baseline filtering using `filterFindings()` and `.mantis/baseline.json`.
+  - Added integration test suite `packages/cli/tests/check-spec.test.ts` (10 tests) with spies asserting 0 network calls.
+- **Documentation**:
+  - Authored `docs/check-spec.md` with real output example, rule catalog, baseline integration, and exit codes.
+  - Updated `docs/cli.md` (Section 9), `README.md`, `packages/cli/README.md`, and `docs/STATUS.md`.
+
+### 🧪 Test & Command Verification Status
+
+| Command          | Purpose                                  | Status  | Output Details                                   |
+| :--------------- | :--------------------------------------- | :-----: | :----------------------------------------------- |
+| `pnpm test`      | Run all test suites                      | ✅ PASS | 52 test files passed (594/594 tests)             |
+| `pnpm typecheck` | TypeScript workspace check (`tsc -b`)    | ✅ PASS | 0 type errors across all packages                |
+| `pnpm lint`      | ESLint check                             | ✅ PASS | 0 errors / 0 warnings                            |
+| `pnpm build`     | Compile packages & frontend              | ✅ PASS | Clean bundles generated                          |
+| `pnpm check:branding` | Verify clean repository branding        | ✅ PASS | Clean branding verified                          |
+| `pnpm check:secrets`  | Verify zero leaked secrets in output | ✅ PASS | 0 leaked tokens across all outputs               |
+| `pnpm pack:smoke`| Smoke test and tarball verification      | ✅ PASS | Whitelist, budget, and publint/attw passed       |
+| `pnpm docs:check`| Verify CLI commands in documentation     | ✅ PASS | Quick start commands verified                    |
+
+---
+
 ## 📅 2026-10-23 — M3-06: Export to Postman, .http and OpenAPI (`mantis export`)
 
 ### 🎯 Goal
