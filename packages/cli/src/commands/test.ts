@@ -8,8 +8,11 @@ import {
   type AllowedEffect,
   type Report,
   type Session,
+  type Baseline,
   planTests,
   runTests,
+  filterFindings,
+  parseBaseline,
 } from '@mantis/core';
 import {
   loadConfig,
@@ -35,6 +38,8 @@ export interface TestCliOptions {
   out?: string;
   failOn?: 'error' | 'warning' | 'info';
   minConfidence?: 'low' | 'medium' | 'high';
+  noBaseline?: boolean;
+  baseline?: string;
 }
 
 async function promptDestructiveConfirmation(): Promise<boolean> {
@@ -105,6 +110,8 @@ export async function testCommand(
       allowRemote: false,
       followRedirects: false,
       probePaths: [],
+      suppressions: [],
+      public: [],
     };
   } else {
     console.error(
@@ -226,7 +233,40 @@ export async function testCommand(
   const minConfidence = options.minConfidence ?? 'medium';
   const report: Report = await runTests({ model, config, runner, minConfidence });
 
-  // 9. Save session recording
+  // 9. Load baseline and filter findings (unless --no-baseline is specified)
+  let baseline: Baseline | undefined;
+  const isBaselineDisabled = options.noBaseline === true || (options.baseline as unknown) === false;
+  if (!isBaselineDisabled) {
+    const customPath = typeof options.baseline === 'string' ? options.baseline : undefined;
+    const baselineCandidate = customPath
+      ? resolveSafeOutputPath(customPath)
+      : path.join(resolvedTarget, '.mantis', 'baseline.json');
+    try {
+      const rawBaseline = await fs.readFile(baselineCandidate, 'utf8');
+      baseline = parseBaseline(rawBaseline);
+    } catch {
+      // Baseline does not exist or is unreadable; proceed with no baseline
+    }
+  }
+
+  const filterResult = filterFindings(
+    report.findings,
+    isBaselineDisabled ? undefined : baseline,
+    config.suppressions ?? [],
+    config.public ?? [],
+  );
+
+  const activeFindings = filterResult.activeFindings;
+  const baselinedFindings = filterResult.baselinedFindings;
+  const suppressedFindings = filterResult.suppressedFindings;
+  const staleBaselineEntries = isBaselineDisabled ? [] : filterResult.staleBaselineEntries;
+
+  const filteredReport: Report = {
+    ...report,
+    findings: activeFindings,
+  };
+
+  // 10. Save session recording
   const session: Session = {
     meta: {
       sessionId: crypto.randomUUID(),
@@ -256,9 +296,9 @@ export async function testCommand(
     // Non-fatal if session saving fails
   }
 
-  // 10. Print / Write Report Output
+  // 11. Print / Write Report Output
   if (options.html) {
-    const htmlOutput = generateHtmlReport(report);
+    const htmlOutput = generateHtmlReport(filteredReport);
     if (options.out) {
       await fs.writeFile(safeOutPath!, htmlOutput, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -266,7 +306,7 @@ export async function testCommand(
       console.log(htmlOutput);
     }
   } else if (options.json) {
-    const jsonOutput = JSON.stringify(report, null, 2);
+    const jsonOutput = JSON.stringify(filteredReport, null, 2);
     if (options.out) {
       await fs.writeFile(safeOutPath!, jsonOutput, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -274,7 +314,31 @@ export async function testCommand(
       console.log(jsonOutput);
     }
   } else {
-    const formatted = formatTestTerminal(report, banner);
+    let formatted = formatTestTerminal(filteredReport, banner);
+    const extraLines: string[] = [];
+
+    if (baselinedFindings.length > 0) {
+      extraLines.push(
+        `\nℹ ${baselinedFindings.length} finding(s) suppressed by baseline (run with --no-baseline to report all).`,
+      );
+    }
+    if (suppressedFindings.length > 0) {
+      extraLines.push(`ℹ ${suppressedFindings.length} finding(s) suppressed by configuration.`);
+    }
+    if (staleBaselineEntries.length > 0) {
+      extraLines.push(
+        `\n⚠ Stale baseline entries (${staleBaselineEntries.length} fixed, remove from baseline):`,
+      );
+      for (const stale of staleBaselineEntries) {
+        extraLines.push(`    - [${stale.ruleId}] ${stale.endpointId}`);
+      }
+      extraLines.push(`  Run "mantis baseline prune" to update .mantis/baseline.json.`);
+    }
+
+    if (extraLines.length > 0) {
+      formatted += '\n' + extraLines.join('\n');
+    }
+
     if (options.out) {
       await fs.writeFile(safeOutPath!, formatted, 'utf-8');
       console.log(`Report written to ${options.out}`);
@@ -283,7 +347,8 @@ export async function testCommand(
     }
   }
 
-  // 11. Exit code evaluation
+  // 12. Exit code evaluation
+  const hasActiveBaseline = baseline !== undefined && !isBaselineDisabled;
   const failOn = options.failOn;
   if (failOn) {
     const severities =
@@ -292,9 +357,16 @@ export async function testCommand(
         : failOn === 'warning'
           ? ['warning', 'error']
           : ['error'];
-    const hasThresholdFindings = report.findings.some((f) => severities.includes(f.severity));
+    const hasThresholdFindings = activeFindings.some((f) => severities.includes(f.severity));
+    if (hasActiveBaseline) {
+      return hasThresholdFindings ? 1 : 0;
+    }
     return hasThresholdFindings || report.summary.failed > 0 ? 1 : 0;
   }
 
-  return report.summary.failed > 0 || report.findings.length > 0 ? 1 : 0;
+  if (hasActiveBaseline) {
+    return activeFindings.length > 0 ? 1 : 0;
+  }
+
+  return report.summary.failed > 0 || activeFindings.length > 0 ? 1 : 0;
 }

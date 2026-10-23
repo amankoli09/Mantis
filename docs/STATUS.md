@@ -44,6 +44,7 @@ Phase 1 focuses on Node.js/Express backends, parsing JavaScript ASTs to extract 
 | **M1-06**              | Documentation and release readiness (README, ADRs 0007-0008, CHANGELOG, pnpm docs:check in CI, stability promise)                                                              | **Done** | Issue #28                                                                 |
 | **M1-07**              | Tag v0.1.0 pre-release on GitHub, fresh clone verification in `docs/exit-check.md`, changelog text                                                                               | **Done** | Issue #29                                                                 |
 | **M2-01**              | Packaging and npm release dry-run (single `mantis` public package, tsup bundling, `pnpm pack:smoke`, publint/attw, ADR 0009, releasing.md)                                      | **Done** | Issue #30                                                                 |
+| **M3-04**              | Baselines and suppressions (fingerprint algorithm, deterministic `.mantis/baseline.json`, `mantis baseline create/prune`, suppression schema, ADR 0010)                         | **Done** | Issue #38                                                                 |
 
 
 ---

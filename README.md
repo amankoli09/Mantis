@@ -39,6 +39,7 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 - **Host Guard & Safety by Default**: Strictly restricts HTTP requests to local loopbacks (`localhost`, `127.0.0.1`, `[::1]`) with DNS pinning, SSRF protection, secret redaction (`[REDACTED]`), and proxy bypass.
 - **Pure Response Oracles**: Detects unhandled 5xx crashes on invalid inputs (`no-5xx-on-bad-input`), stack trace leaks (`no-stack-trace-leak`), sensitive field exposure (`no-sensitive-fields`), and broken authentication (`auth-enforced`).
 - **Cross-Analysis**: Flags routes in code that 404 at runtime (`route-in-code-404-live`), undocumented live routes (`live-route-not-in-code`), and status code or error shape inconsistencies across endpoints.
+- **Baselines & Suppressions**: Adopt Mantis on legacy projects in one command (`mantis baseline create`). Suppress existing findings deterministically via line-independent fingerprints (`.mantis/baseline.json`), fail CI only on new regressions, and prune stale entries when fixed (`mantis baseline prune`).
 - **Replayable Reports & Diffing**: Replay recorded sessions offline with pure oracles (`mantis report`), compare models or reports over time (`mantis diff`), and generate standalone HTML reports (`--html`).
 
 ---
@@ -102,7 +103,8 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 - ⚠️ **[Diagnostic Codes Reference](docs/diagnostics.md)**: `MT-` diagnostic codes, troubleshooting guide, and known limitations.
 - 📐 **[API Model Specification](docs/api-model.md)**: Data schema specification (`v1.2.0`) and the **1.x Stability Promise**.
 - 🛡️ **[Safety Architecture](docs/safety.md)**: Comprehensive threat model and attack verification matrix.
-- 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0009).
+- 📋 **[Baselines & Suppressions](docs/baseline.md)**: 5-step legacy adoption workflow, deterministic fingerprinting, and suppression rules.
+- 🏛️ **[Architecture Decisions (ADRs)](docs/decisions/README.md)**: Record of architectural design decisions (ADR 0001 through 0010).
 - 🚀 **[Packaging & Releasing](docs/releasing.md)**: Monorepo bundling architecture, smoke testing, and owner's manual publishing checklist.
 - 📜 **[Changelog](CHANGELOG.md)**: Release history and version updates.
 

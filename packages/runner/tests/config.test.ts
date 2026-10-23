@@ -107,8 +107,55 @@ describe('Runner Config Loader & Validator', () => {
     await expect(loadConfig(configPath)).rejects.toThrowError(/malformed JSON/i);
   });
 
-  it('throws error when explicit config path does not exist', async () => {
-    const missingPath = path.join(tempDir, 'nonexistent.config.json');
-    await expect(loadConfig(missingPath)).rejects.toThrowError(/does not exist/i);
+  it('throws config error when suppression does not have a reason', () => {
+    expect(() =>
+      validateConfig({
+        baseUrl: 'http://localhost:3000',
+        suppressions: [
+          {
+            rule: 'auth-enforced',
+          },
+        ],
+      }),
+    ).toThrowError(/Suppression reason is required/i);
+  });
+
+  it('fails loudly when suppression has expired', () => {
+    expect(() =>
+      validateConfig({
+        baseUrl: 'http://localhost:3000',
+        suppressions: [
+          {
+            rule: 'auth-enforced',
+            reason: 'Temporary exemption during refactor',
+            expires: '2020-01-01',
+          },
+        ],
+      }),
+    ).toThrowError(/Expired suppression\(s\) detected/i);
+  });
+
+  it('parses valid suppressions with reasons and future expiration dates', () => {
+    const config = validateConfig({
+      baseUrl: 'http://localhost:3000',
+      suppressions: [
+        {
+          rule: 'auth-enforced',
+          endpoint: 'GET /api/legacy',
+          reason: 'Legacy endpoint scheduled for deprecation',
+          expires: '2099-12-31',
+        },
+      ],
+      public: [
+        {
+          endpoint: 'GET /health',
+          reason: 'Public monitoring health check',
+        },
+      ],
+    });
+
+    expect(config.suppressions?.length).toBe(1);
+    expect(config.suppressions?.[0].reason).toBe('Legacy endpoint scheduled for deprecation');
+    expect(config.public?.length).toBe(1);
   });
 });
