@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a bug, crash, or unexpected behavior in Mantis
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue! Please do not report security vulnerabilities here; refer to [SECURITY.md](../SECURITY.md) instead.
+        **Do not include sensitive credentials, API keys, or production data.**
+  - type: input
+    id: version
+    attributes:
+      label: Mantis Version
+      description: What version of Mantis are you using? (e.g. run `pnpm mantis --version` or check package.json)
+      placeholder: "0.1.0-alpha.0"
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js Version
+      description: What version of Node.js are you running? (e.g. `node -v`)
+      placeholder: "v22.14.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - macOS
+        - Linux (Ubuntu/Debian)
+        - Linux (Other)
+        - Windows
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Commands Run
+      description: What exact command(s) did you run?
+      placeholder: "pnpm mantis scan ./my-app"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual Behavior
+      description: What happened instead? (Include error messages, unexpected exit codes, etc.)
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant Sanitized Logs / Output
+      description: |
+        Paste terminal output here. (Note: A one-click debug bundle command `mantis debug bundle` is planned for M2-05; for now, please paste sanitized output manually).
+      render: shell

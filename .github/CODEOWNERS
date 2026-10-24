@@ -1,0 +1,7 @@
+# Code Owners for Mantis
+# https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default owner for all files across the repository.
+# Note: GitHub CODEOWNERS requires valid GitHub usernames or team handles.
+# Verified repository owner from commit history and upstream repository: @amankoli1206
+* @amankoli1206
