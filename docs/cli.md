@@ -154,33 +154,49 @@ pnpm mantis report .mantis/sessions/latest.json --min-confidence high --html --o
 
 ---
 
-### 4. `mantis diff <fileA> <fileB>`
+### 4. `mantis diff [base] [head]`
 
-Compares two `ApiModel` JSON files or two `Report` JSON files to track endpoint drift, parameter changes, and introduced or resolved findings over time.
+Answers: *"What did this branch do to the API surface, and is any of it risky?"*
+
+Compares the API surface between two Git references (branch, tag, SHA, `HEAD~1`) or between a base ref and the current working tree. It can also compare two `ApiModel` JSON files or two `Report` JSON files.
+
+Base refs are safely materialized into an isolated temporary directory via `git archive`; the user's working tree, index, HEAD, and repository configuration are **never modified**.
 
 ```bash
-pnpm mantis diff baseline-model.json current-model.json
+# Compare main branch against current working tree
+pnpm mantis diff main
+
+# Compare two branches or commits with GitHub PR Markdown output
+pnpm mantis diff main feat/new-auth --markdown
+
+# Compare against a baseline ApiModel file with failure threshold
+pnpm mantis diff --base-model baseline.json --fail-on breaking
 ```
 
 #### Arguments:
 
-- `<fileA>`: Path to baseline `ApiModel` or `Report` JSON file.
-- `<fileB>`: Path to target `ApiModel` or `Report` JSON file.
+- `[base]`: Baseline Git ref (`main`, `v1.0.0`, `HEAD~1`, SHA) or baseline JSON file.
+- `[head]`: Target Git ref (`feat/branch`, SHA) or target JSON file. Defaults to the **current working tree** when omitted.
 
 #### Options:
 
-| Flag           | Description                                                        |
-| :------------- | :----------------------------------------------------------------- |
-| `--json`       | Output diff comparison in structured JSON format.                  |
-| `--html`       | Output diff comparison as standalone visual HTML report.           |
-| `--out <file>` | Write diff output to designated file path.                         |
+| Flag | Description |
+| :--- | :--- |
+| `--json` | Output structured diff comparison in machine-readable JSON format. |
+| `--markdown` | Output GitHub-ready Markdown report suitable for PR comments. |
+| `--html` | Output diff comparison as standalone visual HTML report (file-based diff). |
+| `--out <file>` | Write diff output to designated file path. |
+| `--base-model <file>` | Path to baseline `ApiModel` JSON file instead of extracting from a Git ref. |
+| `--root <path>` | Subfolder path inside repository root (for monorepos). |
+| `--fail-on <condition>` | Exit with code 1 if matching risk is found (`breaking`, `security`, `reliability`, `error`, `warning`, `any`). |
 
-#### Example:
+#### Risk Flag Detection (`MT-D001` - `MT-D005`):
 
-```bash
-# Compare two test runs and generate an interactive HTML report
-pnpm mantis diff baseline-report.json latest-report.json --html --out diff.html
-```
+- **`MT-D001` (Breaking / Error)**: Route removed (breaking client contract).
+- **`MT-D002` (Breaking / Error)**: Parameter added as required or existing parameter became required.
+- **`MT-D003` (Security / Error)**: Authentication relaxed (`authenticated → none`) or auth middleware moved below a route.
+- **`MT-D004` (Security / Warning)**: Endpoint side-effect escalated (`read → write` or `write → destructive`).
+- **`MT-D005` (Reliability / Warning)**: Endpoint confidence degraded (`confirmed → uncertain`).
 
 ---
 

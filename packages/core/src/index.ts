@@ -77,3 +77,6 @@ export * from './pins/index.js';
 
 // Debug Bundle & Alpha Tester Kit
 export * from './bundle/index.js';
+
+// API Model Diffing & Risk Analysis
+export * from './diff/index.js';
