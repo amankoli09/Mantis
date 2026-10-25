@@ -118,6 +118,10 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
             method: baseEp.method,
             path: baseEp.path,
             message: `Endpoint ${baseEp.method} ${baseEp.path} was removed`,
+            source: {
+              file: baseEp.provenance.filePath,
+              line: baseEp.provenance.line,
+            },
           },
         ],
       };
@@ -144,6 +148,10 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
 
     // Compare attributes, excluding provenance
     const endpointRisks: DiffRiskFlag[] = [];
+    const headSource = {
+      file: headEp.provenance.filePath,
+      line: headEp.provenance.line,
+    };
 
     // Auth change
     const baseAuthType = baseEp.auth?.type ?? 'unknown';
@@ -165,6 +173,7 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
         method: headEp.method,
         path: headEp.path,
         message: `Authentication relaxed on ${headEp.method} ${headEp.path}: changed from "${baseAuthType}" to "${headAuthType}"`,
+        source: headSource,
         details: { from: baseAuthType, to: headAuthType },
       });
     }
@@ -180,6 +189,7 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
         method: headEp.method,
         path: headEp.path,
         message: `Effect escalated on ${headEp.method} ${headEp.path}: escalated from "${baseEp.effect}" to "${headEp.effect}"`,
+        source: headSource,
         details: { from: baseEp.effect, to: headEp.effect },
       });
     }
@@ -195,6 +205,7 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
         method: headEp.method,
         path: headEp.path,
         message: `Confidence degraded on ${headEp.method} ${headEp.path}: changed from confirmed to uncertain (${headEp.confidenceReason ?? 'unresolved'})`,
+        source: headSource,
         details: { from: 'confirmed', to: 'uncertain', reason: headEp.confidenceReason },
       });
     }
@@ -231,6 +242,7 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
             method: headEp.method,
             path: headEp.path,
             message: `New required ${hParam.in} parameter "${hParam.name}" added to existing endpoint ${headEp.method} ${headEp.path}`,
+            source: headSource,
             details: { paramName: hParam.name, location: hParam.in },
           });
         }
@@ -258,6 +270,7 @@ export function diffModels(base: ApiModel, head: ApiModel): ApiModelDiff {
               method: headEp.method,
               path: headEp.path,
               message: `Existing ${hParam.in} parameter "${hParam.name}" became required on ${headEp.method} ${headEp.path}`,
+              source: headSource,
               details: { paramName: hParam.name, location: hParam.in },
             });
           }

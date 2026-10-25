@@ -603,6 +603,96 @@
 <td>-</td>
 </tr>
 </tbody></table></div>
+<h3 id="mantis-ci-report" class="docs-heading"><a href="#mantis-ci-report" class="anchor-link" aria-hidden="true">#</a> <code>mantis ci-report</code></h3>
+<p class="docs-p">Internal helper command for GitHub Actions PR reporting</p>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--annotation-cap &lt;number&gt;</code></td>
+<td>Maximum inline annotations to emit (default: 10)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--base-model &lt;file&gt;</code></td>
+<td>Path to base ApiModel JSON file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--base-ref &lt;ref&gt;</code></td>
+<td>Base Git ref label</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--diff &lt;file&gt;</code></td>
+<td>Path to ApiModelDiff JSON file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--github-token &lt;token&gt;</code></td>
+<td>GitHub API authentication token</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--head-model &lt;file&gt;</code></td>
+<td>Path to head ApiModel JSON file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--head-ref &lt;ref&gt;</code></td>
+<td>Head Git ref label</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--is-fork</code></td>
+<td>Flag indicating head repository is a fork (read-only token)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--issue-number &lt;num&gt;</code></td>
+<td>Pull request number</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--no-annotations</code></td>
+<td>Disable workflow command annotations</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--no-comment</code></td>
+<td>Disable PR comment</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--repository &lt;owner/repo&gt;</code></td>
+<td>GitHub repository name</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--root-prefix &lt;path&gt;</code></td>
+<td>Prefix prepended to source file paths in annotations</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--sarif &lt;file&gt;</code></td>
+<td>Output filepath for SARIF static analysis export</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--step-summary &lt;file&gt;</code></td>
+<td>Override GITHUB<em>STEP</em>SUMMARY output path</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--test-report &lt;file&gt;</code></td>
+<td>Path to runtime test report JSON file</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
 <h3 id="mantis-debug" class="docs-heading"><a href="#mantis-debug" class="anchor-link" aria-hidden="true">#</a> <code>mantis debug</code></h3>
 <p class="docs-p">Debug utilities and diagnostic bundle generator</p>
 <h3 id="mantis-diff-base-head" class="docs-heading"><a href="#mantis-diff-base-head" class="anchor-link" aria-hidden="true">#</a> <code>mantis diff [base] [head]</code></h3>

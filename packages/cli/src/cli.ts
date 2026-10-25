@@ -11,6 +11,7 @@ import { exportCommand } from './commands/export.js';
 import { checkSpecCommand } from './commands/check-spec.js';
 import { pinCommand } from './commands/pin.js';
 import { bundleCommand } from './commands/bundle.js';
+import { actionReportCommand } from './commands/action-report.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -258,6 +259,32 @@ export function createCli(): Command {
     .option('-y, --yes', 'Confirm bundle generation without interactive prompt')
     .action(async (targetPath: string | undefined, options) => {
       const exitCode = await bundleCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  program
+    .command('ci-report')
+    .description('Internal helper command for GitHub Actions PR reporting')
+    .option('--diff <file>', 'Path to ApiModelDiff JSON file')
+    .option('--base-model <file>', 'Path to base ApiModel JSON file')
+    .option('--head-model <file>', 'Path to head ApiModel JSON file')
+    .option('--base-ref <ref>', 'Base Git ref label')
+    .option('--head-ref <ref>', 'Head Git ref label')
+    .option('--test-report <file>', 'Path to runtime test report JSON file')
+    .option('--no-comment', 'Disable PR comment')
+    .option('--no-annotations', 'Disable workflow command annotations')
+    .option('--annotation-cap <number>', 'Maximum inline annotations to emit (default: 10)', (v) => parseInt(v, 10))
+    .option('--root-prefix <path>', 'Prefix prepended to source file paths in annotations')
+    .option('--sarif <file>', 'Output filepath for SARIF static analysis export')
+    .option('--github-token <token>', 'GitHub API authentication token')
+    .option('--repository <owner/repo>', 'GitHub repository name')
+    .option('--issue-number <num>', 'Pull request number', (v) => parseInt(v, 10))
+    .option('--is-fork', 'Flag indicating head repository is a fork (read-only token)')
+    .option('--step-summary <file>', 'Override GITHUB_STEP_SUMMARY output path')
+    .action(async (options) => {
+      const exitCode = await actionReportCommand(options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }

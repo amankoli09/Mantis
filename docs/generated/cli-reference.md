@@ -90,6 +90,31 @@ Compare an OpenAPI 3.x specification file against the codebase
 | `--out <file>` | Write output to designated file path | - |
 | `--server-base-path <url>` | Override or specify OpenAPI server base path | - |
 
+### `mantis ci-report`
+
+Internal helper command for GitHub Actions PR reporting
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--annotation-cap <number>` | Maximum inline annotations to emit (default: 10) | - |
+| `--base-model <file>` | Path to base ApiModel JSON file | - |
+| `--base-ref <ref>` | Base Git ref label | - |
+| `--diff <file>` | Path to ApiModelDiff JSON file | - |
+| `--github-token <token>` | GitHub API authentication token | - |
+| `--head-model <file>` | Path to head ApiModel JSON file | - |
+| `--head-ref <ref>` | Head Git ref label | - |
+| `--is-fork` | Flag indicating head repository is a fork (read-only token) | - |
+| `--issue-number <num>` | Pull request number | - |
+| `--no-annotations` | Disable workflow command annotations | - |
+| `--no-comment` | Disable PR comment | - |
+| `--repository <owner/repo>` | GitHub repository name | - |
+| `--root-prefix <path>` | Prefix prepended to source file paths in annotations | - |
+| `--sarif <file>` | Output filepath for SARIF static analysis export | - |
+| `--step-summary <file>` | Override GITHUB_STEP_SUMMARY output path | - |
+| `--test-report <file>` | Path to runtime test report JSON file | - |
+
 ### `mantis debug`
 
 Debug utilities and diagnostic bundle generator

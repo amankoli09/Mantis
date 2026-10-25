@@ -16,6 +16,8 @@ export * from './commands/baseline.js';
 export * from './commands/audit.js';
 export * from './commands/export.js';
 export * from './commands/check-spec.js';
+export * from './ci/github.js';
+export * from './ci/action-reporter.js';
 export * from './cli.js';
 
 // Determine if this file is the execution entrypoint
