@@ -58,7 +58,7 @@
     "mantis": "node ./dist/index.js"
   },
   "dependencies": {
-    "@babel/parser": "^7.29.9",
+    "@babel/parser": "^8.0.7",
     "@babel/traverse": "^7.29.8",
     "@babel/types": "^7.29.8",
     "commander": "^13.1.0",
