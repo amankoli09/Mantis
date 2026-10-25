@@ -94,24 +94,28 @@ Compare an OpenAPI 3.x specification file against the codebase
 
 Debug utilities and diagnostic bundle generator
 
-### `mantis diff <fileA> <fileB>`
+### `mantis diff [base] [head]`
 
-Compare two ApiModels or two Reports
+Compare API changes between two Git refs or two JSON files
 
 #### Arguments
 
 | Argument | Description | Required |
 | :--- | :--- | :---: |
-| `fileA` | Baseline ApiModel or Report JSON | Yes |
-| `fileB` | Target ApiModel or Report JSON | Yes |
+| `base` | Baseline Git ref, branch, SHA, tag, or baseline JSON file | No |
+| `head` | Target Git ref, branch, SHA, tag, or target JSON file (defaults to working tree) | No |
 
 #### Options
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
-| `--html` | Output standalone HTML Diff Report | - |
+| `--base-model <file>` | Path to baseline ApiModel JSON file | - |
+| `--fail-on <condition>` | Fail exit threshold (breaking, security, reliability, error, warning, any) | - |
+| `--html` | Output standalone HTML Diff Report (file-based diff) | - |
 | `--json` | Output Diff JSON | - |
-| `--out <file>` | Write output to file | - |
+| `--markdown` | Output Diff as GitHub-ready Markdown for PR comments | - |
+| `--out <file>` | Write output to designated file path | - |
+| `--root <path>` | Subfolder path inside repository root (for monorepos) | - |
 
 ### `mantis export [path]`
 

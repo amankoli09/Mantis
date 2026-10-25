@@ -605,8 +605,8 @@
 </tbody></table></div>
 <h3 id="mantis-debug" class="docs-heading"><a href="#mantis-debug" class="anchor-link" aria-hidden="true">#</a> <code>mantis debug</code></h3>
 <p class="docs-p">Debug utilities and diagnostic bundle generator</p>
-<h3 id="mantis-diff-filea-fileb" class="docs-heading"><a href="#mantis-diff-filea-fileb" class="anchor-link" aria-hidden="true">#</a> <code>mantis diff &lt;fileA&gt; &lt;fileB&gt;</code></h3>
-<p class="docs-p">Compare two ApiModels or two Reports</p>
+<h3 id="mantis-diff-base-head" class="docs-heading"><a href="#mantis-diff-base-head" class="anchor-link" aria-hidden="true">#</a> <code>mantis diff [base] [head]</code></h3>
+<p class="docs-p">Compare API changes between two Git refs or two JSON files</p>
 <h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
 <div class="table-responsive"><table class="docs-table">
 <thead><tr>
@@ -615,14 +615,14 @@
 <th>Required</th>
 </tr></thead><tbody>
 <tr>
-<td><code>fileA</code></td>
-<td>Baseline ApiModel or Report JSON</td>
-<td>Yes</td>
+<td><code>base</code></td>
+<td>Baseline Git ref, branch, SHA, tag, or baseline JSON file</td>
+<td>No</td>
 </tr>
 <tr>
-<td><code>fileB</code></td>
-<td>Target ApiModel or Report JSON</td>
-<td>Yes</td>
+<td><code>head</code></td>
+<td>Target Git ref, branch, SHA, tag, or target JSON file (defaults to working tree)</td>
+<td>No</td>
 </tr>
 </tbody></table></div>
 <h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
@@ -633,8 +633,18 @@
 <th>Default</th>
 </tr></thead><tbody>
 <tr>
+<td><code>--base-model &lt;file&gt;</code></td>
+<td>Path to baseline ApiModel JSON file</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--fail-on &lt;condition&gt;</code></td>
+<td>Fail exit threshold (breaking, security, reliability, error, warning, any)</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--html</code></td>
-<td>Output standalone HTML Diff Report</td>
+<td>Output standalone HTML Diff Report (file-based diff)</td>
 <td>-</td>
 </tr>
 <tr>
@@ -643,8 +653,18 @@
 <td>-</td>
 </tr>
 <tr>
+<td><code>--markdown</code></td>
+<td>Output Diff as GitHub-ready Markdown for PR comments</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--out &lt;file&gt;</code></td>
-<td>Write output to file</td>
+<td>Write output to designated file path</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--root &lt;path&gt;</code></td>
+<td>Subfolder path inside repository root (for monorepos)</td>
 <td>-</td>
 </tr>
 </tbody></table></div>

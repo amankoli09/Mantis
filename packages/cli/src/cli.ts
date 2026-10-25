@@ -90,14 +90,21 @@ export function createCli(): Command {
 
   program
     .command('diff')
-    .description('Compare two ApiModels or two Reports')
-    .argument('<fileA>', 'Baseline ApiModel or Report JSON')
-    .argument('<fileB>', 'Target ApiModel or Report JSON')
+    .description('Compare API changes between two Git refs or two JSON files')
+    .argument('[base]', 'Baseline Git ref, branch, SHA, tag, or baseline JSON file')
+    .argument('[head]', 'Target Git ref, branch, SHA, tag, or target JSON file (defaults to working tree)')
     .option('--json', 'Output Diff JSON')
-    .option('--html', 'Output standalone HTML Diff Report')
-    .option('--out <file>', 'Write output to file')
-    .action(async (fileA: string, fileB: string, options) => {
-      const exitCode = await diffCommand(fileA, fileB, options);
+    .option('--markdown', 'Output Diff as GitHub-ready Markdown for PR comments')
+    .option('--html', 'Output standalone HTML Diff Report (file-based diff)')
+    .option('--out <file>', 'Write output to designated file path')
+    .option('--base-model <file>', 'Path to baseline ApiModel JSON file')
+    .option('--root <path>', 'Subfolder path inside repository root (for monorepos)')
+    .option(
+      '--fail-on <condition>',
+      'Fail exit threshold (breaking, security, reliability, error, warning, any)'
+    )
+    .action(async (base: string | undefined, head: string | undefined, options) => {
+      const exitCode = await diffCommand(base, head, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }

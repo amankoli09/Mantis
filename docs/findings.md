@@ -233,3 +233,49 @@ Every finding emitted by Mantis contains:
 - **Required Evidence**:
   - Top-level keys of the deviating error response.
   - Dominant key signature observed across sibling endpoints.
+
+---
+
+## 🔀 API Surface Diff Risk Rules (`MT-D001` - `MT-D005`)
+
+Evaluated during `mantis diff <base> [head]` across Git commits, tags, branches, or base model files.
+
+| Rule Code | Title | Category | Severity | Description |
+| :--- | :--- | :--- | :---: | :--- |
+| `MT-D001` | Endpoint Removed | Breaking | `error` | An existing endpoint was removed, breaking clients calling this route. |
+| `MT-D002` | Required Parameter Added or Changed | Breaking | `error` | A parameter became required or a new required parameter was added to an existing endpoint. |
+| `MT-D003` | Authentication Relaxed | Security | `error` | Authentication requirements were removed, weakened (`bearer/apiKey/cookie/custom → none`), or auth middleware was bypassed. |
+| `MT-D004` | Effect Escalated | Security | `warning` | Endpoint side-effect escalated to a higher risk level (`read → write` or `write → destructive`). |
+| `MT-D005` | Confidence Degraded | Reliability | `warning` | Endpoint confidence degraded from `confirmed` to `uncertain` due to dynamic or unresolved routing. |
+
+### Detailed Diff Risk Specifications
+
+#### `MT-D001`: Endpoint Removed
+- **Category**: Breaking Change
+- **Severity**: `error`
+- **Trigger**: An endpoint present in the base model is absent from the head model.
+- **Impact**: Clients calling this route will receive HTTP `404 Not Found`.
+
+#### `MT-D002`: Required Parameter Added or Changed
+- **Category**: Breaking Change
+- **Severity**: `error`
+- **Trigger**: An existing endpoint has a new parameter with `required: true`, or an existing parameter changed from `required: false` or `unknown` to `required: true`.
+- **Impact**: Existing client requests omitting this parameter will fail with client validation errors (`400 Bad Request`).
+
+#### `MT-D003`: Authentication Relaxed
+- **Category**: Security Risk
+- **Severity**: `error`
+- **Trigger**: An endpoint previously requiring authentication (`bearer`, `apiKey`, `cookie`, or `custom`) is now unauthenticated (`none`), or authentication middleware was reordered below the route registration.
+- **Impact**: Exposes private or sensitive resources to unauthorized callers.
+
+#### `MT-D004`: Effect Escalated
+- **Category**: Security Risk
+- **Severity**: `warning`
+- **Trigger**: An endpoint's mutation effect escalates along the scale: `read (1) < unknown (2) < write (3) < destructive (4)`.
+- **Impact**: Callers may inadvertently trigger unintended state mutations or data deletions.
+
+#### `MT-D005`: Confidence Degraded
+- **Category**: Reliability Risk
+- **Severity**: `warning`
+- **Trigger**: An endpoint's static extraction confidence dropped from `confirmed` to `uncertain`.
+- **Impact**: Routing or parameter extraction cannot be statically verified, requiring manual review.
