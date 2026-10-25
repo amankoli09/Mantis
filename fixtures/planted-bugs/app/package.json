@@ -5,6 +5,6 @@
   "description": "Runnable Express app with planted bugs for Mantis Step 10 test engine.",
   "main": "app.js",
   "dependencies": {
-    "express": "^4.18.2"
+    "express": "^5.3.0"
   }
 }
