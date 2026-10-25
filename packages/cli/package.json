@@ -60,7 +60,7 @@
   "dependencies": {
     "@babel/parser": "^7.29.9",
     "@babel/traverse": "^7.29.8",
-    "@babel/types": "^7.29.8",
+    "@babel/types": "^8.0.6",
     "commander": "^13.1.0",
     "picocolors": "^1.1.1",
     "undici": "^8.12.3",
