@@ -3,6 +3,9 @@
 
 # Mantis
 
+[![CI](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml/badge.svg)](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+
 Mantis is an evidence-backed static API model extractor and safety-first runtime contract test engine for Node.js + Express backend codebases. It reconstructs a comprehensive, deterministic API model directly from your source code AST without executing application code, plans safe boundary and type mutation tests, and tests your running service—linking every runtime crash, stack trace leak, or broken authorization check back to the exact source file and line.
 
 ---

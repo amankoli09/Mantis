@@ -5,3 +5,8 @@ packages:
 
 allowBuilds:
   esbuild: true
+
+overrides:
+  postcss: '^8.5.18'
+  source-map-js: '^1.2.2'
+  'body-parser@^1': '1.20.9'

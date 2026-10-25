@@ -1,0 +1,36 @@
+name: Feature Request
+description: Suggest an idea, new oracle, adapter, or enhancement for Mantis
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping make Mantis better! Please share your ideas, use cases, and design suggestions below.
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case & Motivation
+      description: What problem are you trying to solve? Please provide context on the backend pattern or testing workflow.
+    validations:
+      required: true
+  - type: textarea
+    id: proposed-behavior
+    attributes:
+      label: Proposed Solution or Behavior
+      description: Describe what you would like Mantis to do. Include CLI flags, config options, or expected output if applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives Considered
+      description: Have you considered any alternative workarounds or designs?
+  - type: textarea
+    id: safety-implications
+    attributes:
+      label: Safety & Risk Implications
+      description: |
+        Does this feature impact Mantis's safety model (e.g. HTTP traffic, SSRF, host guards, mutation limits, destructive testing)? How should safe defaults be preserved?
+    validations:
+      required: true

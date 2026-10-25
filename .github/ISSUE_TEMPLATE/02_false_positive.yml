@@ -1,0 +1,52 @@
+name: False-Positive Report
+description: Report an incorrect diagnostic finding or oracle violation flagged on valid code
+title: "[False Positive]: "
+labels: ["false-positive", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        False-positive fatigue degrades developer trust. We prioritize tuning oracles and rules to maintain high precision.
+        **Please ensure no proprietary business logic, tokens, or private secrets are included.**
+  - type: input
+    id: rule-id
+    attributes:
+      label: Finding or Rule Identifier
+      description: What rule flagged the finding? (e.g. `no-5xx-on-bad-input`, `auth-enforced`, `MT-R003`)
+      placeholder: "no-5xx-on-bad-input"
+    validations:
+      required: true
+  - type: textarea
+    id: fixture
+    attributes:
+      label: Minimal Route or Fixture
+      description: Provide a minimal Express route snippet or sanitized fixture reproducing this finding.
+      render: javascript
+    validations:
+      required: true
+  - type: textarea
+    id: why-incorrect
+    attributes:
+      label: Why is this Finding Incorrect?
+      description: Explain why the flagged pattern is safe or expected in this context.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected Behavior
+      description: What should Mantis have reported instead? (e.g. lower confidence, skipped, or no diagnostic)
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Sanitized Evidence & Output
+      description: Paste the diagnostic output or finding JSON (with private data redacted).
+      render: json
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: |
+        *Note: The automatic debug bundle packager (`mantis debug bundle`) is scheduled as a future addition in M2-05.*

@@ -1,0 +1,54 @@
+name: Missed-Route Report
+description: Report an Express route or subrouter that was present in code but missed by static scanning
+title: "[Missed Route]: "
+labels: ["missed-route", "ast-extractor"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mantis aims for high recall on declarative Express route declarations. If a route was missed, please describe the registration pattern.
+        **Do not include confidential code or credentials.**
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal Reproduction Code / Fixture
+      description: Provide a minimal code snippet or directory structure illustrating how the route is defined and mounted.
+      render: javascript
+    validations:
+      required: true
+  - type: input
+    id: framework-pattern
+    attributes:
+      label: Framework & Registration Pattern
+      description: What Express pattern is used? (e.g. `express.Router()`, route factory, middleware chaining, controller class, dynamic loop)
+      placeholder: "Nested express.Router with custom wrapper function"
+    validations:
+      required: true
+  - type: textarea
+    id: expected-vs-actual
+    attributes:
+      label: Expected Route vs Actual Scan Output
+      description: |
+        Expected: e.g. GET /api/v1/users/:id
+        Actual: e.g. Not listed, or extracted with unresolved path
+      placeholder: |
+        Expected: GET /api/users
+        Actual: Not extracted in model
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Mantis & Node.js Versions
+      description: e.g. Mantis 0.1.0-alpha.0 on Node v22.14.0
+      placeholder: "Mantis 0.1.0-alpha.0, Node v22.14.0"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized Scan Logs / Diagnostics
+      description: |
+        Paste output from `pnpm mantis scan <path> --json` or terminal logs.
+        *(Note: The `mantis debug bundle` command will be added in milestone M2-05).*
+      render: shell

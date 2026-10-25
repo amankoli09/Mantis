@@ -2,6 +2,8 @@
   "name": "mantis-workspace",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "packageManager": "pnpm@12.15.0",
   "type": "module",
   "scripts": {
     "build": "pnpm --filter '@mantis/*' --filter mantis run build && pnpm --filter mantis-frontend build",
