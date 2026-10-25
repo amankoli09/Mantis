@@ -49,4 +49,4 @@ body:
   - type: markdown
     attributes:
       value: |
-        *Note: The automatic debug bundle packager (`mantis debug bundle`) is scheduled as a future addition in M2-05.*
+        *Tip: Run `pnpm mantis bundle .` (or `npx mantis bundle . --anonymize`) to generate a sanitized debug bundle to paste or attach above.*

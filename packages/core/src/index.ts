@@ -74,3 +74,6 @@ export * from './report/html-report.js';
 
 // Regression Pins
 export * from './pins/index.js';
+
+// Debug Bundle & Alpha Tester Kit
+export * from './bundle/index.js';

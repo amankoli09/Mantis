@@ -492,6 +492,54 @@
 </tbody></table></div>
 <h3 id="mantis-baseline" class="docs-heading"><a href="#mantis-baseline" class="anchor-link" aria-hidden="true">#</a> <code>mantis baseline</code></h3>
 <p class="docs-p">Manage baselines of accepted legacy findings and diagnostics</p>
+<h3 id="mantis-bundle-path" class="docs-heading"><a href="#mantis-bundle-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis bundle [path]</code></h3>
+<p class="docs-p">Generate sanitized, zero-network debug bundle for issue reports</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>path</code></td>
+<td></td>
+<td>No</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--anonymize</code></td>
+<td>Anonymize route paths and parameter names</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--finding &lt;id&gt;</code></td>
+<td>Include sanitized request/response excerpt for a finding</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--out &lt;file&gt;</code></td>
+<td>Custom output file path (both .json and .md will be created)</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--session &lt;file&gt;</code></td>
+<td>Specify recorded session file to read finding from</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>-y, --yes</code></td>
+<td>Confirm bundle generation without interactive prompt</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
 <h3 id="mantis-check-spec-specfile-path" class="docs-heading"><a href="#mantis-check-spec-specfile-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis check-spec &lt;specFile&gt; [path]</code></h3>
 <p class="docs-p">Compare an OpenAPI 3.x specification file against the codebase</p>
 <h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
@@ -555,6 +603,8 @@
 <td>-</td>
 </tr>
 </tbody></table></div>
+<h3 id="mantis-debug" class="docs-heading"><a href="#mantis-debug" class="anchor-link" aria-hidden="true">#</a> <code>mantis debug</code></h3>
+<p class="docs-p">Debug utilities and diagnostic bundle generator</p>
 <h3 id="mantis-diff-filea-fileb" class="docs-heading"><a href="#mantis-diff-filea-fileb" class="anchor-link" aria-hidden="true">#</a> <code>mantis diff &lt;fileA&gt; &lt;fileB&gt;</code></h3>
 <p class="docs-p">Compare two ApiModels or two Reports</p>
 <h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>

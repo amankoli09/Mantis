@@ -49,6 +49,5 @@ body:
     attributes:
       label: Sanitized Scan Logs / Diagnostics
       description: |
-        Paste output from `pnpm mantis scan <path> --json` or terminal logs.
-        *(Note: The `mantis debug bundle` command will be added in milestone M2-05).*
+        Paste output from `pnpm mantis scan <path> --json`, or generate a sanitized debug bundle with `pnpm mantis bundle .` (or `npx mantis bundle . --anonymize`) and attach or paste the generated files.
       render: shell
