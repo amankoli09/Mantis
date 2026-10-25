@@ -1,6 +1,25 @@
 import crypto from 'node:crypto';
+import os from 'node:os';
 import type { Finding, FindingEvidence } from '../schema/test-engine.js';
 import type { Diagnostic } from '../schema/diagnostics.js';
+
+/**
+ * Deterministically canonicalizes a JSON-compatible value by recursively sorting object keys.
+ * Preserves arrays as-is and safely handles nested structures.
+ */
+export function canonicalizeJsonValue(value: unknown): unknown {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value.map(canonicalizeJsonValue);
+  }
+  const sortedObj: Record<string, unknown> = {};
+  for (const key of Object.keys(value as Record<string, unknown>).sort()) {
+    sortedObj[key] = canonicalizeJsonValue((value as Record<string, unknown>)[key]);
+  }
+  return sortedObj;
+}
 
 /**
  * Normalizes body snippets (e.g. from stack traces or runtime error disclosures).
@@ -118,6 +137,21 @@ export function normalizeRelativeFilePath(filePath?: string, baseDir?: string): 
       normalized = normalized.slice(normalizedBase.length).replace(/^\//, '');
     }
   }
+
+  // If path is demonstrably inside an extracted git-ref temporary directory under the system temp directory
+  // (e.g. /tmp/mantis-git-ref-XXXXXX/src/routes.js, /private/tmp/mantis-git-ref-XXXXXX/src/routes.js,
+  // or /var/folders/.../mantis-git-ref-XXXXXX/src/routes.js), extract only the repository-relative portion.
+  // Do not match legitimate project subdirectories like "src/tests/fixtures/mantis-git-ref-mock/test.js"
+  // or unrelated files that merely contain that substring.
+  const tempDirPrefix = os.tmpdir().replace(/\\/g, '/').replace(/\/$/, '');
+  const gitRefTempRegex = new RegExp(
+    `^(?:${tempDirPrefix}|(?:\\/private)?(?:\\/tmp|\\/var\\/tmp|\\/var\\/folders))\\/mantis-git-ref-[^/]+\\/(.+)$`
+  );
+  const gitRefMatch = normalized.match(gitRefTempRegex);
+  if (gitRefMatch) {
+    normalized = gitRefMatch[1];
+  }
+
   return normalized.replace(/^\.\//, '');
 }
 
@@ -138,9 +172,39 @@ export function computeDiagnosticFingerprint(
     .trim();
 
   const detailsPayload = diagnostic.details
-    ? JSON.stringify(diagnostic.details, Object.keys(diagnostic.details).sort())
+    ? JSON.stringify(canonicalizeJsonValue(diagnostic.details))
     : messageWithoutLineNumbers;
 
   const canonical = `${diagnostic.code}::${relFile}::${detailsPayload}`;
+  return crypto.createHash('sha256').update(canonical).digest('hex').slice(0, 16);
+}
+
+/**
+ * Computes a stable fingerprint string for a Diff Risk Flag (M3-01 / M3-03).
+ * Shares the deterministic normalization rules of AST diagnostics:
+ * 1. code: risk code (e.g., 'MT-D001', 'MT-D003')
+ * 2. normalizedFile: relative file path (without line numbers)
+ * 3. detailsPayload: endpointId + normalized message or details (without line numbers)
+ */
+export function computeDiffRiskFingerprint(
+  flag: {
+    code: string;
+    endpointId: string;
+    message: string;
+    source?: { file: string; line: number };
+    details?: Record<string, unknown>;
+  },
+  baseDir?: string,
+): string {
+  const relFile = normalizeRelativeFilePath(flag.source?.file, baseDir);
+  const messageWithoutLineNumbers = flag.message
+    .replace(/(:\d+)(:\d+)?(?=\b|\)|$)/g, '')
+    .trim();
+
+  const detailsPayload = flag.details
+    ? JSON.stringify(canonicalizeJsonValue(flag.details))
+    : `${flag.endpointId}::${messageWithoutLineNumbers}`;
+
+  const canonical = `${flag.code}::${relFile}::${detailsPayload}`;
   return crypto.createHash('sha256').update(canonical).digest('hex').slice(0, 16);
 }

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { exportOpenApi, filterDiagnostics, parseBaseline, type Baseline } from '@mantis/core';
+import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline, type Baseline } from '@mantis/core';
 import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import { formatScanTerminal } from '../ui/formatters.js';
@@ -9,6 +9,7 @@ export interface ScanCliOptions {
   json?: boolean;
   openapi?: boolean;
   out?: string;
+  sarif?: string;
   verbose?: boolean;
   noBaseline?: boolean;
   baseline?: string;
@@ -29,6 +30,16 @@ export async function scanCommand(
   if (options.out) {
     try {
       safeOutPath = resolveSafeOutputPath(options.out);
+    } catch (err) {
+      console.error(`Safety Error: ${(err as Error).message}`);
+      return 2;
+    }
+  }
+
+  let safeSarifPath: string | undefined;
+  if (options.sarif) {
+    try {
+      safeSarifPath = resolveSafeOutputPath(options.sarif);
     } catch (err) {
       console.error(`Safety Error: ${(err as Error).message}`);
       return 2;
@@ -79,7 +90,16 @@ export async function scanCommand(
     }
   }
 
-  // 4. Output results
+  // 4. Write SARIF report if requested
+  if (safeSarifPath) {
+    const sarifLog = generateSarifFromModel(model, { projectRoot: resolvedPath });
+    await fs.writeFile(safeSarifPath, JSON.stringify(sarifLog, null, 2), 'utf-8');
+    if (!options.json && !options.openapi) {
+      console.log(`SARIF 2.1.0 report written to ${options.sarif}`);
+    }
+  }
+
+  // 5. Output results
   if (options.openapi) {
     const openApiSpec = exportOpenApi(model);
     const jsonOutput = JSON.stringify(openApiSpec, null, 2);

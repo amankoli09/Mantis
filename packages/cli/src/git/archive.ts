@@ -111,7 +111,8 @@ export async function materializeGitRef(
   extractedPath: string;
   cleanup: () => Promise<void>;
 }> {
-  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-git-ref-'));
+  const rawTempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-git-ref-'));
+  const tempDir = await fs.realpath(rawTempDir);
 
   const cleanup = async () => {
     try {
