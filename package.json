@@ -30,7 +30,7 @@
     "@changesets/cli": "^3.0.3",
     "@eslint/js": "^9.20.0",
     "@types/jsdom": "^30.0.0",
-    "@types/node": "^26.6.3",
+    "@types/node": "^26.6.5",
     "ajv": "^8.20.0",
     "ajv-draft-04": "^1.0.0",
     "eslint": "^9.20.0",
