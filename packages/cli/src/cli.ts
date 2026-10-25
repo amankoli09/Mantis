@@ -10,6 +10,7 @@ import { auditCommand } from './commands/audit.js';
 import { exportCommand } from './commands/export.js';
 import { checkSpecCommand } from './commands/check-spec.js';
 import { pinCommand } from './commands/pin.js';
+import { bundleCommand } from './commands/bundle.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -214,6 +215,42 @@ export function createCli(): Command {
     .option('--json', 'Output as JSON')
     .action(async (targetOrSubcommand: string | undefined, extraArg: string | undefined, options) => {
       const exitCode = await pinCommand(targetOrSubcommand, extraArg, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  // Primary command: mantis bundle [path]
+  program
+    .command('bundle [path]')
+    .description('Generate sanitized, zero-network debug bundle for issue reports')
+    .option('--out <file>', 'Custom output file path (both .json and .md will be created)')
+    .option('--anonymize', 'Anonymize route paths and parameter names')
+    .option('--finding <id>', 'Include sanitized request/response excerpt for a finding')
+    .option('--session <file>', 'Specify recorded session file to read finding from')
+    .option('-y, --yes', 'Confirm bundle generation without interactive prompt')
+    .action(async (targetPath: string | undefined, options) => {
+      const exitCode = await bundleCommand(targetPath, options);
+      if (exitCode !== 0) {
+        process.exitCode = exitCode;
+      }
+    });
+
+  // Secondary/compatibility command group: mantis debug bundle [path]
+  const debugCmd = program
+    .command('debug')
+    .description('Debug utilities and diagnostic bundle generator');
+
+  debugCmd
+    .command('bundle [path]')
+    .description('Generate sanitized, zero-network debug bundle for issue reports')
+    .option('--out <file>', 'Custom output file path (both .json and .md will be created)')
+    .option('--anonymize', 'Anonymize route paths and parameter names')
+    .option('--finding <id>', 'Include sanitized request/response excerpt for a finding')
+    .option('--session <file>', 'Specify recorded session file to read finding from')
+    .option('-y, --yes', 'Confirm bundle generation without interactive prompt')
+    .action(async (targetPath: string | undefined, options) => {
+      const exitCode = await bundleCommand(targetPath, options);
       if (exitCode !== 0) {
         process.exitCode = exitCode;
       }

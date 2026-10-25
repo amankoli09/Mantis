@@ -62,5 +62,6 @@ body:
     attributes:
       label: Relevant Sanitized Logs / Output
       description: |
-        Paste terminal output here. (Note: A one-click debug bundle command `mantis debug bundle` is planned for M2-05; for now, please paste sanitized output manually).
+        Paste terminal output or the generated debug bundle here.
+        Tip: Generate a sanitized debug bundle with `pnpm mantis bundle .` (or `npx mantis bundle . --anonymize`) and paste the generated `.md` file or attach the `.json` file.
       render: shell

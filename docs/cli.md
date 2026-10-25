@@ -376,6 +376,43 @@ pnpm mantis pin remove b5c16d71ed97021a
 
 ---
 
+### 11. `mantis bundle [path]`
+
+Generates a sanitized, zero-network debug bundle (`.json` and `.md`) to assist in reporting bugs, false positives, or missed routes.
+
+```bash
+# Generate bundle with interactive preview & confirmation
+pnpm mantis bundle .
+
+# Generate bundle with anonymized route paths and field names
+pnpm mantis bundle . --anonymize
+
+# Headless / CI mode (bypass interactive confirmation prompt)
+pnpm mantis bundle . --yes --out ./debug-bundle
+```
+
+#### Arguments:
+
+- `[path]`: Path to backend application root directory (defaults to `.`).
+
+#### Options:
+
+| Flag | Description |
+| :--- | :--- |
+| `--out <file>` | Custom output file destination (both `.json` and `.md` will be created). |
+| `--anonymize` | Anonymize route paths and parameter names into structural identifiers (`segN`, `fieldN`). |
+| `--finding <id>` | Include sanitized request/response excerpt for a specific finding (opt-in only). |
+| `--session <file>` | Path to recorded session JSON file containing the finding to excerpt. |
+| `-y, --yes` | Confirm bundle generation without interactive confirmation prompt. |
+
+> **Privacy & Redaction Guarantee**:
+> - Never includes source code, file contents, or ASTs.
+> - Strictly redacts authorization headers, cookies, API tokens, passwords, and secrets.
+> - Cleans local user home paths (`/Users/...`, `/home/...`).
+> - Executes **zero network requests** and transmits **zero telemetry**.
+
+---
+
 ## Continuous Integration (CI / CD) Recipes
 
 ### GitHub Actions Workflow

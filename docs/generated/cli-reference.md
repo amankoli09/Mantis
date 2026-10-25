@@ -47,6 +47,26 @@ Statically audit API endpoints and middleware authentication chains
 
 Manage baselines of accepted legacy findings and diagnostics
 
+### `mantis bundle [path]`
+
+Generate sanitized, zero-network debug bundle for issue reports
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `path` |  | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--anonymize` | Anonymize route paths and parameter names | - |
+| `--finding <id>` | Include sanitized request/response excerpt for a finding | - |
+| `--out <file>` | Custom output file path (both .json and .md will be created) | - |
+| `--session <file>` | Specify recorded session file to read finding from | - |
+| `-y, --yes` | Confirm bundle generation without interactive prompt | - |
+
 ### `mantis check-spec <specFile> [path]`
 
 Compare an OpenAPI 3.x specification file against the codebase
@@ -69,6 +89,10 @@ Compare an OpenAPI 3.x specification file against the codebase
 | `--no-baseline` | Do not filter findings using baseline | - |
 | `--out <file>` | Write output to designated file path | - |
 | `--server-base-path <url>` | Override or specify OpenAPI server base path | - |
+
+### `mantis debug`
+
+Debug utilities and diagnostic bundle generator
 
 ### `mantis diff <fileA> <fileB>`
 
