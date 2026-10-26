@@ -7,6 +7,9 @@ import {
   wrongTypeGenerator,
   boundaryValueGenerator,
   authProbeGenerator,
+  malformedJsonGenerator,
+  wrongContentTypeGenerator,
+  unsupportedMethodGenerator,
 } from '../src/index.js';
 
 const mockGetEndpoint: Endpoint = {
@@ -306,5 +309,46 @@ describe('authProbeGenerator', () => {
   it('produces 0 test cases for endpoints without bearer or cookie auth', () => {
     const cases = authProbeGenerator.generate(mockGetEndpoint, baseConfig);
     expect(cases).toHaveLength(0);
+  });
+});
+
+describe('malformedJsonGenerator', () => {
+  it('generates malformed JSON test case for body endpoints', () => {
+    const cases = malformedJsonGenerator.generate(mockPostEndpoint, baseConfig);
+    expect(cases).toHaveLength(1);
+    expect(cases[0]?.id).toBe('POST /api/items::malformed-json');
+    expect(cases[0]?.expectedBehavior).toBe('should-reject');
+    expect(cases[0]?.request.body).toContain('{"invalid_json:');
+    expect(cases[0]?.request.headers['content-type']).toBe('application/json');
+  });
+
+  it('generates 0 test cases for GET endpoints without body params', () => {
+    const cases = malformedJsonGenerator.generate(mockGetEndpoint, baseConfig);
+    expect(cases).toHaveLength(0);
+  });
+});
+
+describe('wrongContentTypeGenerator', () => {
+  it('generates wrong content-type test case for body endpoints', () => {
+    const cases = wrongContentTypeGenerator.generate(mockPostEndpoint, baseConfig);
+    expect(cases).toHaveLength(1);
+    expect(cases[0]?.id).toBe('POST /api/items::wrong-content-type');
+    expect(cases[0]?.expectedBehavior).toBe('should-reject');
+    expect(cases[0]?.request.headers['content-type']).toBe('text/plain');
+  });
+
+  it('generates 0 test cases for GET endpoints without body params', () => {
+    const cases = wrongContentTypeGenerator.generate(mockGetEndpoint, baseConfig);
+    expect(cases).toHaveLength(0);
+  });
+});
+
+describe('unsupportedMethodGenerator', () => {
+  it('generates unsupported method probe test case for GET endpoint', () => {
+    const cases = unsupportedMethodGenerator.generate(mockGetEndpoint, baseConfig);
+    expect(cases).toHaveLength(1);
+    expect(cases[0]?.id).toBe('GET /api/users/:id::unsupported-method');
+    expect(cases[0]?.expectedBehavior).toBe('should-reject');
+    expect(cases[0]?.request.method).toBe('PATCH');
   });
 });

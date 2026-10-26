@@ -5,6 +5,7 @@ import {
   noStackTraceLeakOracle,
   noSensitiveFieldsOracle,
   authEnforcedOracle,
+  unsupportedMethodOracle,
   filterFindingsByConfidence,
 } from '../src/index.js';
 
@@ -645,3 +646,96 @@ describe('filterFindingsByConfidence', () => {
     expect(filtered.map((f) => f.ruleId)).toEqual(['high-rule', 'med-rule', 'low-rule']);
   });
 });
+
+describe('unsupportedMethodOracle', () => {
+  const unsupportedTestCase: TestCase = {
+    id: 'GET /api/users::unsupported-method',
+    endpointId: 'GET /api/users',
+    generatorId: 'unsupported-method',
+    description: 'Unsupported method test',
+    expectedBehavior: 'should-reject',
+    request: {
+      endpointId: 'GET /api/users',
+      method: 'PATCH',
+      url: 'http://127.0.0.1:3000/api/users',
+      headers: { accept: 'application/json' },
+      effect: 'read',
+    },
+  };
+
+  it('detects 200 OK on unsupported method probe as finding', () => {
+    const result: ExecutionResult = {
+      endpointId: 'GET /api/users',
+      request: unsupportedTestCase.request,
+      response: {
+        status: 200,
+        statusText: 'OK',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ success: true }),
+        truncated: false,
+        byteLength: 17,
+      },
+      durationMs: 10,
+    };
+
+    const findings = unsupportedMethodOracle.judge(unsupportedTestCase, result, mockEndpoint);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.ruleId).toBe('unsupported-method-handled');
+    expect(findings[0]?.severity).toBe('warning');
+    expect(findings[0]?.confidence).toBe('high');
+  });
+
+  it('detects 500 server crash on unsupported method probe', () => {
+    const result: ExecutionResult = {
+      endpointId: 'GET /api/users',
+      request: unsupportedTestCase.request,
+      response: {
+        status: 500,
+        statusText: 'Internal Server Error',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ error: 'Crash' }),
+        truncated: false,
+        byteLength: 17,
+      },
+      durationMs: 10,
+    };
+
+    const findings = unsupportedMethodOracle.judge(unsupportedTestCase, result, mockEndpoint);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.ruleId).toBe('unsupported-method-handled');
+    expect(findings[0]?.severity).toBe('error');
+  });
+
+  it('returns no findings when server responds with 404 or 405', () => {
+    const res405: ExecutionResult = {
+      endpointId: 'GET /api/users',
+      request: unsupportedTestCase.request,
+      response: {
+        status: 405,
+        statusText: 'Method Not Allowed',
+        headers: { allow: 'GET, HEAD' },
+        body: '',
+        truncated: false,
+        byteLength: 0,
+      },
+      durationMs: 5,
+    };
+    expect(unsupportedMethodOracle.judge(unsupportedTestCase, res405, mockEndpoint)).toHaveLength(0);
+
+    const res404: ExecutionResult = {
+      endpointId: 'GET /api/users',
+      request: unsupportedTestCase.request,
+      response: {
+        status: 404,
+        statusText: 'Not Found',
+        headers: {},
+        body: '',
+        truncated: false,
+        byteLength: 0,
+      },
+      durationMs: 5,
+    };
+    expect(unsupportedMethodOracle.judge(unsupportedTestCase, res404, mockEndpoint)).toHaveLength(0);
+  });
+});
+
