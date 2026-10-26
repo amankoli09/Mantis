@@ -99,6 +99,48 @@ export interface ResolveSpecifierResult {
  * - Probing order: exact path -> extension guessing (.js, .cjs, .mjs) -> directory index (index.js, index.cjs, index.mjs).
  * - Never resolves outside the project root.
  */
+function checkCandidateWithExtensions(
+  absCandidate: string,
+  fileSet?: Set<string>,
+  projectRoot?: string,
+): string | null {
+  const root = projectRoot ?? process.cwd();
+  if (isFileCandidate(absCandidate, fileSet, root)) {
+    return normalizeSlashes(path.relative(root, absCandidate));
+  }
+
+  // Sibling resolution for .js -> .ts / .mjs -> .mts / .cjs -> .cts
+  if (absCandidate.endsWith('.js')) {
+    const tsCand = absCandidate.replace(/\.js$/, '.ts');
+    if (isFileCandidate(tsCand, fileSet, root)) {
+      return normalizeSlashes(path.relative(root, tsCand));
+    }
+  } else if (absCandidate.endsWith('.mjs')) {
+    const mtsCand = absCandidate.replace(/\.mjs$/, '.mts');
+    if (isFileCandidate(mtsCand, fileSet, root)) {
+      return normalizeSlashes(path.relative(root, mtsCand));
+    }
+  } else if (absCandidate.endsWith('.cjs')) {
+    const ctsCand = absCandidate.replace(/\.cjs$/, '.cts');
+    if (isFileCandidate(ctsCand, fileSet, root)) {
+      return normalizeSlashes(path.relative(root, ctsCand));
+    }
+  }
+
+  for (const ext of JS_EXTENSIONS) {
+    const withExt = `${absCandidate}${ext}`;
+    if (isFileCandidate(withExt, fileSet, root)) {
+      return normalizeSlashes(path.relative(root, withExt));
+    }
+    const indexWithExt = path.join(absCandidate, `index${ext}`);
+    if (isFileCandidate(indexWithExt, fileSet, root)) {
+      return normalizeSlashes(path.relative(root, indexWithExt));
+    }
+  }
+
+  return null;
+}
+
 function tryResolveTsConfigPath(
   specifier: string,
   projectRoot: string,
@@ -108,7 +150,9 @@ function tryResolveTsConfigPath(
     const absTsConfig = path.resolve(projectRoot, 'tsconfig.json');
     if (!existsSync(absTsConfig)) return null;
     const raw = readFileSync(absTsConfig, 'utf8');
-    const cleaned = raw.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+    const cleaned = raw
+      .replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (_m, g1) => (g1 ? g1 : ''))
+      .replace(/,\s*([}\]])/g, '$1');
     const tsconfig = JSON.parse(cleaned);
     const compilerOptions = tsconfig?.compilerOptions;
     const baseUrl = compilerOptions?.baseUrl ? path.resolve(projectRoot, compilerOptions.baseUrl) : projectRoot;
@@ -124,18 +168,9 @@ function tryResolveTsConfigPath(
             for (const target of targetList) {
               const targetPath = target.replace('*', remainder);
               const absCandidate = path.resolve(baseUrl, targetPath);
-              if (isFileCandidate(absCandidate, fileSet, projectRoot)) {
-                return normalizeSlashes(path.relative(projectRoot, absCandidate));
-              }
-              for (const ext of JS_EXTENSIONS) {
-                const withExt = `${absCandidate}${ext}`;
-                if (isFileCandidate(withExt, fileSet, projectRoot)) {
-                  return normalizeSlashes(path.relative(projectRoot, withExt));
-                }
-                const indexWithExt = path.join(absCandidate, `index${ext}`);
-                if (isFileCandidate(indexWithExt, fileSet, projectRoot)) {
-                  return normalizeSlashes(path.relative(projectRoot, indexWithExt));
-                }
+              const resolved = checkCandidateWithExtensions(absCandidate, fileSet, projectRoot);
+              if (resolved) {
+                return resolved;
               }
             }
           }
@@ -143,7 +178,7 @@ function tryResolveTsConfigPath(
       }
     }
   } catch {
-    // Ignore invalid or missing tsconfig
+    // Ignore invalid tsconfig or unparseable JSON
   }
   return null;
 }

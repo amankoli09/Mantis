@@ -1,0 +1,9 @@
+{
+  "name": "ts-router-barrels",
+  "version": "1.0.0",
+  "description": "Tests TypeScript path aliases, barrel index.ts re-exports, and .js to .ts resolution",
+  "main": "dist/app.js",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

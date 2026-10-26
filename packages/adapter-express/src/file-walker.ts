@@ -74,7 +74,9 @@ export async function walkProjectFiles(
   // Load tsconfig outDir if present to avoid duplicate routes from compiled dist/
   try {
     const rawTsConfig = await fileSystem.readFile(path.join(resolvedRoot, 'tsconfig.json'), 'utf8');
-    const cleaned = rawTsConfig.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+    const cleaned = rawTsConfig
+      .replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*/g, (_m, g1) => (g1 ? g1 : ''))
+      .replace(/,\s*([}\]])/g, '$1');
     const tsconfig = JSON.parse(cleaned);
     const outDir = tsconfig?.compilerOptions?.outDir;
     if (outDir && typeof outDir === 'string') {
