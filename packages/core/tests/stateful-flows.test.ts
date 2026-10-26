@@ -3,11 +3,12 @@ import type { ApiModel, RunnerConfig, RequestPlan, ExecutionResult } from '../sr
 import { inferStatefulFlows, runStatefulFlow } from '../src/index.js';
 
 const mockModel: ApiModel = {
-  version: '1.1.0',
+  modelVersion: '1.2.0',
   project: {
     name: 'test-app',
     root: '/app',
-    entrypoints: ['app.js'],
+    framework: 'express',
+    language: 'javascript',
   },
   endpoints: [
     {
@@ -96,7 +97,7 @@ describe('M3-11: Stateful Flows Engine', () => {
   it('refuses to execute when disposableEnvironment is false or omitted', async () => {
     const flows = inferStatefulFlows(mockModel);
     const mockRunner = {
-      async execute(_plan: RequestPlan): Promise<ExecutionResult> {
+      async execute(): Promise<ExecutionResult> {
         throw new Error('Should not be called');
       },
     };

@@ -39,6 +39,10 @@ import {
   buildParamsAndBodyFromZod,
   mergeZodIntoParams,
 } from './zod-extractor.js';
+import {
+  extractDeclaredTypesFromHandler,
+  mergeDeclaredTypesIntoParams,
+} from './ts-type-reader.js';
 import type {
   ExtractedRouter,
   ExtractedMount,
@@ -780,6 +784,35 @@ export function extractFileDeclarations(
         inferredParams = mergeZodIntoParams(inferredParams, zodParams);
       }
 
+      let routeRequestBody = zodRequestBody;
+      if (
+        handlerResult.resolved &&
+        handlerResult.fnNode &&
+        handlerResult.fnAst
+      ) {
+        const declared = extractDeclaredTypesFromHandler(
+          handlerResult.fnNode,
+          handlerResult.fnAst,
+          pathNode.scope,
+          handlerResult.handlerFile ?? relFile,
+          handlerResult.handlerFilePathForProvenance ?? filePathForProvenance,
+          moduleGraph,
+          astCache
+        );
+        const merged = mergeDeclaredTypesIntoParams(
+          inferredParams,
+          declared,
+          handlerResult.handlerFilePathForProvenance ?? filePathForProvenance
+        );
+        inferredParams = merged.params;
+        if (!routeRequestBody && merged.requestBody) {
+          routeRequestBody = merged.requestBody;
+        }
+        if (merged.diagnostics.length > 0) {
+          diagnostics.push(...merged.diagnostics);
+        }
+      }
+
       const startLine = memberExpr.property.loc?.start.line ?? node.loc?.start.line ?? 1;
       const startCol = memberExpr.property.loc?.start.column ?? node.loc?.start.column;
       const snippet = codeLines[startLine - 1]?.trim();
@@ -857,7 +890,7 @@ export function extractFileDeclarations(
                   effect: routeEffect,
                   ...(routeEffectEvidence ? { effectEvidence: routeEffectEvidence } : {}),
                   params: mergedParams,
-                  ...(zodRequestBody ? { requestBody: zodRequestBody } : {}),
+                  ...(routeRequestBody ? { requestBody: routeRequestBody } : {}),
                   responses: [],
                   middleware: endpointMiddleware,
                   mountChain: [],
@@ -892,7 +925,7 @@ export function extractFileDeclarations(
                   effect: routeEffect,
                   ...(routeEffectEvidence ? { effectEvidence: routeEffectEvidence } : {}),
                   params: [],
-                  ...(zodRequestBody ? { requestBody: zodRequestBody } : {}),
+                  ...(routeRequestBody ? { requestBody: routeRequestBody } : {}),
                   responses: [],
                   middleware: endpointMiddleware,
                   mountChain: [],
@@ -923,7 +956,7 @@ export function extractFileDeclarations(
                 isDynamic: !res.isResolvable,
                 rawExpr: diagExpr,
                 inferredParams,
-                requestBody: zodRequestBody,
+                requestBody: routeRequestBody,
                 routeMiddlewares: routeMiddlewares.length > 0 ? routeMiddlewares : undefined,
                 effect: routeEffect,
                 effectEvidence: routeEffectEvidence,

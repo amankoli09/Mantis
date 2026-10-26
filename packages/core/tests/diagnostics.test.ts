@@ -4,8 +4,28 @@ import { createDiagnostic, DIAGNOSTICS_REGISTRY, DiagnosticCodeSchema } from '..
 describe('Diagnostics Registry & Factory', () => {
   it('contains the registered diagnostic codes', () => {
     const codes = DiagnosticCodeSchema.options;
-    expect(codes).toEqual(['MT-P001', 'MT-R001', 'MT-R002', 'MT-R003', 'MT-R004', 'MT-I001', 'MT-I002']);
-    expect(Object.keys(DIAGNOSTICS_REGISTRY)).toEqual(['MT-P001', 'MT-R001', 'MT-R002', 'MT-R003', 'MT-R004', 'MT-I001', 'MT-I002']);
+    expect(codes).toEqual([
+      'MT-P001',
+      'MT-R001',
+      'MT-R002',
+      'MT-R003',
+      'MT-R004',
+      'MT-I001',
+      'MT-I002',
+      'MT-T001',
+      'MT-T002',
+    ]);
+    expect(Object.keys(DIAGNOSTICS_REGISTRY)).toEqual([
+      'MT-P001',
+      'MT-R001',
+      'MT-R002',
+      'MT-R003',
+      'MT-R004',
+      'MT-I001',
+      'MT-I002',
+      'MT-T001',
+      'MT-T002',
+    ]);
   });
 
   it('creates MT-P001 parse error diagnostic with default severity', () => {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const ProvenanceKindSchema = z.enum(['literal', 'resolved', 'inferred', 'unresolved']);
+export const ProvenanceKindSchema = z.enum(['literal', 'resolved', 'inferred', 'unresolved', 'declared']);
 export type ProvenanceKind = z.infer<typeof ProvenanceKindSchema>;
 
 export const ProvenanceSchema = z.object({
