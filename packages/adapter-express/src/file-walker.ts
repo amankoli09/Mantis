@@ -71,6 +71,20 @@ export async function walkProjectFiles(
     return { files: [], skippedHugeFiles: [] };
   }
 
+  // Load tsconfig outDir if present to avoid duplicate routes from compiled dist/
+  try {
+    const rawTsConfig = await fileSystem.readFile(path.join(resolvedRoot, 'tsconfig.json'), 'utf8');
+    const cleaned = rawTsConfig.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+    const tsconfig = JSON.parse(cleaned);
+    const outDir = tsconfig?.compilerOptions?.outDir;
+    if (outDir && typeof outDir === 'string') {
+      const cleanOutDir = path.basename(outDir);
+      ignoreDirs.add(cleanOutDir);
+    }
+  } catch {
+    // No tsconfig or invalid JSON, ignore
+  }
+
   async function traverse(currentDir: string): Promise<void> {
     let entries: string[];
     try {
@@ -102,6 +116,11 @@ export async function walkProjectFiles(
         }
         await traverse(fullPath);
       } else if (s.isFile()) {
+        // Skip TypeScript type declaration files (.d.ts, .d.mts, .d.cts)
+        if (entryName.endsWith('.d.ts') || entryName.endsWith('.d.mts') || entryName.endsWith('.d.cts')) {
+          continue;
+        }
+
         const ext = path.extname(entryName).toLowerCase();
         if (!extensions.has(ext)) {
           continue;

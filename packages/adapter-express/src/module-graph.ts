@@ -1,4 +1,4 @@
-import { existsSync, statSync } from 'node:fs';
+import { existsSync, statSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import _traverse, { type NodePath, type TraverseOptions } from '@babel/traverse';
 import type {
@@ -99,6 +99,55 @@ export interface ResolveSpecifierResult {
  * - Probing order: exact path -> extension guessing (.js, .cjs, .mjs) -> directory index (index.js, index.cjs, index.mjs).
  * - Never resolves outside the project root.
  */
+function tryResolveTsConfigPath(
+  specifier: string,
+  projectRoot: string,
+  fileSet?: Set<string>,
+): string | null {
+  try {
+    const absTsConfig = path.resolve(projectRoot, 'tsconfig.json');
+    if (!existsSync(absTsConfig)) return null;
+    const raw = readFileSync(absTsConfig, 'utf8');
+    const cleaned = raw.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '');
+    const tsconfig = JSON.parse(cleaned);
+    const compilerOptions = tsconfig?.compilerOptions;
+    const baseUrl = compilerOptions?.baseUrl ? path.resolve(projectRoot, compilerOptions.baseUrl) : projectRoot;
+    const paths = compilerOptions?.paths as Record<string, string[]> | undefined;
+
+    if (paths) {
+      for (const [pattern, targetList] of Object.entries(paths)) {
+        const starIdx = pattern.indexOf('*');
+        if (starIdx !== -1) {
+          const prefix = pattern.slice(0, starIdx);
+          if (specifier.startsWith(prefix)) {
+            const remainder = specifier.slice(prefix.length);
+            for (const target of targetList) {
+              const targetPath = target.replace('*', remainder);
+              const absCandidate = path.resolve(baseUrl, targetPath);
+              if (isFileCandidate(absCandidate, fileSet, projectRoot)) {
+                return normalizeSlashes(path.relative(projectRoot, absCandidate));
+              }
+              for (const ext of JS_EXTENSIONS) {
+                const withExt = `${absCandidate}${ext}`;
+                if (isFileCandidate(withExt, fileSet, projectRoot)) {
+                  return normalizeSlashes(path.relative(projectRoot, withExt));
+                }
+                const indexWithExt = path.join(absCandidate, `index${ext}`);
+                if (isFileCandidate(indexWithExt, fileSet, projectRoot)) {
+                  return normalizeSlashes(path.relative(projectRoot, indexWithExt));
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  } catch {
+    // Ignore invalid or missing tsconfig
+  }
+  return null;
+}
+
 export function resolveSpecifier(
   specifier: string,
   importerFilePath: string,
@@ -107,6 +156,10 @@ export function resolveSpecifier(
 ): ResolveSpecifierResult {
   const isBareSpecifier = !specifier.startsWith('.') && !specifier.startsWith('/');
   if (isBareSpecifier) {
+    const tsPath = tryResolveTsConfigPath(specifier, projectRoot, fileSet);
+    if (tsPath) {
+      return { isExternal: false, sourcePath: tsPath };
+    }
     return { isExternal: true, sourcePath: null };
   }
 
@@ -129,6 +182,33 @@ export function resolveSpecifier(
       isExternal: false,
       sourcePath: normalizeSlashes(path.relative(absProjectRoot, absCandidateBase)),
     };
+  }
+
+  // 1b. Sibling .ts/.mts/.cts resolution for ESM .js specifier (standard in TypeScript)
+  if (absCandidateBase.endsWith('.js')) {
+    const tsCandidate = absCandidateBase.replace(/\.js$/, '.ts');
+    if (isFileCandidate(tsCandidate, fileSet, absProjectRoot)) {
+      return {
+        isExternal: false,
+        sourcePath: normalizeSlashes(path.relative(absProjectRoot, tsCandidate)),
+      };
+    }
+  } else if (absCandidateBase.endsWith('.mjs')) {
+    const mtsCandidate = absCandidateBase.replace(/\.mjs$/, '.mts');
+    if (isFileCandidate(mtsCandidate, fileSet, absProjectRoot)) {
+      return {
+        isExternal: false,
+        sourcePath: normalizeSlashes(path.relative(absProjectRoot, mtsCandidate)),
+      };
+    }
+  } else if (absCandidateBase.endsWith('.cjs')) {
+    const ctsCandidate = absCandidateBase.replace(/\.cjs$/, '.cts');
+    if (isFileCandidate(ctsCandidate, fileSet, absProjectRoot)) {
+      return {
+        isExternal: false,
+        sourcePath: normalizeSlashes(path.relative(absProjectRoot, ctsCandidate)),
+      };
+    }
   }
 
   // 2. Extension guessing: cand.js, cand.cjs, cand.mjs
@@ -176,6 +256,11 @@ export function extractModuleInfo(
   traverse(ast, {
     // ESM Imports: import x from './a', import { y } from './a', import * as x from './a'
     ImportDeclaration(pathNode: NodePath<ImportDeclaration>) {
+      // Ignore type-only imports (e.g. import type { User } from './types')
+      if (pathNode.node.importKind === 'type') {
+        return;
+      }
+
       const specifier = pathNode.node.source.value;
       const line = pathNode.node.loc?.start.line ?? 1;
       const column = pathNode.node.loc?.start.column ?? 0;
@@ -416,6 +501,11 @@ export function extractModuleInfo(
 
     // ESM: export { a, b }, export { a } from './b', export const a = 1, export function f() {}
     ExportNamedDeclaration(pathNode: NodePath<ExportNamedDeclaration>) {
+      // Ignore type-only exports (e.g. export type { User } from './types')
+      if (pathNode.node.exportKind === 'type') {
+        return;
+      }
+
       const line = pathNode.node.loc?.start.line ?? 1;
       const column = pathNode.node.loc?.start.column ?? 0;
       const node = pathNode.node;
