@@ -1,0 +1,16 @@
+{
+  "name": "ts-basic",
+  "version": "1.0.0",
+  "description": "TypeScript Express fixture testing TypeScript syntax, tsconfig, and outDir exclusion",
+  "main": "dist/app.js",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "typescript": "^5.7.3"
+  }
+}
