@@ -1,0 +1,147 @@
+name: 'Mantis API Review & PR Reporter'
+description: 'Statically scans and diffs API changes on PRs, reporting via PR comments, inline annotations, and job summaries'
+author: 'Mantis Team'
+branding:
+  icon: 'shield'
+  color: 'blue'
+
+inputs:
+  path:
+    description: 'Path to target backend application directory (or monorepo subfolder)'
+    required: false
+    default: '.'
+  base-ref:
+    description: 'Base Git reference to compare against (defaults to GitHub pull request base ref or main)'
+    required: false
+    default: "${{ github.base_ref || github.event.pull_request.base.ref || 'main' }}"
+  fail-on:
+    description: 'Failure threshold for exit code 1 (breaking, security, reliability, error, warning, any)'
+    required: false
+    default: ''
+  comment:
+    description: 'Whether to post or update the single in-place PR comment'
+    required: false
+    default: 'true'
+  annotations:
+    description: 'Whether to emit workflow command inline annotations on modified route lines'
+    required: false
+    default: 'true'
+  sarif:
+    description: 'Output filepath for SARIF static analysis export'
+    required: false
+    default: ''
+  test-url:
+    description: 'Target API base URL for runtime testing (e.g. http://127.0.0.1:3000)'
+    required: false
+    default: ''
+  version:
+    description: 'Pinned version of Mantis CLI packages to run (defaults to pinned 0.1.0 or latest)'
+    required: false
+    default: '0.1.0'
+  github-token:
+    description: 'GitHub token for PR comment API calls (defaults to GITHUB_TOKEN)'
+    required: false
+    default: '${{ github.token }}'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Mantis Diff and PR Reporter
+      shell: bash
+      env:
+        MANTIS_PATH: '${{ inputs.path }}'
+        MANTIS_BASE_REF: '${{ inputs.base-ref }}'
+        MANTIS_FAIL_ON: '${{ inputs.fail-on }}'
+        MANTIS_COMMENT: '${{ inputs.comment }}'
+        MANTIS_ANNOTATIONS: '${{ inputs.annotations }}'
+        MANTIS_SARIF: '${{ inputs.sarif }}'
+        MANTIS_TEST_URL: '${{ inputs.test-url }}'
+        MANTIS_VERSION: '${{ inputs.version }}'
+        MANTIS_GITHUB_TOKEN: '${{ inputs.github-token }}'
+        GITHUB_EVENT_NAME: '${{ github.event_name }}'
+        GITHUB_REPOSITORY: '${{ github.repository }}'
+        PR_NUMBER: '${{ github.event.pull_request.number }}'
+        IS_FORK: '${{ github.event.pull_request.head.repo.fork }}'
+      run: |
+        set -e
+
+        # 1. Determine execution runner (npx package or local build in monorepo)
+        if command -v mantis >/dev/null 2>&1; then
+          MANTIS_BIN="mantis"
+        elif [ -f "$GITHUB_ACTION_PATH/packages/cli/dist/index.js" ]; then
+          MANTIS_BIN="node $GITHUB_ACTION_PATH/packages/cli/dist/index.js"
+        elif [ -f "./packages/cli/dist/index.js" ]; then
+          MANTIS_BIN="node ./packages/cli/dist/index.js"
+        else
+          MANTIS_BIN="npx --yes mantis@${MANTIS_VERSION}"
+        fi
+
+        TEMP_DIR=$(mktemp -d)
+        DIFF_JSON="$TEMP_DIR/diff.json"
+        TEST_REPORT_JSON="$TEMP_DIR/test-report.json"
+
+        # 2. Run runtime test if test-url is provided
+        if [ -n "$MANTIS_TEST_URL" ]; then
+          echo "::group::Running Mantis Runtime Contract Tests"
+          $MANTIS_BIN test "$MANTIS_PATH" --base-url "$MANTIS_TEST_URL" --json --out "$TEST_REPORT_JSON" || true
+          echo "::endgroup::"
+        fi
+
+        # 3. Run mantis diff across Git refs
+        echo "::group::Computing Mantis API Model Diff"
+        DIFF_ARGS=("$MANTIS_BASE_REF" "--json" "--out" "$DIFF_JSON")
+        if [ "$MANTIS_PATH" != "." ] && [ -n "$MANTIS_PATH" ]; then
+          DIFF_ARGS+=("--root" "$MANTIS_PATH")
+        fi
+
+        # We execute diff and capture its exit code
+        DIFF_EXIT=0
+        $MANTIS_BIN diff "${DIFF_ARGS[@]}" || DIFF_EXIT=$?
+        echo "::endgroup::"
+
+        # 4. Invoke ci-report to format annotations, update PR comment, and populate GITHUB_STEP_SUMMARY
+        echo "::group::Publishing Mantis PR Report"
+        REPORT_ARGS=("--diff" "$DIFF_JSON" "--base-ref" "$MANTIS_BASE_REF" "--head-ref" "PR #${PR_NUMBER:-head}")
+        if [ "$MANTIS_COMMENT" = "false" ]; then
+          REPORT_ARGS+=("--no-comment")
+        fi
+        if [ "$MANTIS_ANNOTATIONS" = "false" ]; then
+          REPORT_ARGS+=("--no-annotations")
+        fi
+        if [ -f "$TEST_REPORT_JSON" ]; then
+          REPORT_ARGS+=("--test-report" "$TEST_REPORT_JSON")
+        fi
+        if [ -n "$PR_NUMBER" ]; then
+          REPORT_ARGS+=("--issue-number" "$PR_NUMBER")
+        fi
+        if [ "$IS_FORK" = "true" ]; then
+          REPORT_ARGS+=("--is-fork")
+        fi
+        if [ -n "$MANTIS_GITHUB_TOKEN" ]; then
+          REPORT_ARGS+=("--github-token" "$MANTIS_GITHUB_TOKEN")
+        fi
+        if [ -n "$GITHUB_REPOSITORY" ]; then
+          REPORT_ARGS+=("--repository" "$GITHUB_REPOSITORY")
+        fi
+        if [ -n "$MANTIS_SARIF" ]; then
+          REPORT_ARGS+=("--sarif" "$MANTIS_SARIF")
+        fi
+        if [ "$MANTIS_PATH" != "." ] && [ -n "$MANTIS_PATH" ]; then
+          REPORT_ARGS+=("--root-prefix" "$MANTIS_PATH")
+        fi
+
+        $MANTIS_BIN ci-report "${REPORT_ARGS[@]}"
+        echo "::endgroup::"
+
+        # 5. Clean up temporary files
+        rm -rf "$TEMP_DIR"
+
+        # 6. Apply fail-on evaluation if specified
+        if [ -n "$MANTIS_FAIL_ON" ]; then
+          echo "Evaluating fail-on threshold: $MANTIS_FAIL_ON"
+          FAIL_ARGS=("$MANTIS_BASE_REF" "--fail-on" "$MANTIS_FAIL_ON")
+          if [ "$MANTIS_PATH" != "." ] && [ -n "$MANTIS_PATH" ]; then
+            FAIL_ARGS+=("--root" "$MANTIS_PATH")
+          fi
+          $MANTIS_BIN diff "${FAIL_ARGS[@]}"
+        fi

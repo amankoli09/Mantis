@@ -328,6 +328,10 @@ app.listen(3000);
     // Running with --fail-on breaking should return 1 because routes were removed
     const exitCode = await runCli(['node', 'mantis', 'diff', 'v1.0.0', '--fail-on', 'breaking']);
     expect(exitCode).toBe(1);
+
+    // Running with --fail-on security should return 0 when there are only breaking (not security) risks
+    const nonMatchingExitCode = await runCli(['node', 'mantis', 'diff', 'v1.0.0', '--fail-on', 'security']);
+    expect(nonMatchingExitCode).toBe(0);
   });
 
   it('outputs GitHub-ready Markdown for PR comments with --markdown', async () => {

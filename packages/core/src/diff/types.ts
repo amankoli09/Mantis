@@ -29,6 +29,12 @@ export const DiffRiskFlagSchema = z.object({
   method: HttpMethodSchema,
   path: z.string(),
   message: z.string(),
+  source: z
+    .object({
+      file: z.string(),
+      line: z.number().int().nonnegative(),
+    })
+    .optional(),
   details: z.record(z.unknown()).optional(),
 });
 export type DiffRiskFlag = z.infer<typeof DiffRiskFlagSchema>;
