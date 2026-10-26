@@ -1,0 +1,15 @@
+{
+  "name": "express-generator-typescript",
+  "url": "https://github.com/seanpmaxwell/express-generator-typescript.git",
+  "commit": "50628d13f7bad02c4308dc79f41b0bd0b561eec3",
+  "license": "MIT",
+  "style": "Monorepo sample package, paths, router mounting",
+  "endpoints": [
+    { "method": "GET", "path": "/" },
+    { "method": "GET", "path": "/users" },
+    { "method": "GET", "path": "/api/users/all" },
+    { "method": "POST", "path": "/api/users/add" },
+    { "method": "PUT", "path": "/api/users/update" },
+    { "method": "DELETE", "path": "/api/users/delete/:id" }
+  ]
+}

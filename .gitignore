@@ -8,6 +8,7 @@ coverage
 .kilo
 .mantis
 benchmarks/.clones
+benchmarks/.clones-ts
 .next
 out
 .env*.local
