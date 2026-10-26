@@ -40,6 +40,13 @@ import {
   mergeZodIntoParams,
 } from './zod-extractor.js';
 import {
+  extractJoiSchemasFromHandler,
+  extractJoiSchemasFromMiddlewareCall,
+} from './joi-extractor.js';
+import {
+  extractExpressValidatorFromMiddlewares,
+} from './express-validator-extractor.js';
+import {
   extractDeclaredTypesFromHandler,
   mergeDeclaredTypesIntoParams,
 } from './ts-type-reader.js';
@@ -730,25 +737,27 @@ export function extractFileDeclarations(
         );
       }
 
-      // Extract Zod schemas from middleware calls and handler body
-      const zodSchemas = [
-        // 1. Route-level middleware calls
-        ...(handlerArgs.length > 1
+      // Extract validation schemas (Zod, Joi, express-validator) from middleware calls and handler body
+      const rawMiddlewareArgs =
+        handlerArgs.length > 1
           ? handlerArgs
               .slice(0, handlerArgs.length - 1)
               .filter((mw): mw is NonNullable<typeof mw> => Boolean(mw))
-              .flatMap((mw) =>
-                extractZodSchemasFromMiddlewareCall(
-                  mw,
-                  pathNode.scope,
-                  ast,
-                  relFile,
-                  filePathForProvenance,
-                  moduleGraph,
-                  astCache
-                )
-              )
-          : []),
+          : [];
+
+      const validationSchemas = [
+        // 1. Route-level middleware calls
+        ...rawMiddlewareArgs.flatMap((mw) =>
+          extractZodSchemasFromMiddlewareCall(
+            mw,
+            pathNode.scope,
+            ast,
+            relFile,
+            filePathForProvenance,
+            moduleGraph,
+            astCache
+          )
+        ),
         // 2. Resolved middleware function ASTs
         ...routeMiddlewares
           .filter((mw) => mw.resolved && mw.fnNode)
@@ -775,16 +784,44 @@ export function extractFileDeclarations(
               astCache
             )
           : []),
+
+        // 4. Joi route-level middleware calls (validate, celebrate)
+        ...rawMiddlewareArgs.flatMap((mw) =>
+          extractJoiSchemasFromMiddlewareCall(
+            mw,
+            pathNode.scope,
+            ast,
+            relFile,
+            filePathForProvenance,
+            moduleGraph,
+            astCache
+          )
+        ),
+        // 5. Joi route handler function body (schema.validate(req.body))
+        ...(handlerResult.resolved && handlerResult.fnNode && handlerResult.fnAst
+          ? extractJoiSchemasFromHandler(
+              handlerResult.fnNode,
+              handlerResult.fnAst,
+              pathNode.scope,
+              handlerResult.handlerFile ?? relFile,
+              handlerResult.handlerFilePathForProvenance ?? filePathForProvenance,
+              moduleGraph,
+              astCache
+            )
+          : []),
+
+        // 6. express-validator chains in route middlewares
+        ...extractExpressValidatorFromMiddlewares(rawMiddlewareArgs, filePathForProvenance),
       ];
 
-      const { params: zodParams, requestBody: zodRequestBody } =
-        buildParamsAndBodyFromZod(zodSchemas);
+      const { params: validationParams, requestBody: validationRequestBody } =
+        buildParamsAndBodyFromZod(validationSchemas);
 
-      if (zodParams.length > 0) {
-        inferredParams = mergeZodIntoParams(inferredParams, zodParams);
+      if (validationParams.length > 0) {
+        inferredParams = mergeZodIntoParams(inferredParams, validationParams);
       }
 
-      let routeRequestBody = zodRequestBody;
+      let routeRequestBody = validationRequestBody;
       if (
         handlerResult.resolved &&
         handlerResult.fnNode &&

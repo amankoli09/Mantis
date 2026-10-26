@@ -117,25 +117,33 @@ Evidence can **raise** the risk level (`read` < `write` < `destructive`), but **
   - Provenance linking to the schema definition line.
   - If no whole-payload schema or transport metadata is proven by the scanner, the `requestBody` property is omitted.
 
-### Zod Validation Extraction (Step 8d)
+### Schema Validation Extraction (Zod, Joi, express-validator)
 
-When a route handler or middleware uses a Zod schema (`schema.parse(req.body)`, `schema.safeParse(req.query)`, `validate(schema)` middleware, or 1-hop imported schema):
+Mantis statically reads validation rules from the leading Express validation libraries—**Zod**, **Joi**, and **express-validator**—and translates them into the unified JSON Schema and parameter constraint representation:
 
-1. **Authoritative Field Types & Required Status**:
-   - Primitive types (`string`, `number`, `boolean`, `enum`, `array`, `object`) replace inferred `'unknown'` types.
-   - Modifiers (`optional`, `nullable`, `nullish`) resolve `required` to `false` or `true`, setting `nullable: true` when appropriate.
-   - Any unsupported or custom type (`z.custom()`, `z.any()`, `z.date()`) remains `'unknown'`.
-2. **Field-Level JSON Schema Constraints**:
-   - `email` -> `{ format: 'email' }`
-   - `uuid` -> `{ format: 'uuid' }`
-   - `min` / `gte` -> `{ minimum: N }` (numbers), `{ minLength: N }` (strings), `{ minItems: N }` (arrays)
-   - `max` / `lte` -> `{ maximum: N }` (numbers), `{ maxLength: N }` (strings), `{ maxItems: N }` (arrays)
-   - `enum` -> `{ enum: [...] }`
-3. **Resolved Provenance**:
-   - Each parameter's provenance is `{ kind: 'resolved', filePath, line }`, linking directly to the schema definition line of that field.
-   - `requestBody.schema` receives `{ kind: 'resolved', filePath, line }`, linking directly to the schema declaration line.
-4. **Targeted Test Generation**:
-   - Downstream generators (`boundary-values`, `wrong-type`, `valid-baseline`) consume these schema constraints to synthesize targeted boundary tests (e.g. `below-min`, `above-max`, `too-short`, `too-long`, `invalid-email`, `invalid-uuid`, `invalid-enum`).
+#### 1. Supported Libraries & Scope
+
+| Library | Supported Constructs | Usage Patterns | Unsupported (produces `unknown`) |
+| :--- | :--- | :--- | :--- |
+| **Zod** | `z.string()`, `z.number()`, `z.boolean()`, `z.enum()`, `z.array()`, `z.object()`, `.optional()`, `.nullable()`, `.nullish()`, `.min()`, `.max()`, `.email()`, `.uuid()` | `schema.parse(req.body)`, `schema.safeParse(...)`, `validate(schema)` middleware, 1-hop imports | `z.custom()`, `z.any()`, `z.date()`, custom refinements |
+| **Joi** | `Joi.string()`, `Joi.number()`, `Joi.boolean()`, `Joi.array()`, `Joi.object()`, `.required()`, `.optional()`, `.min(n)`, `.max(n)`, `.valid(...)`, `.allow(...)`, `.email()`, `.pattern(...)`, `.default(...)` | `schema.validate(req.body)`, `schema.validateAsync(...)`, `validate(schema)` / `celebrate(...)` middleware | `.custom()`, `.when()`, dynamic extensions |
+| **express-validator** | `body('x')`, `param('x')`, `query('x')`, `header('x')`, `check('x')`, `.isEmail()`, `.isLength({ min, max })`, `.isInt({ min, max })`, `.isFloat()`, `.isBoolean()`, `.isString()`, `.isUUID()`, `.isIn([...])`, `.matches(...)`, `.optional()`, `.notEmpty()`, `.exists()` | Route middleware arrays `[body('email').isEmail()]` or individual middleware arguments | `.custom(...)`, async custom sanitizers |
+
+*Libraries not yet supported: Yup, class-validator, Ajv, Typia (planned for future releases).*
+
+#### 2. Field-Level JSON Schema Constraints
+All three libraries map to standard JSON Schema constraints:
+- `email` -> `{ format: 'email' }`
+- `uuid` -> `{ format: 'uuid' }`
+- `min` / `minLength` / `minItems` -> `{ minimum: N }`, `{ minLength: N }`, `{ minItems: N }`
+- `max` / `maxLength` / `maxItems` -> `{ maximum: N }`, `{ maxLength: N }`, `{ maxItems: N }`
+- `enum` / `valid` / `isIn` -> `{ enum: [...] }`
+- `default` -> `{ default: val }`
+
+#### 3. Resolved Provenance & Test Generation
+- Parameter definitions receive `{ kind: 'resolved', filePath, line }`, pointing directly to the validation declaration line.
+- `requestBody.schema` receives `{ kind: 'resolved', filePath, line }`, establishing the authoritative payload shape.
+- Downstream test generators (`boundary-values`, `wrong-type`, `valid-baseline`) automatically generate boundary test cases for min/max, string length, enum options, and email formats.
 
 ---
 

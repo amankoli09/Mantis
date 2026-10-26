@@ -338,7 +338,7 @@ export function mergeAndSortParams(
   const existingPathParams = new Set(routePathParams.map((p) => p.name));
   const declaredPathMap = new Map(
     inferredParams
-      .filter((p) => p.in === 'path' && p.provenance?.kind === 'declared')
+      .filter((p) => p.in === 'path' && (p.provenance?.kind === 'declared' || p.provenance?.kind === 'resolved'))
       .map((p) => [p.name, p])
   );
 
