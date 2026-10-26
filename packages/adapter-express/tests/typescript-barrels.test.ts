@@ -11,7 +11,7 @@ describe('M4-02: TypeScript Module Resolution & Barrels', () => {
   it('resolves path aliases and barrel re-exports without losing route prefixes', async () => {
     const model = await scanProject(tsBarrelsPath);
 
-    expect(model.project.name).toBe('ts-router-barrels');
+    expect(model.project?.name).toBe('ts-router-barrels');
     expect(model.diagnostics.filter((d) => d.severity === 'error')).toHaveLength(0);
 
     const routeIds = model.endpoints.map((e) => e.id);
@@ -23,6 +23,6 @@ describe('M4-02: TypeScript Module Resolution & Barrels', () => {
     // Confirm mount chain records the router mount properly
     const usersGet = model.endpoints.find((e) => e.id === 'GET /users');
     expect(usersGet).toBeDefined();
-    expect(usersGet?.mountChain.length).toBeGreaterThan(0);
+    expect(usersGet?.mountChain?.length).toBeGreaterThan(0);
   });
 });

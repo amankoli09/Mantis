@@ -17,6 +17,14 @@ interface RawAccess {
   snippet?: string;
 }
 
+function unwrapTsExpressions(node: Node): Node {
+  let curr = node;
+  while (curr.type === 'TSAsExpression' || curr.type === 'TSTypeAssertion' || curr.type === 'TSNonNullExpression') {
+    curr = (curr as { expression: Node }).expression;
+  }
+  return curr;
+}
+
 export function inferParamsFromHandler(
   fnNode: Node,
   fnAst: File,
@@ -209,11 +217,13 @@ export function inferParamsFromHandler(
           const outer = mPath.node;
 
           // Form A: Direct member access on req: req.query.search or req['query']['search']
-          if (outer.object.type === 'MemberExpression') {
-            const inner = outer.object;
+          const unwrappedOuterObj = unwrapTsExpressions(outer.object);
+          if (unwrappedOuterObj.type === 'MemberExpression') {
+            const inner = unwrappedOuterObj;
             let isReq = false;
-            if (inner.object.type === 'Identifier' && reqParamBindingNode) {
-              const b = mPath.scope.getBinding(inner.object.name);
+            const unwrappedInnerObj = unwrapTsExpressions(inner.object);
+            if (unwrappedInnerObj.type === 'Identifier' && reqParamBindingNode) {
+              const b = mPath.scope.getBinding(unwrappedInnerObj.name);
               if (b?.identifier === reqParamBindingNode) {
                 isReq = true;
               }
@@ -326,7 +336,24 @@ export function mergeAndSortParams(
   };
 
   const existingPathParams = new Set(routePathParams.map((p) => p.name));
-  const result: ParamDefinition[] = [...routePathParams];
+  const declaredPathMap = new Map(
+    inferredParams
+      .filter((p) => p.in === 'path' && p.provenance?.kind === 'declared')
+      .map((p) => [p.name, p])
+  );
+
+  const result: ParamDefinition[] = routePathParams.map((rp) => {
+    const decl = declaredPathMap.get(rp.name);
+    if (decl) {
+      return {
+        ...rp,
+        type: decl.type !== 'unknown' ? decl.type : rp.type,
+        schema: decl.schema ?? rp.schema,
+        provenance: decl.provenance,
+      };
+    }
+    return rp;
+  });
 
   for (const inf of inferredParams) {
     if (inf.in === 'path' && existingPathParams.has(inf.name)) {

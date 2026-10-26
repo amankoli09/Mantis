@@ -9,6 +9,8 @@ export const DiagnosticCodeSchema = z.enum([
   'MT-R004',
   'MT-I001',
   'MT-I002',
+  'MT-T001',
+  'MT-T002',
 ]);
 export type DiagnosticCode = z.infer<typeof DiagnosticCodeSchema>;
 
@@ -44,6 +46,8 @@ export type DiagnosticParamsMap = {
   'MT-R004': { routerIdentifier: string };
   'MT-I001': { handlerName?: string; reason?: string };
   'MT-I002': { middlewareName?: string; reason?: string };
+  'MT-T001': { fieldName: string; reason: string };
+  'MT-T002': { typeName?: string; reason: string };
 };
 
 export const DIAGNOSTICS_REGISTRY = {
@@ -102,6 +106,22 @@ export const DIAGNOSTICS_REGISTRY = {
     description: 'Middleware expression could not be statically resolved.',
     template: (params: { middlewareName?: string; reason?: string }) =>
       `Middleware could not be statically resolved${params.middlewareName ? `: ${params.middlewareName}` : ''}${params.reason ? ` (${params.reason})` : ''}`,
+  },
+  'MT-T001': {
+    code: 'MT-T001',
+    defaultSeverity: 'warning',
+    title: 'Type Disagreement',
+    description: 'Inferred parameter access in handler code disagrees with declared TypeScript type definition.',
+    template: (params: { fieldName: string; reason: string }) =>
+      `Disagreement between inferred access and declared type for field "${params.fieldName}": ${params.reason}`,
+  },
+  'MT-T002': {
+    code: 'MT-T002',
+    defaultSeverity: 'info',
+    title: 'Unsupported TypeScript Type',
+    description: 'Complex TypeScript type construct cannot be statically resolved without type checking.',
+    template: (params: { typeName?: string; reason: string }) =>
+      `Complex TypeScript type${params.typeName ? ` "${params.typeName}"` : ''} marked as unknown: ${params.reason}`,
   },
 } as const satisfies { [K in DiagnosticCode]: DiagnosticDefinition<DiagnosticParamsMap[K]> };
 

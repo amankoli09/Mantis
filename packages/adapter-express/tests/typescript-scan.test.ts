@@ -26,7 +26,7 @@ describe('M4-01 & M4-02: TypeScript Scanning & Resolution', () => {
   it('scans TypeScript Express project and extracts routes without crashing or duplicates', async () => {
     const model = await scanProject(tsBasicPath);
 
-    expect(model.project.name).toBe('ts-basic');
+    expect(model.project?.name).toBe('ts-basic');
     expect(model.diagnostics.filter((d) => d.severity === 'error')).toHaveLength(0);
 
     const routeIds = model.endpoints.map((e) => e.id);

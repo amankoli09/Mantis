@@ -1,0 +1,8 @@
+{
+  "name": "ts-typed-handlers-fixture",
+  "version": "1.0.0",
+  "main": "src/app.ts",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

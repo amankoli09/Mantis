@@ -17,6 +17,8 @@ Diagnostics are emitted during AST code scanning when encountering non-fatal syn
 | `MT-R002` | Unresolved Router Mount | `warning` | Router mount target cannot be resolved or forms a cyclic mount dependency. |
 | `MT-R003` | Dynamic Path | `info` | Route path uses dynamic runtime expression (template, function, or variable). |
 | `MT-R004` | Unmounted Router | `warning` | Router is declared with routes but is never mounted to the application graph. |
+| `MT-T001` | Type Disagreement | `warning` | Inferred parameter access in handler code disagrees with declared TypeScript type definition. |
+| `MT-T002` | Unsupported TypeScript Type | `info` | Complex TypeScript type construct cannot be statically resolved without type checking. |
 
 ## 2. Response Oracles & Findings Rules
 

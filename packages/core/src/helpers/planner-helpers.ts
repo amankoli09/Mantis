@@ -40,7 +40,7 @@ export function resolveEndpointUrl(
   }
 
   // 3. Explicit skip list
-  if (config.skip.includes(endpoint.id)) {
+  if (config.skip?.includes(endpoint.id)) {
     return {
       url: `${normalizedBase}${endpoint.path}`,
       path: endpoint.path,
@@ -53,7 +53,7 @@ export function resolveEndpointUrl(
   }
 
   // 4. Allowed effects check
-  if (!config.allowedEffects.includes(endpoint.effect as AllowedEffect)) {
+  if (config.allowedEffects && !config.allowedEffects.includes(endpoint.effect as AllowedEffect)) {
     return {
       url: `${normalizedBase}${endpoint.path}`,
       path: endpoint.path,
@@ -70,7 +70,7 @@ export function resolveEndpointUrl(
   let resolvedPath = endpoint.path;
 
   for (const p of pathParams) {
-    const sample = config.pathParamSamples[p.name];
+    const sample = config.pathParamSamples?.[p.name];
     if (sample === undefined || sample === null) {
       return {
         url: `${normalizedBase}${endpoint.path}`,
