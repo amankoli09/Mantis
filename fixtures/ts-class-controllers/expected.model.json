@@ -1,0 +1,191 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "ts-class-controllers",
+    "framework": "express",
+    "language": "javascript",
+    "root": "fixtures/ts-class-controllers/app"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/dynamic",
+      "method": "GET",
+      "path": "/api/dynamic",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 28,
+        "column": 9,
+        "snippet": "router.get('/dynamic', container.get('DynamicHandler'));"
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "GET /api/items",
+      "method": "GET",
+      "path": "/api/items",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 5
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "POST /api/items",
+      "method": "POST",
+      "path": "/api/items",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 6
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "GET /api/users",
+      "method": "GET",
+      "path": "/api/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 13,
+        "column": 9,
+        "snippet": "router.get('/users', userController.list);"
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "POST /api/users",
+      "method": "POST",
+      "path": "/api/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 19,
+        "column": 9,
+        "snippet": "router.post('/users', userController.create);"
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "GET /api/users/:id",
+      "method": "GET",
+      "path": "/api/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "description": "User identifier extracted from path segment :id.",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+            "line": 16
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+          "line": 30
+        }
+      ],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "fixtures/ts-class-controllers/app/src/app.ts",
+        "line": 16,
+        "column": 9,
+        "snippet": "router.get('/users/:id', userController.getById.bind(userController));"
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-I001",
+      "severity": "info",
+      "message": "Route handler could not be statically resolved: container.get('DynamicHandler')",
+      "file": "fixtures/ts-class-controllers/app/src/app.ts",
+      "line": 28
+    }
+  ]
+}

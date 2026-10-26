@@ -9,6 +9,9 @@ import type {
   ExportDefaultDeclaration,
   AssignmentExpression,
   Function as FunctionNode,
+  ClassDeclaration,
+  ClassMethod,
+  ClassExpression,
 } from '@babel/types';
 import {
   createDiagnostic,
@@ -27,7 +30,7 @@ import {
   getRawExpressionText,
   type PathResolution,
 } from './path-evaluator.js';
-import { findHandler } from './handler-resolver.js';
+import { findHandler, resolveClassForObject } from './handler-resolver.js';
 import {
   inferParamsFromHandler,
   mergeAndSortParams,
@@ -275,11 +278,17 @@ export function extractFileDeclarations(
       const declLine = pathNode.node.loc?.start.line ?? 1;
       const declCol = pathNode.node.loc?.start.column;
 
-      // 1. Check: const app = express()
+      // 1. Check: const app = express() or const app = createApp()
       let isExpressAppCall = false;
       if (init.callee.type === 'Identifier') {
         const calleeBinding = pathNode.scope.getBinding(init.callee.name);
         if (calleeBinding && expressFactoryBindings.has(calleeBinding)) {
+          isExpressAppCall = true;
+        } else if (
+          /^(create|build|make).*app$/i.test(init.callee.name) ||
+          init.callee.name === 'createApp' ||
+          init.callee.name === 'buildApp'
+        ) {
           isExpressAppCall = true;
         }
       }
@@ -289,6 +298,34 @@ export function extractFileDeclarations(
           expressAppBindings.add(appBinding);
         }
         return;
+      }
+
+      // Check: const router = buildRouter(deps) or createRouter()
+      if (init.callee.type === 'Identifier') {
+        if (
+          /^(create|build|make).*router$/i.test(init.callee.name) ||
+          init.callee.name === 'buildRouter' ||
+          init.callee.name === 'createRouter'
+        ) {
+          const routerBinding = pathNode.scope.getBinding(varName);
+          if (routerBinding) {
+            const routerRecord: ExtractedRouter = {
+              id: `${relFile}:${varName}`,
+              relFile,
+              filePathForProvenance,
+              varName,
+              declLine,
+              declCol,
+              routes: [],
+              mounts: [],
+              uses: [],
+            };
+            expressRouterBindings.set(routerBinding, routerRecord);
+            routers.set(varName, routerRecord);
+            callExpressionRouters.set(init, routerRecord);
+            return;
+          }
+        }
       }
 
       // 2. Check: Router instantiation (including chained calls like Router().use(...))
@@ -383,6 +420,13 @@ export function extractFileDeclarations(
               expressAppBindings.add(binding);
             }
           } else if (param.name === 'router') {
+            if (
+              pathNode.isClassMethod() &&
+              pathNode.node.key.type === 'Identifier' &&
+              (pathNode.node.key.name === 'register' || pathNode.node.key.name === 'routes')
+            ) {
+              continue;
+            }
             const binding = pathNode.scope.getBinding('router');
             if (binding && !expressRouterBindings.has(binding)) {
               const varName = 'router';
@@ -557,6 +601,36 @@ export function extractFileDeclarations(
                 target: { type: 'require', specifier: routerArg.arguments[0].value },
                 mountMiddlewares: mountMiddlewares.length > 0 ? mountMiddlewares : undefined,
               });
+            } else if (routerArg.type === 'CallExpression' && routerArg.callee.type === 'Identifier') {
+              mounts.push({
+                prefix,
+                line,
+                column,
+                mountFilePath: relFile,
+                sourceRouterId,
+                target: { type: 'identifier', name: routerArg.callee.name },
+                mountMiddlewares: mountMiddlewares.length > 0 ? mountMiddlewares : undefined,
+              });
+            } else if (
+              routerArg.type === 'MemberExpression' &&
+              routerArg.object.type === 'NewExpression' &&
+              routerArg.object.callee.type === 'Identifier'
+            ) {
+              const propName =
+                routerArg.property.type === 'Identifier'
+                  ? routerArg.property.name
+                  : null;
+              if (propName) {
+                mounts.push({
+                  prefix,
+                  line,
+                  column,
+                  mountFilePath: relFile,
+                  sourceRouterId,
+                  target: { type: 'member', objectName: routerArg.object.callee.name, propertyName: propName },
+                  mountMiddlewares: mountMiddlewares.length > 0 ? mountMiddlewares : undefined,
+                });
+              }
             }
           }
         } else {
@@ -579,6 +653,142 @@ export function extractFileDeclarations(
             if (routerRecord) {
               if (!routerRecord.uses) routerRecord.uses = [];
               routerRecord.uses.push(mwUsage);
+            }
+          }
+        }
+        return;
+      }
+
+      // Check: controller.register(router) or controller.routes(router)
+      if (
+        memberExpr.property.type === 'Identifier' &&
+        (memberExpr.property.name === 'register' || memberExpr.property.name === 'routes') &&
+        node.arguments.length > 0
+      ) {
+        const targetArg = node.arguments[0] as Node;
+        if (targetArg && targetArg.type === 'Identifier') {
+          const targetBinding = pathNode.scope.getBinding(targetArg.name);
+          const targetRouter = targetBinding
+            ? expressRouterBindings.get(targetBinding)
+            : routers.get(targetArg.name);
+
+          if (targetRouter) {
+            const classInfo = resolveClassForObject(
+              memberExpr.object,
+              pathNode.scope,
+              ast,
+              relFile,
+              filePathForProvenance,
+              code,
+              moduleGraph,
+              astCache
+            );
+            if (classInfo) {
+              const body = (classInfo.classNode as ClassDeclaration | ClassExpression).body?.body;
+              if (body) {
+                for (const member of body) {
+                  if (
+                    member.type === 'ClassMethod' &&
+                    member.key.type === 'Identifier' &&
+                    member.key.name === memberExpr.property.name
+                  ) {
+                    const method = member as ClassMethod;
+                    const routerParam = method.params[0];
+                    const routerParamName =
+                      routerParam?.type === 'Identifier' ? routerParam.name : 'router';
+
+                    traverse(method.body, {
+                      CallExpression(innerPath) {
+                        const innerNode = innerPath.node;
+                        if (
+                          innerNode.callee.type === 'MemberExpression' &&
+                          innerNode.callee.object.type === 'Identifier' &&
+                          innerNode.callee.object.name === routerParamName &&
+                          innerNode.callee.property.type === 'Identifier'
+                        ) {
+                          const innerMethod = innerNode.callee.property.name.toLowerCase();
+                          if (SUPPORTED_HTTP_METHODS.has(innerMethod) || innerMethod === 'all') {
+                            const innerPathArg = innerNode.arguments[0];
+                            const innerHandlerArg =
+                              innerNode.arguments[innerNode.arguments.length - 1];
+                            const innerEval = resolvePathConstant(
+                              innerPathArg as Node,
+                              classInfo.classCode,
+                              innerPath.scope,
+                              moduleGraph,
+                              astCache,
+                              classInfo.classRelFile,
+                              new Set()
+                            );
+
+                            const innerHandlerRes = findHandler(
+                              innerHandlerArg as Node,
+                              innerPath.scope,
+                              classInfo.classAst,
+                              classInfo.classRelFile,
+                              classInfo.classFilePath,
+                              classInfo.classCode,
+                              moduleGraph,
+                              astCache
+                            );
+
+                            let innerParams: ParamDefinition[] = [];
+                            if (
+                              innerHandlerRes.resolved &&
+                              innerHandlerRes.fnNode &&
+                              innerHandlerRes.fnAst &&
+                              innerHandlerRes.handlerFilePathForProvenance &&
+                              innerHandlerRes.handlerCode
+                            ) {
+                              innerParams = inferParamsFromHandler(
+                                innerHandlerRes.fnNode,
+                                innerHandlerRes.fnAst,
+                                innerHandlerRes.handlerFilePathForProvenance,
+                                innerHandlerRes.handlerCode
+                              );
+                            }
+
+                            const innerBaseline = getEffectForMethod(innerMethod);
+                            let innerEffect = innerBaseline;
+                            let innerEvidence: EffectEvidence | undefined;
+                            if (
+                              innerHandlerRes.resolved &&
+                              innerHandlerRes.fnNode &&
+                              innerHandlerRes.fnAst &&
+                              innerHandlerRes.handlerFilePathForProvenance
+                            ) {
+                              const inf = inferEffectFromHandler(
+                                innerHandlerRes.fnNode,
+                                innerHandlerRes.fnAst,
+                                innerHandlerRes.handlerFilePathForProvenance,
+                                innerBaseline
+                              );
+                              innerEffect = inf.effect;
+                              innerEvidence = inf.effectEvidence;
+                            }
+
+                            const innerPaths = innerEval.isResolvable
+                              ? innerEval.values
+                              : ['/unknown'];
+                            for (const p of innerPaths) {
+                              targetRouter.routes.push({
+                                method: innerMethod,
+                                routePath: p,
+                                startLine: innerNode.loc?.start.line ?? 1,
+                                isDynamic: !innerEval.isResolvable,
+                                inferredParams: innerParams,
+                                effect: innerEffect,
+                                effectEvidence: innerEvidence,
+                              });
+                            }
+                          }
+                        }
+                      },
+                      noScope: true,
+                    });
+                  }
+                }
+              }
             }
           }
         }
