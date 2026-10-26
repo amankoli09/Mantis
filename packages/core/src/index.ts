@@ -81,3 +81,6 @@ export * from './bundle/index.js';
 
 // API Model Diffing & Risk Analysis
 export * from './diff/index.js';
+
+// Stateful Flows (Lifecycle Testing)
+export * from './flows/index.js';
