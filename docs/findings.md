@@ -28,6 +28,7 @@ Every finding emitted by Mantis contains:
 | [`live-route-not-in-code`](#7-live-route-not-in-code)                      | Security    |  `info`   |  `medium`  | Probe path returned live response but route was not found in source code. |
 | [`consistency/status-code-deviation`](#8-consistencystatus-code-deviation) | API Design  |  `info`   |   `low`    | Error status code deviates from the dominant convention of the service.   |
 | [`consistency/error-response-shape`](#9-consistencyerror-response-shape)   | API Design  |  `info`   |   `low`    | Error response JSON schema deviates from the dominant error shape.        |
+| [`unsupported-method-handled`](#10-unsupported-method-handled)             | Robustness  | `warning` |   `high`   | Unsupported HTTP method returned 2xx success or 5xx crash instead of 405. |
 
 ---
 
@@ -233,6 +234,23 @@ Every finding emitted by Mantis contains:
 - **Required Evidence**:
   - Top-level keys of the deviating error response.
   - Dominant key signature observed across sibling endpoints.
+
+---
+
+### 10. `unsupported-method-handled`
+
+- **Category**: Protocol Robustness & Method Handling
+- **Severity**: `warning` (or `error` on 5xx crash)
+- **Default Confidence**: `high`
+- **Confidence Reason**: `Endpoint accepted an unsupported HTTP method without validation or crashed with HTTP 500`
+- **What it checks**:
+  Tests whether probing an endpoint with an HTTP verb that is not implemented for that route returns an appropriate client status code (such as HTTP `405 Method Not Allowed` or `404 Not Found`).
+- **Why it matters**:
+  An endpoint that responds with `200 OK` to unexpected methods (e.g. executing a GET handler on PATCH) indicates missing verb validation in middleware or routing. If the server crashes with `500 Internal Server Error`, it indicates an unhandled runtime error.
+- **Required Evidence**:
+  - Request method and path.
+  - Response status code and headers.
+  - Provenance linking to route declaration in source code.
 
 ---
 

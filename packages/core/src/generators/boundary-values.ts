@@ -79,6 +79,33 @@ function getBoundaryViolations(param: ParamDefinition): BoundaryViolation[] {
     });
   }
 
+  // Number boundaries (negative numbers)
+  if (param.type === 'number' || schema?.type === 'number') {
+    if (typeof schema?.minimum !== 'number' || schema.minimum > 0) {
+      violations.push({
+        label: 'negative-number',
+        value: -1,
+        description: `Send negative number -1 for field "${param.name}"`,
+      });
+    }
+  }
+
+  // Null bytes & unicode boundaries for string inputs
+  if (param.type === 'string' || schema?.type === 'string' || (!schema && param.type === 'unknown')) {
+    if (!schema?.format && !schema?.enum) {
+      violations.push({
+        label: 'null-byte',
+        value: 'test\0admin',
+        description: `Send string with embedded null byte for field "${param.name}"`,
+      });
+      violations.push({
+        label: 'unicode-emoji',
+        value: 'test 🔥🚀 \uFEFF\u200B',
+        description: `Send unicode and emoji characters for field "${param.name}"`,
+      });
+    }
+  }
+
   return violations;
 }
 
