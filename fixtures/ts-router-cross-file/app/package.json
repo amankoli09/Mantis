@@ -1,0 +1,8 @@
+{
+  "name": "router-cross-file-fixture",
+  "version": "1.0.0",
+  "main": "app.ts",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
