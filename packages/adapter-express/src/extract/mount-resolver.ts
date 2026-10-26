@@ -74,7 +74,13 @@ function resolveExportedRouter(
   if (directExp) {
     // Case A: directExp has a localName
     if (directExp.localName) {
-      const router = routersByFile.get(targetFile)?.get(directExp.localName);
+      let router = routersByFile.get(targetFile)?.get(directExp.localName);
+      if (!router) {
+        router = routersByFile.get(targetFile)?.get('router') ?? routersByFile.get(targetFile)?.get('default');
+        if (!router && routersByFile.get(targetFile)?.size === 1) {
+          router = Array.from(routersByFile.get(targetFile)!.values())[0];
+        }
+      }
       if (router) {
         return router;
       }
@@ -102,17 +108,23 @@ function resolveExportedRouter(
         );
       }
       if (exportedName === 'default') {
-        const defaultRouter = routersByFile.get(targetFile)?.get('default');
+        const defaultRouter = routersByFile.get(targetFile)?.get('default') ?? routersByFile.get(targetFile)?.get('router');
         if (defaultRouter) {
           return defaultRouter;
+        }
+        if (routersByFile.get(targetFile)?.size === 1) {
+          return Array.from(routersByFile.get(targetFile)!.values())[0]!;
         }
       }
     } else {
       // Case B: directExp.localName is null
       if (exportedName === 'default') {
-        const defaultRouter = routersByFile.get(targetFile)?.get('default');
+        const defaultRouter = routersByFile.get(targetFile)?.get('default') ?? routersByFile.get(targetFile)?.get('router');
         if (defaultRouter) {
           return defaultRouter;
+        }
+        if (routersByFile.get(targetFile)?.size === 1) {
+          return Array.from(routersByFile.get(targetFile)!.values())[0]!;
         }
       }
 
