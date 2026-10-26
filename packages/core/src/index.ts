@@ -50,6 +50,7 @@ export * from './export/types.js';
 export * from './export/openapi.js';
 export * from './export/postman.js';
 export * from './export/http.js';
+export * from './export/sarif.js';
 
 // Baselines, Fingerprints & Suppressions
 export * from './baseline/schema.js';

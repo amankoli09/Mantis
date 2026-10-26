@@ -1,4 +1,4 @@
-import type { ApiModelDiff, DiffRiskFlag, Report } from '@mantis/core';
+import { generateSarifFromDiff, type ApiModelDiff, type DiffRiskFlag, type Report } from '@mantis/core';
 
 export const MANTIS_REPORT_MARKER = '<!-- mantis-report -->';
 
@@ -6,68 +6,7 @@ export const MANTIS_REPORT_MARKER = '<!-- mantis-report -->';
  * Generates SARIF v2.1.0 JSON format for GitHub Code Scanning upload.
  */
 export function formatSarifReport(diff: ApiModelDiff, rootPrefix?: string): Record<string, unknown> {
-  const rulesMap = new Map<string, { id: string; name: string; shortDescription: { text: string }; defaultConfiguration: { level: string } }>();
-
-  for (const flag of diff.riskFlags) {
-    if (!rulesMap.has(flag.code)) {
-      rulesMap.set(flag.code, {
-        id: flag.code,
-        name: flag.code,
-        shortDescription: {
-          text: flag.message,
-        },
-        defaultConfiguration: {
-          level: flag.severity === 'error' ? 'error' : 'warning',
-        },
-      });
-    }
-  }
-
-  const results = diff.riskFlags.map((flag) => {
-    const filePath = flag.source?.file
-      ? (rootPrefix ? `${rootPrefix.replace(/\/$/, '')}/${flag.source.file.replace(/^\//, '')}` : flag.source.file)
-      : 'unknown';
-    const startLine = flag.source?.line && flag.source.line > 0 ? flag.source.line : 1;
-
-    return {
-      ruleId: flag.code,
-      level: flag.severity === 'error' ? 'error' : 'warning',
-      message: {
-        text: `[${flag.code}] ${flag.method} ${flag.path}: ${flag.message}`,
-      },
-      locations: [
-        {
-          physicalLocation: {
-            artifactLocation: {
-              uri: filePath,
-              uriBaseId: '%SRCROOT%',
-            },
-            region: {
-              startLine,
-              startColumn: 1,
-            },
-          },
-        },
-      ],
-    };
-  });
-
-  return {
-    $schema: 'https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json',
-    version: '2.1.0',
-    runs: [
-      {
-        tool: {
-          driver: {
-            name: 'Mantis',
-            informationUri: 'https://github.com/amankoli09/Mantis',
-            rules: Array.from(rulesMap.values()),
-          },
-        },
-        results,
-      },
-    ],
-  };
+  return generateSarifFromDiff(diff, { rootPrefix }) as unknown as Record<string, unknown>;
 }
 
 /**

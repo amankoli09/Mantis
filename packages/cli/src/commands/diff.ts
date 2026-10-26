@@ -5,6 +5,7 @@ import {
   validateReport,
   generateHtmlReport,
   diffModels,
+  generateSarifFromDiff,
   type ApiModel,
   type ApiModelDiff,
 } from '@mantis/core';
@@ -32,6 +33,7 @@ export interface DiffCliOptions {
   json?: boolean;
   html?: boolean;
   markdown?: boolean;
+  sarif?: string;
   out?: string;
   root?: string;
   baseModel?: string;
@@ -62,6 +64,17 @@ export async function diffCommand(
       }
     }
 
+    // Validate --sarif path safety if provided
+    let safeSarifPath: string | undefined;
+    if (options.sarif) {
+      try {
+        safeSarifPath = resolveSafeOutputPath(options.sarif);
+      } catch (err) {
+        console.error(`Safety Error: ${(err as Error).message}`);
+        return 2;
+      }
+    }
+
     // Validate --root if specified
     if (options.root) {
       const resolvedRoot = path.resolve(process.cwd(), options.root);
@@ -84,7 +97,7 @@ export async function diffCommand(
     }
 
     // Branch 2: Git ref / model comparison
-    return await handleGitDiff(targetA, targetB, options, safeOutPath);
+    return await handleGitDiff(targetA, targetB, options, safeOutPath, safeSarifPath);
   } catch (err) {
     console.error(`Internal Error: ${(err as Error).message}`);
     return 3;
@@ -274,7 +287,8 @@ async function handleGitDiff(
   targetA: string | undefined,
   targetB: string | undefined,
   options: DiffCliOptions,
-  safeOutPath?: string
+  safeOutPath?: string,
+  safeSarifPath?: string
 ): Promise<number> {
   const cwd = process.cwd();
   const subpath = options.root ? options.root : undefined;
@@ -355,6 +369,15 @@ async function handleGitDiff(
         }
 
         baseModel = await scanProject(materialized.extractedPath);
+        // Normalize base model endpoint provenance filePaths from materialized tempDir to repository relative paths
+        const baseExtractedDir = materialized.extractedPath;
+        for (const ep of baseModel.endpoints) {
+          const resolvedEpPath = path.resolve(cwd, ep.provenance.filePath);
+          if (resolvedEpPath.startsWith(baseExtractedDir)) {
+            const rel = path.relative(baseExtractedDir, resolvedEpPath);
+            ep.provenance.filePath = (subpath ? path.join(subpath, rel) : rel).split(path.sep).join('/');
+          }
+        }
       } catch (err) {
         console.error(`Error materializing base ref "${baseRef}": ${(err as Error).message}`);
         return 2;
@@ -387,6 +410,15 @@ async function handleGitDiff(
         }
 
         headModel = await scanProject(materialized.extractedPath);
+        // Normalize head model endpoint provenance filePaths from materialized tempDir to repository relative paths
+        const headExtractedDir = materialized.extractedPath;
+        for (const ep of headModel.endpoints) {
+          const resolvedEpPath = path.resolve(cwd, ep.provenance.filePath);
+          if (resolvedEpPath.startsWith(headExtractedDir)) {
+            const rel = path.relative(headExtractedDir, resolvedEpPath);
+            ep.provenance.filePath = (subpath ? path.join(subpath, rel) : rel).split(path.sep).join('/');
+          }
+        }
       } catch (err) {
         console.error(`Error materializing head ref "${headRef}": ${(err as Error).message}`);
         return 2;
@@ -431,6 +463,13 @@ async function handleGitDiff(
     }
   } else {
     console.log(formattedOutput);
+  }
+
+  // Write SARIF report if requested
+  if (safeSarifPath) {
+    const resolvedRoot = options.root ? path.resolve(cwd, options.root) : cwd;
+    const sarifLog = generateSarifFromDiff(diff, { projectRoot: resolvedRoot });
+    await fs.writeFile(safeSarifPath, JSON.stringify(sarifLog, null, 2), 'utf-8');
   }
 
   // 7. Check --fail-on conditions

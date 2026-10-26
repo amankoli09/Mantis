@@ -204,23 +204,77 @@ jobs:
 | `version` | Pinned version of Mantis CLI packages to run | `0.1.0` |
 | `github-token` | GitHub token for PR comment API calls | `${{ github.token }}` |
 
-### Uploading Generated SARIF Reports to GitHub Code Scanning
+### 3.1 SARIF 2.1.0 Export and GitHub Code Scanning
 
-When `sarif` is configured, Mantis writes standard SARIF v2.1.0 results with file and line regions. Upload the generated artifact using the official GitHub CodeQL action:
+Mantis natively supports the OASIS SARIF 2.1.0 standard (`--sarif <file>`) across `mantis scan`, `mantis test`, and `mantis diff`.
+
+#### Severity Level Mapping
+
+Findings and diagnostics map deterministically between Mantis and SARIF severity levels:
+
+| Mantis Severity | SARIF 2.1.0 Level | GitHub Code Scanning UI |
+| :---: | :---: | :--- |
+| `error` | `error` | High severity alert (red badge, blocks PR if configured in branch protection) |
+| `warning` | `warning` | Medium severity alert (yellow badge) |
+| `info` | `note` | Low / informational alert (blue badge) |
+
+#### CLI Usage Examples
+
+```bash
+# Export static AST scan diagnostics
+mantis scan . --sarif scan-results.sarif
+
+# Export runtime contract test findings (supports dry-run and live tests)
+mantis test . --base-url http://127.0.0.1:3000 --sarif test-results.sarif
+
+# Export API surface diff risk flags (MT-D001 through MT-D005)
+mantis diff main HEAD --sarif diff-results.sarif
+```
+
+#### Uploading Generated SARIF Reports to GitHub Code Scanning
+
+Upload the generated SARIF artifact to GitHub Code Scanning using the official CodeQL action:
 
 ```yaml
-      - name: Run Mantis PR Review with SARIF
-        uses: amankoli09/Mantis@v0.1.0
+name: Mantis Security Scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  mantis-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
-          base-ref: ${{ github.base_ref }}
-          sarif: 'mantis.sarif'
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Mantis Scan with SARIF Export
+        run: |
+          npx @mantis/cli scan . --sarif mantis.sarif
 
       - name: Upload SARIF to GitHub Code Scanning
         if: always()
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: 'mantis.sarif'
+          category: 'mantis-scan'
 ```
 
 ---

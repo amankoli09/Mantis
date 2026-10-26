@@ -11,6 +11,7 @@ import {
   type Baseline,
   type RequestPlan,
   type ExecutionResult,
+  generateSarifFromReport,
   planTests,
   runTests,
   filterFindings,
@@ -50,6 +51,7 @@ export interface TestCliOptions {
   json?: boolean;
   html?: boolean;
   out?: string;
+  sarif?: string;
   failOn?: 'error' | 'warning' | 'info';
   minConfidence?: 'low' | 'medium' | 'high';
   noBaseline?: boolean;
@@ -78,6 +80,27 @@ export async function testCommand(
   targetPath?: string,
   options: TestCliOptions = {},
 ): Promise<number> {
+  // 0. Safety check: safe output and sarif paths
+  let safeOutPath: string | undefined;
+  if (options.out) {
+    try {
+      safeOutPath = resolveSafeOutputPath(options.out);
+    } catch (err) {
+      console.error(`Safety Error: ${(err as Error).message}`);
+      return 2;
+    }
+  }
+
+  let safeSarifPath: string | undefined;
+  if (options.sarif) {
+    try {
+      safeSarifPath = resolveSafeOutputPath(options.sarif);
+    } catch (err) {
+      console.error(`Safety Error: ${(err as Error).message}`);
+      return 2;
+    }
+  }
+
   const resolvedTarget = path.resolve(targetPath ?? '.');
 
   // 1. Resolve / Load configuration
@@ -159,17 +182,6 @@ export async function testCommand(
     effects.add('destructive');
   }
   config.allowedEffects = Array.from(effects);
-
-  // Safety check: safe output path
-  let safeOutPath: string | undefined;
-  if (options.out) {
-    try {
-      safeOutPath = resolveSafeOutputPath(options.out);
-    } catch (err) {
-      console.error(`Safety Error: ${(err as Error).message}`);
-      return 2;
-    }
-  }
 
   // 3. Safety Check: Host Guard
   try {
@@ -380,6 +392,29 @@ export async function testCommand(
 
   // 7. Dry-Run Mode (0 HTTP requests sent)
   if (options.dryRun) {
+    if (safeSarifPath) {
+      const dryReport: Report = {
+        reportVersion: '1.0.0',
+        results: [],
+        findings: [],
+        summary: {
+          total: plannedCount,
+          passed: plannedCount,
+          failed: 0,
+          skipped: skippedCount,
+        },
+        meta: {
+          generatedAt: new Date().toISOString(),
+          durationMs: 0,
+        },
+      };
+      const sarifLog = generateSarifFromReport(dryReport, { projectRoot: resolvedTarget });
+      await fs.writeFile(safeSarifPath, JSON.stringify(sarifLog, null, 2), 'utf-8');
+      if (!options.json) {
+        console.log(`SARIF 2.1.0 report written to ${options.sarif}`);
+      }
+    }
+
     if (options.json) {
       const output = JSON.stringify({ banner, testCases }, null, 2);
       if (options.out) {
@@ -468,7 +503,16 @@ export async function testCommand(
     // Non-fatal if session saving fails
   }
 
-  // 11. Print / Write Report Output
+  // 11. Write SARIF report if requested
+  if (safeSarifPath) {
+    const sarifLog = generateSarifFromReport(filteredReport, { projectRoot: resolvedTarget });
+    await fs.writeFile(safeSarifPath, JSON.stringify(sarifLog, null, 2), 'utf-8');
+    if (!options.json && !options.html) {
+      console.log(`SARIF 2.1.0 report written to ${options.sarif}`);
+    }
+  }
+
+  // 12. Print / Write Report Output
   if (options.html) {
     const htmlOutput = generateHtmlReport({ report: filteredReport, model });
     if (options.out) {

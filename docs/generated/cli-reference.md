@@ -141,6 +141,7 @@ Compare API changes between two Git refs or two JSON files
 | `--markdown` | Output Diff as GitHub-ready Markdown for PR comments | - |
 | `--out <file>` | Write output to designated file path | - |
 | `--root <path>` | Subfolder path inside repository root (for monorepos) | - |
+| `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
 
 ### `mantis export [path]`
 
@@ -229,6 +230,7 @@ Statically scan an Express codebase and produce an ApiModel
 | `--no-baseline` | Do not filter findings using baseline | - |
 | `--openapi` | Export OpenAPI 3.0 specification JSON | - |
 | `--out <file>` | Write output to file | - |
+| `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
 | `--verbose` | Show detailed parameter types and provenances | - |
 
 ### `mantis test [path]`
@@ -259,5 +261,6 @@ Execute safe runtime tests against target API
 | `--no-baseline` | Do not filter findings using baseline | - |
 | `--out <file>` | Write output to file | - |
 | `--pins` | Replay regression pins from .mantis/pins/ and report regressions | - |
+| `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
 | `--yes` | Confirm destructive executions without prompting | - |
 
