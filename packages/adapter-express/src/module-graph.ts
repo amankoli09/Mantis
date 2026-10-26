@@ -612,9 +612,11 @@ export function extractModuleInfo(
           for (const d of decl.declarations) {
             const declLine = d.loc?.start.line ?? line;
             if (d.id.type === 'Identifier') {
+              const localName =
+                d.init && d.init.type === 'Identifier' ? d.init.name : d.id.name;
               exports.push({
                 exportedName: d.id.name,
-                localName: d.id.name,
+                localName,
                 line: declLine,
               });
             } else if (d.id.type === 'ObjectPattern') {

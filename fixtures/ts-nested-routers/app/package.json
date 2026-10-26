@@ -1,0 +1,9 @@
+{
+  "name": "nested-routers-fixture",
+  "version": "1.0.0",
+  "description": "TypeScript twin of nested-routers-fixture",
+  "main": "app.ts",
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
