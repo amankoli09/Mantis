@@ -1,0 +1,23 @@
+{
+  "name": "geekyants-express-ts",
+  "url": "https://github.com/GeekyAnts/express-typescript.git",
+  "commit": "6b9bb70e23f304e2bb243d076a567b8454eb05e8",
+  "license": "MIT",
+  "style": "Class controllers, app provider factory",
+  "endpoints": [
+    { "method": "GET", "path": "/" },
+    { "method": "POST", "path": "/auth/login" },
+    { "method": "POST", "path": "/auth/register" },
+    { "method": "POST", "path": "/auth/refresh-token" },
+    { "method": "GET", "path": "/signup" },
+    { "method": "POST", "path": "/signup" },
+    { "method": "GET", "path": "/login" },
+    { "method": "POST", "path": "/login" },
+    { "method": "GET", "path": "/logout" },
+    { "method": "GET", "path": "/account" },
+    { "method": "GET", "path": "/auth/google" },
+    { "method": "GET", "path": "/auth/google/callback" },
+    { "method": "GET", "path": "/auth/twitter" },
+    { "method": "GET", "path": "/auth/twitter/callback" }
+  ]
+}

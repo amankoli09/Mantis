@@ -1,0 +1,14 @@
+{
+  "name": "bulletproof-nodejs",
+  "url": "https://github.com/santiq/bulletproof-nodejs.git",
+  "commit": "7ce1b4690c4e96659cb1ed0d367b08b3ab35a24b",
+  "license": "MIT",
+  "style": "Barrels, loaders, dependency injection, modular routing",
+  "endpoints": [
+    { "method": "GET", "path": "/status" },
+    { "method": "POST", "path": "/auth/signup" },
+    { "method": "POST", "path": "/auth/signin" },
+    { "method": "POST", "path": "/auth/logout" },
+    { "method": "GET", "path": "/users/me" }
+  ]
+}

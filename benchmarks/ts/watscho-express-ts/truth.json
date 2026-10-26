@@ -1,0 +1,23 @@
+{
+  "name": "watscho-express-ts",
+  "url": "https://github.com/watscho/express-mongodb-rest-api-boilerplate.git",
+  "commit": "889fd1679326e9e2124ada1d67f59abb297dc0ed",
+  "license": "MIT",
+  "style": "Async handlers, Joi validation schemas, subrouters",
+  "endpoints": [
+    { "method": "POST", "path": "/auth/password/new/:accessToken" },
+    { "method": "POST", "path": "/auth/password/reset" },
+    { "method": "POST", "path": "/auth/sign-in" },
+    { "method": "GET", "path": "/auth/sign-out" },
+    { "method": "POST", "path": "/auth/sign-up" },
+    { "method": "GET", "path": "/me" },
+    { "method": "POST", "path": "/media/image/upload" },
+    { "method": "POST", "path": "/user/delete" },
+    { "method": "POST", "path": "/user/update" },
+    { "method": "POST", "path": "/user/update/avatar" },
+    { "method": "POST", "path": "/user/update/email" },
+    { "method": "POST", "path": "/user/update/password" },
+    { "method": "GET", "path": "/user/verification/:accessToken" },
+    { "method": "POST", "path": "/user/verification/request" }
+  ]
+}
