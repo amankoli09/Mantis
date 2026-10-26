@@ -50,6 +50,9 @@ function unwrapZodCallChain(expr: Expression): { baseCall: CallExpression | null
   while (curr.type === 'CallExpression') {
     const call = curr as CallExpression;
     if (call.callee.type === 'MemberExpression') {
+      if (call.callee.object.type === 'Identifier' && /joi/i.test(call.callee.object.name)) {
+        return { baseCall: null, methodChain: [] };
+      }
       const prop = call.callee.property;
       const propName = prop.type === 'Identifier' ? prop.name : prop.type === 'StringLiteral' ? prop.value : null;
       if (propName) {
@@ -73,6 +76,9 @@ function unwrapZodCallChain(expr: Expression): { baseCall: CallExpression | null
       const prop = call.callee.property;
       const propName = prop.type === 'Identifier' ? prop.name : prop.type === 'StringLiteral' ? prop.value : null;
       if (propName) {
+        if (call.callee.object.type === 'Identifier' && /joi/i.test(call.callee.object.name)) {
+          return { baseCall: null, methodChain: [] };
+        }
         methodChain.unshift({
           name: propName,
           args: call.arguments,
@@ -690,6 +696,7 @@ export function mergeZodIntoParams(
   for (const zp of zodParams) {
     const key = `${zp.in}:${zp.name}`;
     if (!processedZodKeys.has(key)) {
+      processedZodKeys.add(key);
       result.push(zp);
     }
   }
