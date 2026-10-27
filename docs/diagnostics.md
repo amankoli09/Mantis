@@ -17,6 +17,8 @@ Diagnostics report non-fatal syntax problems, unresolved module references, dyna
 | `MT-R004` | Unmounted Router        | `warning` | An Express router is defined with routes but is never mounted to the application or root graph. | Routes are emitted with `confidence: "uncertain"` and root path prefix.              |
 | `MT-I001` | Unresolved Handler      |  `info`   | A route handler cannot be statically resolved (e.g., dynamic factory, multi-hop re-export).     | Route is still extracted with confirmed path/method; inferred params remain empty.   |
 | `MT-I002` | Unresolved Middleware   |  `info`   | A middleware expression cannot be statically resolved (e.g., dynamic require, unknown factory). | Middleware is recorded as `<unresolved>`; endpoint authentication remains `unknown`. |
+| `MT-T001` | Type Disagreement       | `warning` | Inferred parameter access in handler code disagrees with declared TypeScript type definition.   | Both perspectives recorded; emits warning for potential contract mismatch.           |
+| `MT-T002` | Unsupported TypeScript  |  `info`   | Complex TypeScript type construct cannot be statically resolved without compiler type checking. | Parameter marked unknown with fallback to AST-inferred parameter accesses.           |
 
 ---
 
@@ -124,6 +126,32 @@ Diagnostics report non-fatal syntax problems, unresolved module references, dyna
 
 ---
 
+### `MT-T001`: Type Disagreement
+
+- **Default Severity**: `warning`
+- **Template**: `Disagreement between inferred access and declared type for field "<fieldName>": <reason>`
+- **When Emitted**:
+  Emitted by TypeScript type inference when handler AST operations access a parameter in a manner that contradicts its declared TypeScript type or interface (e.g. handler invokes `parseInt(req.params.id)` or performs numerical arithmetic, but the interface declares `id: string`).
+- **Handling**:
+  - Both declared type definitions and inferred handler accesses are recorded in the API Model.
+  - Diagnostic `MT-T001` is emitted with line references to both the interface declaration and handler access.
+  - Test generators test both boundary cases (string literal vs integer) to verify runtime robustness.
+
+---
+
+### `MT-T002`: Unsupported TypeScript Type
+
+- **Default Severity**: `info`
+- **Template**: `Complex TypeScript type ["<typeName>"] marked as unknown: <reason>`
+- **When Emitted**:
+  Emitted when a route handler or parameter annotation uses advanced TypeScript type constructs (such as complex conditional distributive types, recursive mapped types, or third-party namespace symbols without imported AST definitions) that require a full TypeScript compiler type-checker to resolve.
+- **Handling**:
+  - The specific field's schema is marked with type `unknown` and `provenance.kind = "unresolved"`.
+  - Other primitive and resolvable object fields in the same interface continue to be extracted with full fidelity.
+  - Diagnostic `MT-T002` is recorded for developer visibility without failing scans or builds.
+
+---
+
 ## 🛠️ Troubleshooting Guide
 
 ### 1. File Skipped Due to Parse Error (`MT-P001`)
@@ -141,7 +169,7 @@ Diagnostics report non-fatal syntax problems, unresolved module references, dyna
 - **Cause**: Import path omits file extensions, references a non-standard path alias (e.g. `@/routes`), or uses directory imports without an explicit `index.js`.
 - **Solution**:
   1. Ensure imported router files exist within the target repository directory.
-  2. Check whether path aliases are used; ensure entrypoints reference relative file paths.
+  2. Check whether path aliases are used; ensure entrypoints reference relative file paths or paths configured in `tsconfig.json`.
 
 ### 3. Sub-Routes Missing Mount Prefix (`MT-R002`)
 
@@ -166,6 +194,22 @@ Diagnostics report non-fatal syntax problems, unresolved module references, dyna
 - **Solution**:
   1. If the router is dead code, remove it from the codebase.
   2. If it is meant to be active, mount it in your application entrypoint using standard `app.use('/prefix', router)`.
+
+### 6. TypeScript Type Disagreement (`MT-T001`)
+
+- **Symptom**: `Disagreement between inferred access and declared type for field "id": ...`
+- **Cause**: Your TypeScript route interface declared a field as one type (e.g., `id: string`), but handler body logic parses or treats it as another (e.g., expects a number).
+- **Solution**:
+  1. Check whether query or path parameters are coerced at runtime (e.g. `Number(req.params.id)`).
+  2. Align the interface type declaration with the handler's actual runtime validation.
+
+### 7. Unsupported TypeScript Type Notice (`MT-T002`)
+
+- **Symptom**: `Complex TypeScript type "MyCustomMappedType" marked as unknown: ...`
+- **Cause**: Route generics use advanced mapped types, conditional types, or external ambient types that require `tsc` symbol checking.
+- **Solution**:
+  1. Where practical, use standard interfaces or type aliases with explicit property types (`string`, `number`, `boolean`, `enum`).
+  2. Mantis will continue scanning and will infer parameter names directly from handler AST usage (`req.params`, `req.query`, `req.body`).
 
 ---
 

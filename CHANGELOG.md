@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.2.0-alpha] - 2026-10-27
+
+### Added
+
+- **Native TypeScript Support (`@mantis/adapter-express`)**:
+  - Full AST-based static extraction for TypeScript (`.ts`, `.tsx`, `.mts`, `.cts`) codebases without requiring `tsc` compilation or emit steps.
+  - Route handler generic type extraction (`router.get<Params, ResBody, ReqBody, ReqQuery>('/path', handler)`).
+  - TypeScript `interface`, `type` alias, and inline literal parsing for path parameters, query interfaces, and whole-payload request bodies.
+  - Class-based controller resolution (`@Controller`, class methods, static methods, and instance methods bound to router endpoints).
+  - Express application and router factory function resolution (`createApp(): express.Application`).
+  - Validation schema extraction for Joi (`Joi.object({...})`) and express-validator (`check('param').isEmail()`) with JSON Schema boundary constraints.
+  - TypeScript `tsconfig.json` path mapping aliases (`compilerOptions.paths` and `baseUrl`).
+  - ESM `.js` import specifier rewriting mapping to `.ts` / `.tsx` sibling source files.
+  - Wildcard (`export * from './users'`) and named barrel re-exports.
+  - Automatic `tsconfig.json` `outDir` filtering preventing duplicate scanning of compiled artifacts.
+- **Diagnostics & Type Calibration (`@mantis/core`)**:
+  - `MT-T001` (Type Disagreement, `warning`): Flags disagreements between inferred handler code parameter access and declared TypeScript types.
+  - `MT-T002` (Unsupported TypeScript Type, `info`): Gracefully marks complex mapped/conditional types as `unknown` without crashing or blocking builds.
+  - Added `'declared'` provenance kind to `ProvenanceKindSchema` for schema definitions extracted directly from TypeScript types.
+- **Benchmarking & Real-World Validation**:
+  - Added real-world TypeScript benchmark suite (`pnpm benchmark:ts` / `scripts/run-ts-benchmarks.ts`) testing 5 open-source TypeScript Express repositories (`realworld`, `bulletproof-nodejs`, `geekyants-express-ts`, `watscho-express-ts`, `express-generator-typescript`).
+  - Measured 91.5% recall and 91.5% precision (100.0% precision on confirmed routes).
+  - Published comprehensive analysis, miss classification, and reproduction guide in `docs/benchmarks-ts.md`.
+- **Documentation & Landing Page**:
+  - Added dedicated TypeScript section to documentation site and updated generated references.
+  - Updated marketing landing page with TypeScript status "Available now" and direct benchmark links.
+
+### Migration Notes
+
+- **Model Compatibility**: All changes adhere to the 1.x Stability Promise. The addition of `provenance.kind = "declared"` and diagnostics `MT-T001` / `MT-T002` are strictly non-breaking and backwards-compatible with existing consumers and reports.
+- **Configuration**: No changes required for `mantis.config.json`. Existing JavaScript projects scan identically with zero regressions.
+
+---
+
 ## [0.1.0] - 2026-10-14
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "mantis",
-  "version": "0.1.0-alpha.0",
+  "version": "0.2.0-alpha.0",
   "description": "Safe, static-first API contract testing and vulnerability scanner for Express.js",
   "license": "MIT",
   "repository": {

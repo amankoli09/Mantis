@@ -2,10 +2,19 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import _traverse, { type Scope, type TraverseOptions, type NodePath } from '@babel/traverse';
+import type { Node, CallExpression, Expression } from '@babel/types';
 import { validateModel, type ApiModel } from '@mantis/core';
 import { scanProject } from '../src/index.js';
 import { findHandler } from '../src/extract/handler-resolver.js';
 import { parseFile } from '../src/parser.js';
+
+type TraverseFn = (parent: Node | Node[], opts?: TraverseOptions) => void;
+const traverse: TraverseFn =
+  typeof _traverse === 'function'
+    ? (_traverse as unknown as TraverseFn)
+    : ((_traverse as unknown as { default: TraverseFn }).default ??
+      (_traverse as unknown as TraverseFn));
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -50,20 +59,20 @@ describe('M4-06 · Class-Based Controllers and App Factories', () => {
     const { ast } = parseFile(code, 'app.ts');
     expect(ast).toBeDefined();
 
-    let candidateNode: any;
-    let targetScope: any;
+    let candidateNode: Node | undefined;
+    let targetScope: Scope | undefined;
 
-    const traverse = require('@babel/traverse').default ?? require('@babel/traverse');
     traverse(ast!, {
-      CallExpression(p: any) {
-        if (p.node.callee.property?.name === 'get') {
+      CallExpression(p: NodePath<CallExpression>) {
+        const callee = p.node.callee as Expression & { property?: { name?: string } };
+        if (callee.property?.name === 'get') {
           candidateNode = p.node.arguments[1];
           targetScope = p.scope;
         }
       },
     });
 
-    const res = findHandler(candidateNode, targetScope, ast!, 'app.ts', 'src/app.ts', code);
+    const res = findHandler(candidateNode!, targetScope!, ast!, 'app.ts', 'src/app.ts', code);
     expect(res.resolved).toBe(true);
     expect(res.line).toBe(3);
     expect(res.handlerFile).toBe('app.ts');
@@ -82,20 +91,20 @@ describe('M4-06 · Class-Based Controllers and App Factories', () => {
     const { ast } = parseFile(code, 'app.ts');
     expect(ast).toBeDefined();
 
-    let candidateNode: any;
-    let targetScope: any;
+    let candidateNode: Node | undefined;
+    let targetScope: Scope | undefined;
 
-    const traverse = require('@babel/traverse').default ?? require('@babel/traverse');
     traverse(ast!, {
-      CallExpression(p: any) {
-        if (p.node.callee.property?.name === 'get') {
+      CallExpression(p: NodePath<CallExpression>) {
+        const callee = p.node.callee as Expression & { property?: { name?: string } };
+        if (callee.property?.name === 'get') {
           candidateNode = p.node.arguments[1];
           targetScope = p.scope;
         }
       },
     });
 
-    const res = findHandler(candidateNode, targetScope, ast!, 'app.ts', 'src/app.ts', code);
+    const res = findHandler(candidateNode!, targetScope!, ast!, 'app.ts', 'src/app.ts', code);
     expect(res.resolved).toBe(true);
     expect(res.line).toBe(3);
     expect(res.handlerFile).toBe('app.ts');
@@ -108,20 +117,23 @@ describe('M4-06 · Class-Based Controllers and App Factories', () => {
     const { ast } = parseFile(code, 'app.ts');
     expect(ast).toBeDefined();
 
-    let candidateNode: any;
-    let targetScope: any;
+    let candidateNode: Node | undefined;
+    let targetScope: Scope | undefined;
 
-    const traverse = require('@babel/traverse').default ?? require('@babel/traverse');
     traverse(ast!, {
-      CallExpression(p: any) {
-        if (p.node.callee.object?.name === 'router' && p.node.callee.property?.name === 'get') {
+      CallExpression(p: NodePath<CallExpression>) {
+        const callee = p.node.callee as Expression & {
+          object?: { name?: string };
+          property?: { name?: string };
+        };
+        if (callee.object?.name === 'router' && callee.property?.name === 'get') {
           candidateNode = p.node.arguments[1];
           targetScope = p.scope;
         }
       },
     });
 
-    const res = findHandler(candidateNode, targetScope, ast!, 'app.ts', 'src/app.ts', code);
+    const res = findHandler(candidateNode!, targetScope!, ast!, 'app.ts', 'src/app.ts', code);
     expect(res.resolved).toBe(false);
     expect(res.reason).toBe('needs-runtime');
     expect(res.handlerExprString).toBe("container.get('DynamicHandler')");

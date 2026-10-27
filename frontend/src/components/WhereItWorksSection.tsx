@@ -47,7 +47,7 @@ app.use('/api/v1', userRouter);
     version: '>= 5.0',
     role: 'Express with TypeScript',
     description:
-      'Mantis reads typed request parameters, query interfaces, and body definitions directly from AST type annotations without requiring ahead-of-time compilation.',
+      'Mantis reads typed request parameters, query interfaces, and body definitions directly from AST type annotations without requiring ahead-of-time compilation. Benchmarked on 5 real-world TypeScript repositories with 91.5% recall and 100% precision on confirmed routes.',
     codeSnippet: `// TypeScript AST Extraction
 interface UserParams { id: string; }
 router.get<UserParams>('/users/:id', handler);`,
@@ -178,7 +178,12 @@ packages:
     svgIcon: (
       <svg viewBox="0 0 32 32" width="36" height="36" fill="none" className="apple-brand-svg">
         <rect width="32" height="32" rx="8" fill="#0f172a" />
-        <path d="M10 11v6a6 6 0 0 0 12 0v-6" stroke="#38bdf8" strokeWidth="2.5" strokeLinecap="round" />
+        <path
+          d="M10 11v6a6 6 0 0 0 12 0v-6"
+          stroke="#38bdf8"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
       </svg>
     ),
     packageName: 'undici',
@@ -214,7 +219,11 @@ Line provenance: routes/user.js:20`,
     category: 'GitHub',
     svgIcon: (
       <svg viewBox="0 0 24 24" width="36" height="36" fill="#18181b" className="apple-brand-svg">
-        <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+        <path
+          fillRule="evenodd"
+          clipRule="evenodd"
+          d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+        />
       </svg>
     ),
     packageName: 'MIT License',
@@ -397,7 +406,9 @@ export function WhereItWorksSection() {
                     <p className="apple-card-role">
                       {activeItem.role}{' '}
                       {activeItem.packageName && (
-                        <span className="apple-card-pkg">({activeItem.packageName} {activeItem.version})</span>
+                        <span className="apple-card-pkg">
+                          ({activeItem.packageName} {activeItem.version})
+                        </span>
                       )}
                     </p>
                   </div>
@@ -414,6 +425,26 @@ export function WhereItWorksSection() {
               </div>
 
               <p className="apple-card-desc">{activeItem.description}</p>
+
+              {activeItem.id === 'typescript-fw' && (
+                <div style={{ marginTop: '0.75rem', marginBottom: '0.75rem' }}>
+                  <a
+                    href="/docs/benchmarks-ts.html"
+                    className="apple-benchmark-link"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '0.375rem',
+                      color: '#0284c7',
+                      fontWeight: 600,
+                      fontSize: '0.875rem',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    View 5-Repo TypeScript Benchmark Results &rarr;
+                  </a>
+                </div>
+              )}
 
               <div className="apple-card-code">
                 <pre className="apple-code-pre">
