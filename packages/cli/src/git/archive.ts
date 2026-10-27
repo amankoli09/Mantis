@@ -145,6 +145,11 @@ export async function materializeGitRef(
 
     await new Promise<void>((resolve, reject) => {
       tarProcess.on('error', reject);
+      tarProcess.stdin?.on('error', (err: NodeJS.ErrnoException) => {
+        if (err.code !== 'EPIPE') {
+          reject(err);
+        }
+      });
       tarProcess.on('close', (code) => {
         if (code === 0) resolve();
         else reject(new Error(`tar extraction failed with exit code ${code}`));
