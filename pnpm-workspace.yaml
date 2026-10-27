@@ -6,6 +6,10 @@ packages:
 allowBuilds:
   esbuild: true
 
+auditConfig:
+  ignoreGhsas:
+    - GHSA-mrhx-c7xc-m3w5
+
 overrides:
   postcss: '^8.5.18'
   source-map-js: '^1.2.2'

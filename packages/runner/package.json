@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "@mantis/core": "workspace:*",
-    "undici": "^8.12.3",
+    "undici": "^6.21.1",
     "zod": "^3.25.76"
   },
   "devDependencies": {
