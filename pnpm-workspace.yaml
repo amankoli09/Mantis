@@ -11,6 +11,8 @@ auditConfig:
     - GHSA-mrhx-c7xc-m3w5
 
 overrides:
+  undici: '^6.21.1'
+  jsdom: '^26.1.0'
   postcss: '^8.5.18'
   source-map-js: '^1.2.2'
   'body-parser@^1': '1.20.9'

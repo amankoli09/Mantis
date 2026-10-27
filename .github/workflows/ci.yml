@@ -77,7 +77,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
 
       - name: Run production dependency audit (high severity threshold)
         run: pnpm audit --prod --audit-level high --ignore GHSA-mrhx-c7xc-m3w5
