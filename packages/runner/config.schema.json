@@ -1,0 +1,191 @@
+{
+  "$ref": "#/definitions/RunnerConfig",
+  "definitions": {
+    "RunnerConfig": {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string",
+          "description": "JSON Schema URI for configuration validation and editor autocompletion."
+        },
+        "baseUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true."
+        },
+        "auth": {
+          "type": "object",
+          "properties": {
+            "header": {
+              "type": "string",
+              "default": "Authorization",
+              "description": "Header name to attach credentials to."
+            },
+            "value": {
+              "type": "string",
+              "description": "Static token value (prefer envVar to avoid committing secrets)."
+            },
+            "envVar": {
+              "type": "string",
+              "description": "Environment variable name holding secret token (read at runtime, redacted from reports)."
+            }
+          },
+          "additionalProperties": false,
+          "description": "Optional authentication credentials for authenticated test generation."
+        },
+        "skip": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing."
+        },
+        "allowedEffects": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write",
+              "destructive"
+            ]
+          },
+          "default": [
+            "read"
+          ],
+          "description": "Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag."
+        },
+        "pathParamSamples": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "default": {},
+          "description": "Concrete sample values for dynamic path parameters (e.g. {\"id\": \"1\", \"slug\": \"demo\"}). Missing samples safely skip the endpoint."
+        },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "timeoutMs": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 5000,
+              "description": "Maximum request duration in milliseconds before aborting."
+            },
+            "maxResponseBytes": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 1048576,
+              "description": "Maximum response body bytes before truncating stream."
+            },
+            "maxRequests": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 50,
+              "description": "Maximum number of HTTP requests allowed per session."
+            },
+            "concurrency": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 5,
+              "description": "Maximum concurrent in-flight HTTP requests."
+            },
+            "retries": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Number of automated retries on network errors."
+            }
+          },
+          "additionalProperties": false,
+          "default": {},
+          "description": "Safety resource limits for request timeouts, concurrency, max response size, and retries."
+        },
+        "allowRemote": {
+          "type": "boolean",
+          "default": false,
+          "description": "Permit testing remote, non-loopback base URLs (disables local-only Host Guard)."
+        },
+        "followRedirects": {
+          "type": "boolean",
+          "default": false,
+          "description": "Follow HTTP redirects. When enabled, redirects are strictly constrained to the same host."
+        },
+        "probePaths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code)."
+        },
+        "suppressions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "endpoint": {
+                "type": "string"
+              },
+              "fingerprint": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expires": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Optional finding suppressions, matched by rule, endpoint, or fingerprint, with a required reason and optional expiration."
+        },
+        "public": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "endpoint",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "description": "Optional public endpoint declarations, provided as endpoint strings or objects with a reason."
+        }
+      },
+      "required": [
+        "baseUrl"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -9,25 +9,56 @@ Mantis is an evidence-backed static API model extractor and safety-first runtime
 
 ---
 
-## ⚡ 3-Command Quick Start
+## ⚡ Quick Start (for your own Express project)
 
-Get started with Mantis in three commands:
+> **Note:** Mantis is not yet published to npm. Install it from a local pack tarball or a
+> GitHub release asset while it is in alpha.
 
 ```bash
-# 1. Initialize configuration with safe defaults
-pnpm mantis init
+# 1. Install from a local tarball (replace <version> with the release you downloaded)
+npm install /path/to/mantis-<version>.tgz
 
-# 2. Statically scan your Express backend
-pnpm mantis scan ./fixtures/simple
+# 2. Initialize a starter configuration in your project root
+npx mantis init
 
-# 3. Dry-run test plan (zero HTTP requests sent)
-pnpm mantis test ./fixtures/simple --dry-run --base-url http://127.0.0.1:3000
+# 3. Statically scan your Express source tree
+npx mantis scan .
+
+# 4. Dry-run the test plan — zero HTTP requests sent, shows what would be tested
+npx mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
 
-To run safe contract tests against your running service (read-only by default):
+To run safe, read-only contract tests against your running service:
 
 ```bash
-pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
+npx mantis test . --base-url http://127.0.0.1:3000
+```
+
+> **`$schema` note:** `mantis init` writes a `$schema` key pointing to
+> `https://raw.githubusercontent.com/amankoli09/Mantis/main/packages/runner/config.schema.json`.
+> That file is generated from the Zod schema (via `pnpm --filter @mantis/runner gen:schema`) and
+> committed to the repo. It exists only in the repository — it is not bundled inside the
+> `mantis` npm package. The raw GitHub URL works **only while the repository is public**.
+
+---
+
+## 🛠 Contributing / Developing Mantis
+
+If you are working on the Mantis source code:
+
+```bash
+git clone https://github.com/amankoli09/Mantis.git
+cd Mantis
+pnpm install
+
+# Scan the built-in simple fixture
+pnpm mantis scan ./fixtures/simple
+
+# Dry-run the test plan against the simple fixture
+pnpm mantis test ./fixtures/simple --dry-run --base-url http://127.0.0.1:3000
+
+# Run all tests
+pnpm test
 ```
 
 ---
@@ -152,5 +183,5 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 If you encounter a bug, false positive, or unsupported Express pattern:
 
 1. Open an issue on GitHub: **[amankoli09/Mantis/issues](https://github.com/amankoli09/Mantis/issues)**
-2. Include the output of `pnpm mantis scan <path> --verbose` or the relevant `MT-` diagnostic code.
+2. Include the output of `mantis scan <path> --verbose` or the relevant `MT-` diagnostic code.
 3. For false-positive findings, attach the sanitized report generated with `--json`.

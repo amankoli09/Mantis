@@ -2,6 +2,61 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { RunnerConfigSchema, checkExpiredSuppressions, type RunnerConfig } from '@mantis/core';
 
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  const d: number[][] = Array.from({ length: m + 1 }, () => Array(n + 1).fill(0));
+  for (let i = 0; i <= m; i++) d[i][0] = i;
+  for (let j = 0; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      d[i][j] = Math.min(
+        d[i - 1][j] + 1,
+        d[i][j - 1] + 1,
+        d[i - 1][j - 1] + (a[i - 1].toLowerCase() === b[j - 1].toLowerCase() ? 0 : 1),
+      );
+    }
+  }
+  return d[m][n];
+}
+
+const VALID_KEYS_BY_PATH: Record<string, string[]> = {
+  root: [
+    '$schema',
+    'baseUrl',
+    'auth',
+    'skip',
+    'allowedEffects',
+    'pathParamSamples',
+    'limits',
+    'allowRemote',
+    'followRedirects',
+    'probePaths',
+    'suppressions',
+    'public',
+  ],
+  limits: ['timeoutMs', 'maxResponseBytes', 'maxRequests', 'concurrency', 'retries'],
+  auth: ['header', 'value', 'envVar'],
+  suppressions: ['rule', 'endpoint', 'fingerprint', 'reason', 'expires'],
+  public: ['endpoint', 'reason'],
+};
+
+function findClosestKey(actual: string, validKeys: string[]): string | null {
+  let bestKey: string | null = null;
+  let bestDist = Infinity;
+  for (const k of validKeys) {
+    const dist = levenshtein(actual, k);
+    if (dist < bestDist) {
+      bestDist = dist;
+      bestKey = k;
+    }
+  }
+  if (bestKey && (bestDist <= 4 || bestDist / Math.max(actual.length, bestKey.length) <= 0.55)) {
+    return bestKey;
+  }
+  return null;
+}
+
 /**
  * Validates a raw configuration object against RunnerConfigSchema.
  * Produces clear, human-readable error messages pointing to specific invalid fields.
@@ -13,6 +68,17 @@ export function validateConfig(raw: unknown): RunnerConfig {
     const formattedErrors = result.error.issues
       .map((issue) => {
         const field = issue.path.length > 0 ? issue.path.join('.') : 'root';
+        if (issue.code === 'unrecognized_keys') {
+          const pathKey = issue.path.length > 0 ? String(issue.path[0]) : 'root';
+          const validKeys = VALID_KEYS_BY_PATH[pathKey] ?? VALID_KEYS_BY_PATH['root'];
+          const parts = issue.keys.map((k) => {
+            const closest = findClosestKey(k, validKeys);
+            return closest
+              ? `Unrecognized key "${k}" (did you mean "${closest}"?)`
+              : `Unrecognized key "${k}"`;
+          });
+          return `  - ${field}: ${parts.join(', ')}`;
+        }
         return `  - ${field}: ${issue.message}`;
       })
       .join('\n');

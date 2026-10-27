@@ -8,6 +8,7 @@ The `mantis.config.json` configuration file controls test execution parameters, 
 
 | Key | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
+| `$schema` | `string` | `undefined` | JSON Schema URI for configuration validation and editor autocompletion. |
 | `allowRemote` | `boolean` | `false` | Permit testing remote, non-loopback base URLs (disables local-only Host Guard). |
 | `allowedEffects` | `("read" | "write" | "destructive")[]` | `["read"]` | Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag. |
 | `auth` | `RunnerAuth` | `undefined` | Optional authentication credentials for authenticated test generation. |

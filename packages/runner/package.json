@@ -23,6 +23,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "gen:schema": "tsx scripts/generate-schema.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

@@ -84,7 +84,7 @@ export const RunnerLimitsSchema = z.object({
     .nonnegative()
     .default(0)
     .describe('Number of automated retries on network errors.'),
-});
+}).strict();
 export type RunnerLimits = z.infer<typeof RunnerLimitsSchema>;
 
 export const RunnerAuthSchema = z.object({
@@ -100,7 +100,7 @@ export const RunnerAuthSchema = z.object({
     .string()
     .optional()
     .describe('Environment variable name holding secret token (read at runtime, redacted from reports).'),
-});
+}).strict();
 export type RunnerAuth = z.infer<typeof RunnerAuthSchema>;
 
 export const AllowedEffectSchema = z.enum(['read', 'write', 'destructive']);
@@ -114,13 +114,13 @@ export const SuppressionSchema = z.object({
     .string({ required_error: 'Suppression reason is required' })
     .min(1, 'Suppression reason is required'),
   expires: z.string().optional(),
-});
+}).strict();
 export type Suppression = z.infer<typeof SuppressionSchema>;
 
 export const PublicEndpointSchema = z.object({
   endpoint: z.string().min(1, 'Endpoint identifier is required'),
   reason: z.string().min(1, 'Public endpoint reason is required'),
-});
+}).strict();
 export type PublicEndpoint = z.infer<typeof PublicEndpointSchema>;
 
 /**
@@ -151,6 +151,10 @@ export function checkExpiredSuppressions(
 }
 
 export const RunnerConfigSchema = z.object({
+  $schema: z
+    .string()
+    .optional()
+    .describe('JSON Schema URI for configuration validation and editor autocompletion.'),
   baseUrl: z
     .string()
     .url('baseUrl must be a valid URL')
@@ -189,7 +193,7 @@ export const RunnerConfigSchema = z.object({
     .array(z.union([z.string(), PublicEndpointSchema]))
     .optional()
     .describe('Optional public endpoint declarations, provided as endpoint strings or objects with a reason.'),
-});
+}).strict();
 export type RunnerConfig = z.infer<typeof RunnerConfigSchema>;
 export type RunnerConfigInput = z.input<typeof RunnerConfigSchema>;
 

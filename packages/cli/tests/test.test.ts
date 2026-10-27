@@ -143,6 +143,34 @@ describe('mantis test', () => {
       expect(stderrChunks.join('\n')).toContain('--allow-destructive');
     });
 
+    it('fails with exit code 2 and helpful error when mantis.config.json contains unknown key', async () => {
+      const fixturePath = path.join(FIXTURES_DIR, 'simple');
+      const tempConfigFile = path.join(tempDir, 'mantis.config.json');
+      await fs.writeFile(
+        tempConfigFile,
+        JSON.stringify({
+          baseUrl: 'http://127.0.0.1:3000',
+          allowRemte: true,
+        }),
+        'utf-8',
+      );
+
+      const exitCode = await runCli([
+        'node',
+        'mantis',
+        'test',
+        fixturePath,
+        '--config',
+        tempConfigFile,
+      ]);
+
+      expect(exitCode).toBe(2);
+      const stderr = stderrChunks.join('\n');
+      expect(stderr).toContain('Error loading configuration');
+      expect(stderr).toContain('Unrecognized key "allowRemte"');
+      expect(stderr).toContain('did you mean "allowRemote"?');
+    });
+
     it('refuses path traversal in --out outside target folder', async () => {
       const fixturePath = path.join(FIXTURES_DIR, 'simple');
       const exitCode = await runCli([
