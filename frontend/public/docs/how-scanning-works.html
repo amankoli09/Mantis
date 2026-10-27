@@ -502,6 +502,57 @@ module.exports = router;</code></pre></div>
 <li><strong><code>confirmed</code></strong>: Route path, HTTP method, and mount prefix were completely resolved from static literals.</li>
 <li><strong><code>uncertain</code></strong>: Route uses dynamic runtime expressions (e.g. <code>app.get(&#039;/&#039; + getPrefix(), handler)</code>), or router was unmounted (<code>MT-R004</code>). Mantis normalizes unresolved dynamic segments to <code>&lt;EXPRESSION&gt;</code> and marks the endpoint as uncertain. In safe mode, uncertain endpoints are <strong>never</strong> executed.</li>
 </ul>
+<hr class="docs-divider" />
+<h2 id="7-typescript-extraction-type-system-support" class="docs-heading"><a href="#7-typescript-extraction-type-system-support" class="anchor-link" aria-hidden="true">#</a> 7. TypeScript Extraction &amp; Type System Support</h2>
+<p class="docs-p">Mantis natively analyzes TypeScript (<code>.ts</code>, <code>.tsx</code>, <code>.mts</code>, <code>.cts</code>) Express backends directly from AST representations without requiring <code>tsc</code> pre-compilation, emit steps, or build artifacts.</p>
+<h3 id="a-supported-syntax-paradigms" class="docs-heading"><a href="#a-supported-syntax-paradigms" class="anchor-link" aria-hidden="true">#</a> A. Supported Syntax &amp; Paradigms</h3>
+<ul class="docs-list">
+<li><strong>Route Handler Generics</strong>: Extracts typed request interfaces declared directly on Express route methods:</li>
+</ul>
+<div class="code-wrapper"><div class="code-header">typescript</div><pre><code class="language-typescript">  interface UserParams {
+    id: string;
+  }
+  interface CreateUserBody {
+    name: string;
+    email: string;
+  }
+  router.post&lt;UserParams, ApiResponse, CreateUserBody&gt;(&#039;/users/:id&#039;, handler);</code></pre></div>
+<ul class="docs-list">
+<li><strong>Declared Types &amp; Interfaces</strong>: Parses TypeScript <code>interface</code>, <code>type</code> aliases, and inline object literals into API Model parameter schemas (<code>string</code>, <code>number</code>, <code>boolean</code>, <code>array</code>, <code>object</code>, union string literals, optional properties).</li>
+<li><strong>Class-Based Controllers</strong>: Statically binds method references on controller classes to route handlers:</li>
+</ul>
+<div class="code-wrapper"><div class="code-header">typescript</div><pre><code class="language-typescript">  class UserController {
+    public static async getUser(req: Request, res: Response) { ... }
+  }
+  router.get(&#039;/users/:id&#039;, UserController.getUser);</code></pre></div>
+<ul class="docs-list">
+<li><strong>App &amp; Router Factories</strong>: Statically traces factory functions that initialize and return Express applications or subrouters:</li>
+</ul>
+<div class="code-wrapper"><div class="code-header">typescript</div><pre><code class="language-typescript">  export function createApp(): express.Application { ... }</code></pre></div>
+<ul class="docs-list">
+<li><strong>Validation Frameworks</strong>: Extracts schema constraints from Joi (<code>Joi.object({...})</code>) and express-validator (<code>check(&#039;email&#039;).isEmail()</code>) alongside Zod schemas.</li>
+</ul>
+<h3 id="b-module-resolution-rules" class="docs-heading"><a href="#b-module-resolution-rules" class="anchor-link" aria-hidden="true">#</a> B. Module Resolution Rules</h3>
+<ul class="docs-list">
+<li><strong>Path Aliases (<code>tsconfig.json</code>)</strong>: Resolves module import paths configured with <code>compilerOptions.paths</code> (e.g. <code>@/controllers/<em></code> -&gt; <code>src/controllers/</em></code>), honoring <code>baseUrl</code>.</li>
+<li><strong>ESM Extension Rewriting</strong>: Automatically maps ESM <code>.js</code> import specifiers (e.g. <code>import { routes } from &#039;./routes.js&#039;</code>) to their corresponding source <code>.ts</code> / <code>.tsx</code> siblings.</li>
+<li><strong>Barrel Re-Exports</strong>: Follows wildcard (<code>export * from &#039;./users&#039;</code>) and named (<code>export { authRouter } from &#039;./auth&#039;</code>) re-exports across directory boundaries.</li>
+<li><strong>Build Output Exclusion (<code>outDir</code>)</strong>: Inspects <code>tsconfig.json</code> <code>outDir</code> (e.g. <code>dist/</code>, <code>build/</code>) and automatically excludes compiled JavaScript to prevent duplicate route detection when scanning a mixed workspace.</li>
+</ul>
+<h3 id="c-declared-types-provenance" class="docs-heading"><a href="#c-declared-types-provenance" class="anchor-link" aria-hidden="true">#</a> C. Declared Types &amp; Provenance</h3>
+<p class="docs-p">Parameters extracted from TypeScript interfaces and generics receive:</p>
+<ul class="docs-list">
+<li><code>provenance.kind = &quot;declared&quot;</code></li>
+<li><code>provenance.filePath</code> and line numbers matching the TypeScript interface declaration.</li>
+</ul>
+<p class="docs-p">When inferred handler code access (e.g. <code>req.params.id</code> as integer) conflicts with declared TypeScript types (e.g. <code>id: string</code>), Mantis emits diagnostic <code>MT-T001</code> (Type Disagreement) while preserving both perspectives for testing. When encountering complex type constructs beyond static AST evaluation (mapped types, conditional types), Mantis emits <code>MT-T002</code> (Unsupported TypeScript Type).</p>
+<h3 id="d-known-architectural-limitations" class="docs-heading"><a href="#d-known-architectural-limitations" class="anchor-link" aria-hidden="true">#</a> D. Known Architectural Limitations</h3>
+<p class="docs-p">To preserve zero target code execution:</p>
+<ul class="docs-list">
+<li><strong>Destructured Loader Parameters</strong>: Functions using object destructuring on Express app instances (e.g. <code>({ app }: { app: Application }) =&gt; ...</code>) do not bind to the global app instance.</li>
+<li><strong>Runtime Helper Path Constants</strong>: Route paths generated by invoking external runtime helper functions (e.g. <code>ep(USERS, &#039;/all&#039;, &#039;GET&#039;)</code>) cannot be evaluated without running foreign code and are safely extracted as <code>&lt;EXPRESSION&gt;</code> (<code>MT-R003</code>) with confidence <code>uncertain</code>.</li>
+<li><strong>Advanced Type Algebra</strong>: Complex type gymnastics (conditional distributive types, recursive type maps) require a full TypeScript compiler type-checker and emit <code>MT-T002</code> fallback.</li>
+</ul>
     </main>
   </div>
 

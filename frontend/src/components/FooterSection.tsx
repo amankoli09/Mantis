@@ -23,7 +23,8 @@ export function FooterSection() {
             </Link>
 
             <p className="footer-brand-desc">
-              Spec-free API testing for Node.js and Express. Read, map, and test your endpoints — safely and effortlessly.
+              Spec-free API testing for Node.js and Express. Read, map, and test your endpoints —
+              safely and effortlessly.
             </p>
 
             {/* View / Star on GitHub Pill Button */}
@@ -67,11 +68,13 @@ export function FooterSection() {
               <h4 className="footer-col-title">Resources</h4>
               <ul className="footer-link-list">
                 <li>
-                  <Link
-                    href="/docs/"
-                    className="footer-nav-link"
-                  >
+                  <Link href="/docs/" className="footer-nav-link">
                     Documentation
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/docs/benchmarks-ts.html" className="footer-nav-link">
+                    TypeScript Benchmarks
                   </Link>
                 </li>
                 <li>

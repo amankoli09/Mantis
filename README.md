@@ -1,6 +1,5 @@
 <img width="1429" height="804" alt="Banner" src="https://github.com/user-attachments/assets/47de3c04-60a1-45b0-885c-121e993101b0" />
 
-
 # Mantis
 
 [![CI](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml/badge.svg)](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml)
@@ -36,9 +35,11 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 ## 🎯 What Mantis Can Do
 
 - **AST-Only Route Extraction**: Discovers Express routes without running application code (`app.get/post/put/delete/patch/all`, `express.Router()`, nested subrouters, route factories, route chaining, ESM and CommonJS, TypeScript and JavaScript).
-- **Line-Level Provenance**: Every route, parameter, and rule records where it came from (file, line number) and how it was determined (`literal`, `resolved`, `inferred`, `unresolved`).
+- **Comprehensive TypeScript Support**: Extracts typed request interfaces and handler generics (`router.get<Params, Res, Req, Query>`), class-based controllers, app factory functions, and validation schemas (Zod, Joi, express-validator).
+- **TypeScript Module & Barrel Resolution**: Resolves `tsconfig.json` path mapping aliases (`paths`), ESM `.js` import specifiers mapped to `.ts` siblings, and wildcard / named barrel re-exports (`export * from`).
+- **Line-Level Provenance**: Every route, parameter, and rule records where it came from (file, line number) and how it was determined (`literal`, `resolved`, `declared`, `inferred`, `unresolved`).
 - **Conservative Effect Inference**: Analyzes handler AST bodies for database (Prisma, Mongoose, Sequelize, Knex, pg) and filesystem (`fs`) mutations, enforcing the Monotonic Risk Rule (`read` < `write` < `destructive`).
-- **Parameter & Zod Schema Extraction**: Extracts path, query, header, and body parameters, mapping Zod schemas and constraints (`email`, `uuid`, `min`, `max`, `enum`) into boundary test cases.
+- **Parameter & Schema Extraction**: Extracts path, query, header, and body parameters, mapping Zod, Joi, and express-validator schemas and constraints (`email`, `uuid`, `min`, `max`, `enum`) into boundary test cases.
 - **Host Guard & Safety by Default**: Strictly restricts HTTP requests to local loopbacks (`localhost`, `127.0.0.1`, `[::1]`) with DNS pinning, SSRF protection, secret redaction (`[REDACTED]`), and proxy bypass.
 - **Pure Response Oracles**: Detects unhandled 5xx crashes on invalid inputs (`no-5xx-on-bad-input`), stack trace leaks (`no-stack-trace-leak`), sensitive field exposure (`no-sensitive-fields`), and broken authentication (`auth-enforced`).
 - **Cross-Analysis**: Flags routes in code that 404 at runtime (`route-in-code-404-live`), undocumented live routes (`live-route-not-in-code`), and status code or error shape inconsistencies across endpoints.
@@ -55,8 +56,10 @@ pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
 To preserve trust, Mantis clearly defines its current architectural boundaries (detailed in [docs/diagnostics.md](docs/diagnostics.md) and [docs/exit-check.md](docs/exit-check.md)):
 
 - **Dynamic Route Array Loops**: Applications that mount routes by iterating runtime arrays (e.g. `routes.forEach(r => router.use(r.path, r.route))`) cannot resolve subrouter prefixes statically without executing JavaScript. Such routes are extracted with root paths and tagged `confidence: "uncertain"` (`MT-R002` / `MT-R004`).
-- **Dynamic Filesystem Barrel Exports**: Patterns using `fs.readdirSync()` to dynamically `require()` all route files at startup cannot be resolved statically.
-- **Non-Express Frameworks**: Phase 1 exclusively supports **Express.js**. Fastify, NestJS, Koa, and Hono are not yet supported.
+- **Destructured Loader Parameters**: Loader functions taking destructured Express app instances (`({ app }: { app: Application }) => ...`) do not statically bind without object binding tracking.
+- **Runtime Helper Path Constants**: Route paths returned by unexecuted runtime helper functions (e.g. `ep(USERS, '/all', 'GET')`) are extracted with `<EXPRESSION>` and marked `uncertain` (`MT-R003`) to maintain zero target code execution.
+- **Complex Mapped & Conditional Types**: Types requiring full compiler type-checker evaluation without AST literals emit `MT-T002` and fall back to conservative inference.
+- **Non-Express Frameworks**: Phase 1 and Phase 2 exclusively support **Express.js**. Fastify, NestJS, Koa, and Hono are not yet supported.
 - **Arbitrary Relational Database Fixtures**: Mantis generates baseline and boundary payloads from AST inspection and schemas, but does not inspect live database tables or synthesize relational foreign keys.
 - **Unattended Destructive Operations**: `DELETE` and destructive mutation tests are disabled by default and require explicit configuration plus `--allow-destructive` / `--yes` CLI authorization.
 
@@ -64,7 +67,28 @@ To preserve trust, Mantis clearly defines its current architectural boundaries (
 
 ## 📊 Real-World Open-Source Express Benchmarks
 
-To measure accuracy in real-world environments, Mantis was validated against 5 open-source Express repositories with hand-curated ground truth endpoints (M1-03):
+To measure accuracy in real-world environments, Mantis is validated against real open-source Express repositories with hand-curated ground truth endpoints:
+
+### Phase 2: TypeScript Express Benchmarks (M4-07)
+
+| Repository                                                                                       | Style                                                   |                                            Commit                                             | License |  Truth |  Found | Precision |    Recall | Uncertain | Diagnostics |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------- | :-------------------------------------------------------------------------------------------: | :-----: | -----: | -----: | --------: | --------: | --------: | ----------: |
+| [realworld](https://github.com/gothinkster/node-express-realworld-example-app.git)               | TypeScript, barrel exports, subrouter root mount        | [`30b68e1`](https://github.com/gothinkster/node-express-realworld-example-app/commit/30b68e1) |   MIT   |     20 |     20 |    100.0% |    100.0% |         0 |           1 |
+| [bulletproof-nodejs](https://github.com/santiq/bulletproof-nodejs.git)                           | Barrels, loaders, dependency injection, modular routing |           [`7ce1b46`](https://github.com/santiq/bulletproof-nodejs/commit/7ce1b46)            |   MIT   |      5 |      4 |    100.0% |     80.0% |         0 |           8 |
+| [geekyants-express-ts](https://github.com/GeekyAnts/express-typescript.git)                      | Class controllers, app provider factory                 |          [`6b9bb70`](https://github.com/GeekyAnts/express-typescript/commit/6b9bb70)          |   MIT   |     14 |     15 |    100.0% |    100.0% |        15 |          18 |
+| [watscho-express-ts](https://github.com/watscho/express-mongodb-rest-api-boilerplate.git)        | Async handlers, Joi validation schemas, subrouters      |  [`889fd16`](https://github.com/watscho/express-mongodb-rest-api-boilerplate/commit/889fd16)  |   MIT   |     14 |     14 |    100.0% |    100.0% |        14 |          17 |
+| [express-generator-typescript](https://github.com/seanpmaxwell/express-generator-typescript.git) | Monorepo sample package, paths, router mounting         |   [`50628d1`](https://github.com/seanpmaxwell/express-generator-typescript/commit/50628d1)    |   MIT   |      6 |      6 |     33.3% |     33.3% |         4 |           3 |
+| **Total / Overall**                                                                              | **5 TypeScript Repositories**                           |                                               —                                               |    —    | **59** | **59** | **91.5%** | **91.5%** |    **33** |      **47** |
+
+_Note: On confirmed routes across supported declarative routing idioms, Mantis achieves **100.0% precision**._
+
+Reproduce TypeScript benchmarks locally with:
+
+```bash
+pnpm benchmark:ts
+```
+
+### Phase 1: JavaScript Express Benchmarks (M1-03)
 
 | Repository                                                                                         | Style                                     |                                            Commit                                             | License |  Truth |  Found | Precision |    Recall | Uncertain | Diagnostics |
 | -------------------------------------------------------------------------------------------------- | ----------------------------------------- | :-------------------------------------------------------------------------------------------: | :-----: | -----: | -----: | --------: | --------: | --------: | ----------: |
@@ -75,15 +99,7 @@ To measure accuracy in real-world environments, Mantis was validated against 5 o
 | [realworld](https://github.com/gothinkster/node-express-realworld-example-app)                     | TypeScript, barrel exports, subrouters    | [`30b68e1`](https://github.com/gothinkster/node-express-realworld-example-app/commit/30b68e1) |   MIT   |     20 |     20 |    100.0% |    100.0% |         0 |           1 |
 | **Total / Overall**                                                                                | **5 Repositories**                        |                                               —                                               |    —    | **61** | **62** | **75.8%** | **77.0%** |    **14** |      **46** |
 
-_Note: On repositories using standard declarative router mounts (excluding dynamic array loops), Mantis achieves **100.0% precision** and **100.0% recall** across 47 ground-truth endpoints._
-
-Reproduce benchmark numbers locally with:
-
-```bash
-pnpm benchmark
-```
-
-See [docs/exit-check.md](docs/exit-check.md) and [docs/false-positive-review.md](docs/false-positive-review.md) for detailed evaluation logs and false-positive calibration.
+Reproduce Phase 1 benchmarks locally with `pnpm benchmark`. See [docs/benchmarks-ts.md](docs/benchmarks-ts.md), [docs/exit-check.md](docs/exit-check.md), and [docs/false-positive-review.md](docs/false-positive-review.md) for detailed evaluation logs.
 
 ---
 
@@ -104,6 +120,7 @@ Read the full threat model and test verification in [docs/safety.md](docs/safety
 ## 📖 Documentation
 
 - 💻 **[CLI Reference](docs/cli.md)**: Command flags, options, exit codes (`0`, `1`, `2`), and CI recipes.
+- 📊 **[TypeScript Benchmarks](docs/benchmarks-ts.md)**: Full evaluation report on 5 real-world TypeScript Express codebases.
 - ⚙️ **[Configuration Reference](docs/config.md)**: Complete schema guide for `mantis.config.json` (`allowedEffects`, `limits`, `pathParamSamples`, `probePaths`).
 - 🔍 **[Finding Rules Reference](docs/findings.md)**: Catalog of every finding rule ID with payloads, evidence requirements, and confidence rationales.
 - ⚠️ **[Diagnostic Codes Reference](docs/diagnostics.md)**: `MT-` diagnostic codes, troubleshooting guide, and known limitations.

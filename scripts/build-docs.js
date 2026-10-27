@@ -643,7 +643,10 @@ export function renderDocsHtmlPage(currentPage, contentHtml) {
 /**
  * Builds all 10 pages and saves them to docs/dist/ (and frontend/public/docs/ if syncing).
  */
-export function buildDocs(outDir = path.join(repoRoot, 'docs/dist'), { syncToFrontend = true } = {}) {
+export function buildDocs(
+  outDir = path.join(repoRoot, 'docs/dist'),
+  { syncToFrontend = true } = {},
+) {
   fs.mkdirSync(outDir, { recursive: true });
 
   // Copy assets if present
@@ -682,7 +685,29 @@ export function buildDocs(outDir = path.join(repoRoot, 'docs/dist'), { syncToFro
     const feAssetsDst = path.join(frontendDocsDir, 'assets/logos');
     if (fs.existsSync(assetsSrc)) {
       fs.mkdirSync(feAssetsDst, { recursive: true });
-      fs.copyFileSync(path.join(assetsSrc, 'mantislogo.png'), path.join(feAssetsDst, 'mantislogo.png'));
+      fs.copyFileSync(
+        path.join(assetsSrc, 'mantislogo.png'),
+        path.join(feAssetsDst, 'mantislogo.png'),
+      );
+    }
+  }
+
+  // Also render standalone benchmark report if present
+  const standalonePages = [
+    { slug: 'benchmarks-ts', title: 'TypeScript Benchmarks', file: 'docs/benchmarks-ts.md' },
+  ];
+  for (const page of standalonePages) {
+    const srcPath = path.join(repoRoot, page.file);
+    if (fs.existsSync(srcPath)) {
+      const markdown = fs.readFileSync(srcPath, 'utf-8');
+      const contentHtml = markdownToHtml(markdown);
+      const fullHtml = renderDocsHtmlPage(page, contentHtml);
+      const outFileName = `${page.slug}.html`;
+      fs.writeFileSync(path.join(outDir, outFileName), fullHtml, 'utf-8');
+      if (syncToFrontend) {
+        const frontendDocsDir = path.join(repoRoot, 'frontend/public/docs');
+        fs.writeFileSync(path.join(frontendDocsDir, outFileName), fullHtml, 'utf-8');
+      }
     }
   }
 
