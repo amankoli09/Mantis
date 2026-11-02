@@ -10,7 +10,7 @@ import {
   filterFindingsByConfidence,
   BUILTIN_ORACLES,
 } from '@mantis/core';
-import { loadSession, resolveSafeOutputPath } from '@mantis/runner';
+import { loadSession, resolveSafeOutputPath, findLatestSession } from '@mantis/runner';
 import { formatSessionTerminal, formatTestTerminal } from '../ui/formatters.js';
 import { generateHtmlReport } from '../ui/html-report.js';
 
@@ -21,29 +21,6 @@ export interface ReportCliOptions {
   minConfidence?: FindingConfidence;
 }
 
-async function findLatestSession(sessionsDir: string): Promise<string | null> {
-  try {
-    const entries = await fs.readdir(sessionsDir, { withFileTypes: true });
-    const jsonFiles = entries.filter((e) => e.isFile() && e.name.endsWith('.json'));
-    if (jsonFiles.length === 0) return null;
-
-    let latestFile: string | null = null;
-    let latestMtime = 0;
-
-    for (const f of jsonFiles) {
-      const fullPath = path.join(sessionsDir, f.name);
-      const stat = await fs.stat(fullPath);
-      if (stat.mtimeMs > latestMtime) {
-        latestMtime = stat.mtimeMs;
-        latestFile = fullPath;
-      }
-    }
-
-    return latestFile;
-  } catch {
-    return null;
-  }
-}
 
 /**
  * Executes the `mantis report [session|report.json]` command.
@@ -181,7 +158,7 @@ export async function reportCommand(
   const findings = filterFindingsByConfidence(rawFindings, minConfidence);
 
   const report: Report = {
-    reportVersion: '1.0.0',
+    reportVersion: '1.1.0',
     summary: {
       total: session.requests.length,
       passed: session.requests.filter(
@@ -191,6 +168,7 @@ export async function reportCommand(
         (r) => (r.response?.status && r.response.status >= 500) || r.error,
       ).length,
       skipped: session.skips.length,
+      notRun: 0,
     },
     findings,
     results: session.requests.map((r, i) => ({
@@ -200,7 +178,7 @@ export async function reportCommand(
       status: (r.response?.status && r.response.status >= 500) || r.error ? 'failed' : 'passed',
       request: r.request,
       response: r.response,
-      error: r.error?.message,
+      error: r.error,
     })),
     meta: {
       generatedAt: session.meta.createdAt,

@@ -209,7 +209,8 @@
                             "literal",
                             "resolved",
                             "inferred",
-                            "unresolved"
+                            "unresolved",
+                            "declared"
                           ]
                         },
                         "filePath": {
@@ -271,7 +272,8 @@
                           "literal",
                           "resolved",
                           "inferred",
-                          "unresolved"
+                          "unresolved",
+                          "declared"
                         ]
                       },
                       "filePath": {
@@ -351,7 +353,8 @@
                                 "literal",
                                 "resolved",
                                 "inferred",
-                                "unresolved"
+                                "unresolved",
+                                "declared"
                               ]
                             },
                             "filePath": {
@@ -416,7 +419,8 @@
                       "literal",
                       "resolved",
                       "inferred",
-                      "unresolved"
+                      "unresolved",
+                      "declared"
                     ]
                   },
                   "filePath": {
@@ -461,7 +465,9 @@
                       "MT-R003",
                       "MT-R004",
                       "MT-I001",
-                      "MT-I002"
+                      "MT-I002",
+                      "MT-T001",
+                      "MT-T002"
                     ]
                   },
                   {
@@ -493,7 +499,9 @@
                   "MT-R003",
                   "MT-R004",
                   "MT-I001",
-                  "MT-I002"
+                  "MT-I002",
+                  "MT-T001",
+                  "MT-T002"
                 ]
               },
               "severity": {
@@ -528,7 +536,8 @@
                       "literal",
                       "resolved",
                       "inferred",
-                      "unresolved"
+                      "unresolved",
+                      "declared"
                     ]
                   },
                   "filePath": {

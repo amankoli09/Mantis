@@ -3,6 +3,94 @@ import net from 'node:net';
 import path from 'node:path';
 import type { Endpoint, AllowedEffect, SkipReason } from '@mantis/core';
 
+export interface PreflightResult {
+  ok: boolean;
+  error?: string;
+  url: string;
+  resolvedAddresses?: string[];
+}
+
+/**
+ * Checks connectivity to target host and port before executing HTTP test cases.
+ * Resolves all addresses for hostname (handling multi-homed localhost with ::1 and 127.0.0.1),
+ * and attempts a plain TCP socket connection with a short timeout to each resolved address.
+ * If any address successfully accepts a connection, preflight passes.
+ */
+export async function preflightCheck(
+  targetUrl: string,
+  timeoutMs: number = 1500,
+): Promise<PreflightResult> {
+  const parsed = new URL(targetUrl);
+  const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
+  const port = parsed.port ? parseInt(parsed.port, 10) : parsed.protocol === 'https:' ? 443 : 80;
+
+  let addresses: string[] = [];
+  if (net.isIP(hostname)) {
+    addresses = [hostname];
+  } else {
+    try {
+      const records = await dns.promises.lookup(hostname, { all: true });
+      addresses = records.map((r) => r.address);
+    } catch (err) {
+      return {
+        ok: false,
+        url: targetUrl,
+        error: `DNS resolution failed for host "${hostname}": ${(err as Error).message}`,
+      };
+    }
+  }
+
+  if (addresses.length === 0) {
+    return {
+      ok: false,
+      url: targetUrl,
+      error: `Could not resolve any IP address for host "${hostname}".`,
+    };
+  }
+
+  const errors: string[] = [];
+  for (const addr of addresses) {
+    try {
+      await new Promise<void>((resolve, reject) => {
+        const socket = new net.Socket();
+        socket.setTimeout(timeoutMs);
+
+        socket.once('connect', () => {
+          socket.destroy();
+          resolve();
+        });
+
+        socket.once('timeout', () => {
+          socket.destroy();
+          reject(new Error(`Timed out after ${timeoutMs}ms`));
+        });
+
+        socket.once('error', (err) => {
+          socket.destroy();
+          reject(err);
+        });
+
+        socket.connect(port, addr);
+      });
+
+      return {
+        ok: true,
+        url: targetUrl,
+        resolvedAddresses: addresses,
+      };
+    } catch (err) {
+      errors.push(`${addr}: ${(err as Error).message}`);
+    }
+  }
+
+  return {
+    ok: false,
+    url: targetUrl,
+    resolvedAddresses: addresses,
+    error: `Connection refused or unreachable on port ${port} (${errors.join(', ')}).`,
+  };
+}
+
 /**
  * Checks whether an IP string is a loopback address (127.0.0.0/8 or ::1).
  */

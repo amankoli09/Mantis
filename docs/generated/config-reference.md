@@ -38,4 +38,5 @@ The `mantis.config.json` configuration file controls test execution parameters, 
 | `maxRequests` | `number` | `50` | Maximum number of HTTP requests allowed per session. |
 | `concurrency` | `number` | `5` | Maximum concurrent in-flight HTTP requests. |
 | `retries` | `number` | `0` | Number of automated retries on network errors. |
+| `maxConsecutiveFailures` | `number` | `3` | Trip circuit breaker after N consecutive network/connection failures. |
 

@@ -18,7 +18,7 @@ Mantis — Evidence-backed API Model extractor and safety-first runtime test eng
 | :---: | :--- | :--- |
 | **`0`** | **Success / Clean** | All tests passed clean, static scan succeeded, or findings below configured threshold. |
 | **`1`** | **Findings / Failures** | Runtime tests identified contract violations meeting or exceeding `--fail-on` threshold. |
-| **`2`** | **Usage / Safety / Config Error** | Missing CLI arguments, invalid configuration, Host Guard violation, or unconfirmed destructive execution. |
+| **`2`** | **Usage / Safety / Config / Network Error** | Missing CLI arguments, invalid configuration, Host Guard violation, target unreachable, circuit breaker trip, or unconfirmed destructive execution. |
 | **`3`** | **Internal Error** | Unhandled internal runtime exception. |
 
 ## Commands
@@ -172,6 +172,16 @@ Generate starter mantis.config.json configuration
 | :--- | :--- | :--- |
 | `--out <file>` | Custom configuration output file path | - |
 
+### `mantis open [path]`
+
+Open interactive terminal user interface (alias of ui)
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `path` | Path to backend application root directory | No |
+
 ### `mantis pin [targetOrSubcommand] [extraArg]`
 
 Pin a finding as a permanent regression test, or manage existing pins
@@ -263,4 +273,14 @@ Execute safe runtime tests against target API
 | `--pins` | Replay regression pins from .mantis/pins/ and report regressions | - |
 | `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
 | `--yes` | Confirm destructive executions without prompting | - |
+
+### `mantis ui [path]`
+
+Open interactive terminal user interface
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `path` | Path to backend application root directory | No |
 

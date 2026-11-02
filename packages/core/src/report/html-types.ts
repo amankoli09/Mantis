@@ -45,5 +45,5 @@ export interface NormalizedEndpointItem {
   };
   paramsCount: number;
   hasRequestBody: boolean;
-  testStatus?: 'passed' | 'failed' | 'skipped' | 'untested';
+  testStatus?: 'passed' | 'failed' | 'skipped' | 'not-run' | 'untested';
 }

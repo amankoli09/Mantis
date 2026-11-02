@@ -142,9 +142,13 @@ export function formatTestTerminal(
       const errText = res.response
         ? ` (${res.response.status} Error)`
         : res.error
-          ? ` (${res.error})`
+          ? ` (${res.error.message})`
           : '';
       lines.push(`  ${c.red('✕')} ${res.testId}${c.red(errText)}`);
+    } else if (res.status === 'not-run') {
+      const errKind = res.error?.kind ? ` [${res.error.kind}]` : '';
+      const errMsg = res.error?.message ? `: ${res.error.message}` : '';
+      lines.push(`  ${c.dim('○')} ${res.testId}${c.yellow(` (Not run${errKind}${errMsg})`)}`);
     } else {
       const reason = res.skipReason ? ` (Skipped: ${res.skipReason.code})` : ' (Skipped)';
       lines.push(`  ${c.yellow('⚠')} ${res.testId}${c.dim(reason)}`);
@@ -152,12 +156,15 @@ export function formatTestTerminal(
   }
 
   lines.push('');
+  const notRunPart =
+    (report.summary.notRun ?? 0) > 0 ? ` | ${c.yellow(`○ ${report.summary.notRun} Not run`)}` : '';
   lines.push(
     c.bold(
       `Summary: ${report.summary.total} tests | ` +
         `${c.green(`✓ ${report.summary.passed} Passed`)} | ` +
         `${report.summary.failed > 0 ? c.red(`✕ ${report.summary.failed} Failed`) : `✕ ${report.summary.failed} Failed`} | ` +
-        `${report.summary.skipped > 0 ? c.yellow(`⚠ ${report.summary.skipped} Skipped`) : `⚠ ${report.summary.skipped} Skipped`}`,
+        `${report.summary.skipped > 0 ? c.yellow(`⚠ ${report.summary.skipped} Skipped`) : `⚠ ${report.summary.skipped} Skipped`}` +
+        notRunPart,
     ),
   );
 
@@ -188,9 +195,20 @@ export function formatSessionTerminal(session: Session, findings: Finding[]): st
   lines.push(c.bold(`Recorded Requests (${session.requests.length}):`));
   for (const req of session.requests) {
     const status = req.response?.status;
+    const isErr = !status && Boolean(req.error);
     const marker =
-      status && status < 400 ? c.green('✓') : status && status >= 500 ? c.red('✕') : c.yellow('•');
-    const statusStr = status ? ` [${status}]` : ' [Error]';
+      status && status < 400
+        ? c.green('✓')
+        : status && status >= 500
+          ? c.red('✕')
+          : isErr
+            ? c.red('✕')
+            : c.yellow('•');
+    const statusStr = status
+      ? ` [${status}]`
+      : req.error
+        ? ` [${req.error.kind}: ${req.error.message}]`
+        : ' [Error]';
     lines.push(
       `  ${marker} ${req.request.method.padEnd(7)} ${req.request.url} ${c.dim(statusStr)}`,
     );

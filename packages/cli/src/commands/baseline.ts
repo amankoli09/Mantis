@@ -91,6 +91,7 @@ async function resolveBaselineConfig(
         maxRequests: 50,
         concurrency: 5,
         retries: 0,
+        maxConsecutiveFailures: 3,
       },
       allowRemote: false,
       followRedirects: false,

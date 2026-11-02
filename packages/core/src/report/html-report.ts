@@ -118,6 +118,7 @@ export function generateHtmlReport(
   const passedTests = report?.summary.passed ?? 0;
   const failedTests = report?.summary.failed ?? 0;
   const skippedTests = report?.summary.skipped ?? 0;
+  const notRunTests = report?.summary.notRun ?? 0;
   const passRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 100;
 
   const totalFindings = findingsList.length;
@@ -541,6 +542,7 @@ export function generateHtmlReport(
     .badge-status-passed { background: var(--success-bg); color: var(--success); }
     .badge-status-failed { background: var(--danger-bg); color: var(--danger); }
     .badge-status-skipped { background: #f1f5f9; color: #64748b; }
+    .badge-status-not-run { background: #fef3c7; color: #92400e; }
     .badge-status-untested { background: transparent; border: 1px dashed var(--border); color: var(--text-muted); }
 
     .badge-conf-confirmed { background: var(--success-bg); color: var(--success); }
@@ -712,7 +714,7 @@ export function generateHtmlReport(
           <div class="kpi-value" style="color: ${passRate === 100 ? 'var(--success)' : 'var(--danger)'};">
             ${passRate}%
           </div>
-          <div class="kpi-subtext">${passedTests} passed &bull; ${failedTests} failed &bull; ${skippedTests} skipped</div>
+          <div class="kpi-subtext">${passedTests} passed &bull; ${failedTests} failed &bull; ${skippedTests} skipped${notRunTests > 0 ? ` &bull; ${notRunTests} not run` : ''}</div>
         </div>
 
         <div class="kpi-card">

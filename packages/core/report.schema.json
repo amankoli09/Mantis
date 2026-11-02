@@ -6,7 +6,11 @@
       "properties": {
         "reportVersion": {
           "type": "string",
-          "const": "1.0.0"
+          "enum": [
+            "1.0.0",
+            "1.1.0"
+          ],
+          "default": "1.1.0"
         },
         "summary": {
           "type": "object",
@@ -26,6 +30,11 @@
             "skipped": {
               "type": "integer",
               "minimum": 0
+            },
+            "notRun": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
             }
           },
           "required": [
@@ -139,7 +148,8 @@
                           "literal",
                           "resolved",
                           "inferred",
-                          "unresolved"
+                          "unresolved",
+                          "declared"
                         ]
                       },
                       "filePath": {
@@ -182,6 +192,9 @@
                   "medium",
                   "low"
                 ]
+              },
+              "confidenceReason": {
+                "type": "string"
               }
             },
             "required": [
@@ -215,7 +228,8 @@
                 "enum": [
                   "passed",
                   "failed",
-                  "skipped"
+                  "skipped",
+                  "not-run"
                 ]
               },
               "skipReason": {
@@ -335,7 +349,36 @@
                 "additionalProperties": false
               },
               "error": {
-                "type": "string"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "connection-refused",
+                          "connection-reset",
+                          "timeout",
+                          "dns",
+                          "tls",
+                          "aborted",
+                          "other"
+                        ]
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "message"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
               }
             },
             "required": [
@@ -357,13 +400,128 @@
             "durationMs": {
               "type": "number",
               "minimum": 0
+            },
+            "circuitBreaker": {
+              "type": "object",
+              "properties": {
+                "tripped": {
+                  "type": "boolean"
+                },
+                "consecutiveFailures": {
+                  "type": "integer"
+                },
+                "lastResponsiveRequest": {
+                  "type": "object",
+                  "properties": {
+                    "endpointId": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS",
+                        "HEAD"
+                      ]
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "headers": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "write",
+                        "destructive",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "endpointId",
+                    "method",
+                    "url",
+                    "headers",
+                    "effect"
+                  ],
+                  "additionalProperties": false
+                },
+                "firstFailingRequest": {
+                  "type": "object",
+                  "properties": {
+                    "endpointId": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string",
+                      "enum": [
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS",
+                        "HEAD"
+                      ]
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "headers": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      }
+                    },
+                    "body": {
+                      "type": "string"
+                    },
+                    "effect": {
+                      "type": "string",
+                      "enum": [
+                        "read",
+                        "write",
+                        "destructive",
+                        "unknown"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "endpointId",
+                    "method",
+                    "url",
+                    "headers",
+                    "effect"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "tripped",
+                "consecutiveFailures"
+              ],
+              "additionalProperties": false
             }
           },
           "additionalProperties": false
         }
       },
       "required": [
-        "reportVersion",
         "summary",
         "findings",
         "results"

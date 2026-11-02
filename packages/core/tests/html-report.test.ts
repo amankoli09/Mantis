@@ -62,7 +62,7 @@ describe('M3-08: Self-contained HTML Report', () => {
             truncated: false,
             byteLength: 21,
           },
-          error: 'Returned 500 internal server error',
+          error: { kind: 'other', message: 'Returned 500 internal server error' },
         },
         {
           testId: 'test-3',
@@ -330,7 +330,7 @@ describe('M3-08: Self-contained HTML Report', () => {
               truncated: false,
               byteLength: 40,
             },
-            error: '<svg onload="window.svgHacked=true">Error</svg>',
+            error: { kind: 'other', message: '<svg onload="window.svgHacked=true">Error</svg>' },
           },
         ],
         findings: [

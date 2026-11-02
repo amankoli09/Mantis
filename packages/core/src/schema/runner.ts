@@ -38,17 +38,33 @@ export const ResponseResultSchema = z.object({
 });
 export type ResponseResult = z.infer<typeof ResponseResultSchema>;
 
+export const ExecutionErrorKindSchema = z.enum([
+  'connection-refused',
+  'connection-reset',
+  'timeout',
+  'dns',
+  'tls',
+  'aborted',
+  'other',
+]);
+export type ExecutionErrorKind = z.infer<typeof ExecutionErrorKindSchema>;
+
 export const ExecutionErrorSchema = z.object({
-  kind: z.enum(['timeout', 'network', 'abort', 'other']),
+  kind: ExecutionErrorKindSchema,
   message: z.string(),
 });
 export type ExecutionError = z.infer<typeof ExecutionErrorSchema>;
+
+export const CompatibleExecutionErrorSchema = z.union([
+  ExecutionErrorSchema,
+  z.string().transform((msg) => ({ kind: 'other' as const, message: msg })),
+]);
 
 export const ExecutionResultSchema = z.object({
   endpointId: z.string(),
   request: RequestPlanSchema,
   response: ResponseResultSchema.optional(),
-  error: ExecutionErrorSchema.optional(),
+  error: CompatibleExecutionErrorSchema.optional(),
   durationMs: z.number().nonnegative(),
 });
 export type ExecutionResult = z.infer<typeof ExecutionResultSchema>;
@@ -84,6 +100,13 @@ export const RunnerLimitsSchema = z.object({
     .nonnegative()
     .default(0)
     .describe('Number of automated retries on network errors.'),
+  maxConsecutiveFailures: z
+    .number()
+    .int()
+    .positive()
+    .default(3)
+    .optional()
+    .describe('Trip circuit breaker after N consecutive network/connection failures.'),
 }).strict();
 export type RunnerLimits = z.infer<typeof RunnerLimitsSchema>;
 
@@ -203,6 +226,7 @@ export const SessionMetaSchema = z.object({
   durationMs: z.number().nonnegative(),
   targetBaseUrl: z.string(),
   toolVersion: z.string().default('0.1.0'),
+  sessionVersion: z.enum(['1.0.0', '1.1.0']).default('1.1.0').optional(),
 });
 export type SessionMeta = z.infer<typeof SessionMetaSchema>;
 

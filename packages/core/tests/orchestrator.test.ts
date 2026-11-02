@@ -107,7 +107,7 @@ describe('Orchestrator runTests', () => {
       runner: mockRunner,
     });
 
-    expect(report.reportVersion).toBe('1.0.0');
+    expect(report.reportVersion).toBe('1.1.0');
     expect(report.summary.total).toBe(5);
     expect(report.summary.passed).toBe(2); // health + valid-baseline
     expect(report.summary.failed).toBe(3); // empty-body, missing-field, wrong-type

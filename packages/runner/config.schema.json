@@ -99,6 +99,12 @@
               "minimum": 0,
               "default": 0,
               "description": "Number of automated retries on network errors."
+            },
+            "maxConsecutiveFailures": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "default": 3,
+              "description": "Trip circuit breaker after N consecutive network/connection failures."
             }
           },
           "additionalProperties": false,

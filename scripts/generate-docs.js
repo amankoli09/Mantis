@@ -55,7 +55,7 @@ export function generateCliReference() {
     '| **`1`** | **Findings / Failures** | Runtime tests identified contract violations meeting or exceeding `--fail-on` threshold. |',
   );
   lines.push(
-    '| **`2`** | **Usage / Safety / Config Error** | Missing CLI arguments, invalid configuration, Host Guard violation, or unconfirmed destructive execution. |',
+    '| **`2`** | **Usage / Safety / Config / Network Error** | Missing CLI arguments, invalid configuration, Host Guard violation, target unreachable, circuit breaker trip, or unconfirmed destructive execution. |',
   );
   lines.push('| **`3`** | **Internal Error** | Unhandled internal runtime exception. |');
   lines.push('');

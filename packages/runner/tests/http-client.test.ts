@@ -250,6 +250,6 @@ describe('Safe HTTP Client (Undici Wrapper)', () => {
 
     expect(result.response).toBeUndefined();
     expect(result.error).toBeDefined();
-    expect(result.error?.kind).toBe('network');
+    expect(result.error?.kind).toBe('connection-refused');
   });
 });

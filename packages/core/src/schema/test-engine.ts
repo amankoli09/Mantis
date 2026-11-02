@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { HttpMethodSchema } from './endpoint.js';
 import { ProvenanceSchema } from './provenance.js';
-import { RequestPlanSchema, ResponseResultSchema, SkipReasonSchema } from './runner.js';
+import {
+  RequestPlanSchema,
+  ResponseResultSchema,
+  SkipReasonSchema,
+  CompatibleExecutionErrorSchema,
+} from './runner.js';
 
 export const ExpectedBehaviorSchema = z.enum(['should-accept', 'should-reject']);
 export type ExpectedBehavior = z.infer<typeof ExpectedBehaviorSchema>;
@@ -19,7 +24,7 @@ export const TestCaseSchema = z.object({
 });
 export type TestCase = z.infer<typeof TestCaseSchema>;
 
-export const TestResultStatusSchema = z.enum(['passed', 'failed', 'skipped']);
+export const TestResultStatusSchema = z.enum(['passed', 'failed', 'skipped', 'not-run']);
 export type TestResultStatus = z.infer<typeof TestResultStatusSchema>;
 
 export const TestResultSchema = z.object({
@@ -30,7 +35,7 @@ export const TestResultSchema = z.object({
   skipReason: SkipReasonSchema.optional(),
   request: RequestPlanSchema,
   response: ResponseResultSchema.optional(),
-  error: z.string().optional(),
+  error: CompatibleExecutionErrorSchema.optional(),
 });
 export type TestResult = z.infer<typeof TestResultSchema>;
 
@@ -102,17 +107,27 @@ export const ReportSummarySchema = z.object({
   passed: z.number().int().nonnegative(),
   failed: z.number().int().nonnegative(),
   skipped: z.number().int().nonnegative(),
+  notRun: z.number().int().nonnegative().default(0).optional(),
 });
 export type ReportSummary = z.infer<typeof ReportSummarySchema>;
+
+export const CircuitBreakerMetaSchema = z.object({
+  tripped: z.boolean(),
+  consecutiveFailures: z.number().int(),
+  lastResponsiveRequest: RequestPlanSchema.optional(),
+  firstFailingRequest: RequestPlanSchema.optional(),
+});
+export type CircuitBreakerMeta = z.infer<typeof CircuitBreakerMetaSchema>;
 
 export const ReportMetaSchema = z.object({
   generatedAt: z.string().optional(),
   durationMs: z.number().nonnegative().optional(),
+  circuitBreaker: CircuitBreakerMetaSchema.optional(),
 });
 export type ReportMeta = z.infer<typeof ReportMetaSchema>;
 
 export const ReportSchema = z.object({
-  reportVersion: z.literal('1.0.0'),
+  reportVersion: z.enum(['1.0.0', '1.1.0']).default('1.1.0'),
   summary: ReportSummarySchema,
   findings: z.array(FindingSchema),
   results: z.array(TestResultSchema),

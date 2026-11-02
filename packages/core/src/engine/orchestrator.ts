@@ -1,6 +1,14 @@
 import type { ApiModel } from '../schema/model.js';
-import type { RunnerConfig } from '../schema/runner.js';
-import { filterFindingsByConfidence, type Report, type TestResult, type Finding, type FindingConfidence } from '../schema/test-engine.js';
+import type { RunnerConfig, RequestPlan, ExecutionError } from '../schema/runner.js';
+import {
+  filterFindingsByConfidence,
+  type Report,
+  type TestResult,
+  type TestResultStatus,
+  type Finding,
+  type FindingConfidence,
+  type CircuitBreakerMeta,
+} from '../schema/test-engine.js';
 import type { GeneratorPlugin, OraclePlugin, TestRunnerEngine } from '../plugins/types.js';
 import { BUILTIN_GENERATORS } from '../generators/index.js';
 import { BUILTIN_ORACLES } from '../oracles/index.js';
@@ -34,7 +42,15 @@ export async function runTests(options: RunTestsOptions): Promise<Report> {
   const results: TestResult[] = [];
   const rawFindings: Finding[] = [];
 
-  for (const testCase of testCases) {
+  const maxConsecutiveFailures = options.config.limits?.maxConsecutiveFailures ?? 3;
+  let consecutiveConnectionErrors = 0;
+  let lastResponsiveRequest: RequestPlan | undefined;
+  let firstFailingRequest: RequestPlan | undefined;
+  let circuitBreakerTripped = false;
+  let trippingError: ExecutionError | undefined;
+
+  for (let i = 0; i < testCases.length; i++) {
+    const testCase = testCases[i]!;
     const endpoint = endpointMap.get(testCase.endpointId);
     if (!endpoint) {
       continue;
@@ -52,40 +68,83 @@ export async function runTests(options: RunTestsOptions): Promise<Report> {
       continue;
     }
 
-    const executionResult = await options.runner.execute(testCase.request);
-
-    let testCasePassed = true;
-    for (const oracle of oracles) {
-      const oracleFindings = oracle.judge(testCase, executionResult, endpoint);
-      if (oracleFindings.length > 0) {
-        testCasePassed = false;
-        rawFindings.push(...oracleFindings);
-      }
+    if (circuitBreakerTripped) {
+      results.push({
+        testId: testCase.id,
+        endpointId: testCase.endpointId,
+        generatorId: testCase.generatorId,
+        status: 'not-run',
+        request: testCase.request,
+        error: {
+          kind: trippingError?.kind ?? 'connection-refused',
+          message: `Target unreachable: circuit breaker tripped after ${maxConsecutiveFailures} consecutive network failures`,
+        },
+      });
+      continue;
     }
 
-    if (executionResult.error && !executionResult.response) {
-      testCasePassed = false;
+    const executionResult = await options.runner.execute(testCase.request);
+
+    const isConnectionFailure = Boolean(
+      executionResult.error &&
+        (executionResult.error.kind === 'connection-refused' ||
+          executionResult.error.kind === 'connection-reset' ||
+          executionResult.error.kind === 'dns'),
+    );
+
+    if (executionResult.response) {
+      lastResponsiveRequest = testCase.request;
+      consecutiveConnectionErrors = 0;
+      firstFailingRequest = undefined;
+    } else if (isConnectionFailure) {
+      if (consecutiveConnectionErrors === 0) {
+        firstFailingRequest = testCase.request;
+      }
+      consecutiveConnectionErrors++;
+      trippingError = executionResult.error;
+      if (consecutiveConnectionErrors >= maxConsecutiveFailures) {
+        circuitBreakerTripped = true;
+      }
+    } else {
+      consecutiveConnectionErrors = 0;
+    }
+
+    let status: TestResultStatus = 'passed';
+    if (isConnectionFailure) {
+      status = 'not-run';
+    } else if (executionResult.error && !executionResult.response) {
+      status = 'failed';
+    } else {
+      for (const oracle of oracles) {
+        const oracleFindings = oracle.judge(testCase, executionResult, endpoint);
+        if (oracleFindings.length > 0) {
+          status = 'failed';
+          rawFindings.push(...oracleFindings);
+        }
+      }
     }
 
     results.push({
       testId: testCase.id,
       endpointId: testCase.endpointId,
       generatorId: testCase.generatorId,
-      status: testCasePassed ? 'passed' : 'failed',
+      status,
       request: testCase.request,
       ...(executionResult.response ? { response: executionResult.response } : {}),
-      ...(executionResult.error ? { error: executionResult.error.message } : {}),
+      ...(executionResult.error ? { error: executionResult.error } : {}),
     });
   }
 
-  // Cross-analysis: route in code 404 live, live route not in code, consistency checks
-  const crossFindings = await runCrossAnalysis({
-    model: options.model,
-    config: options.config,
-    runner: options.runner,
-    results,
-  });
-  rawFindings.push(...crossFindings);
+  // Cross-analysis: run only if circuit breaker did not trip
+  if (!circuitBreakerTripped) {
+    const crossFindings = await runCrossAnalysis({
+      model: options.model,
+      config: options.config,
+      runner: options.runner,
+      results,
+    });
+    rawFindings.push(...crossFindings);
+  }
 
   // Deduplicate findings deterministically by (endpointId, ruleId)
   const findingMap = new Map<string, Finding>();
@@ -111,20 +170,32 @@ export async function runTests(options: RunTestsOptions): Promise<Report> {
   const passed = results.filter((r) => r.status === 'passed').length;
   const failed = results.filter((r) => r.status === 'failed').length;
   const skipped = results.filter((r) => r.status === 'skipped').length;
+  const notRun = results.filter((r) => r.status === 'not-run').length;
+
+  const circuitBreaker: CircuitBreakerMeta | undefined = circuitBreakerTripped
+    ? {
+        tripped: true,
+        consecutiveFailures: maxConsecutiveFailures,
+        ...(lastResponsiveRequest ? { lastResponsiveRequest } : {}),
+        ...(firstFailingRequest ? { firstFailingRequest } : {}),
+      }
+    : undefined;
 
   return {
-    reportVersion: '1.0.0',
+    reportVersion: '1.1.0',
     summary: {
       total,
       passed,
       failed,
       skipped,
+      notRun,
     },
     findings,
     results,
     meta: {
       generatedAt: new Date().toISOString(),
       durationMs: Date.now() - startTime,
+      ...(circuitBreaker ? { circuitBreaker } : {}),
     },
   };
 }

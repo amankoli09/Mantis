@@ -197,3 +197,30 @@ export async function loadSession(sessionPath: string): Promise<Session> {
   const parsed = JSON.parse(content);
   return SessionSchema.parse(parsed);
 }
+
+/**
+ * Finds the latest session JSON file in a sessions directory sorted by mtime.
+ */
+export async function findLatestSession(sessionsDir: string): Promise<string | null> {
+  try {
+    const entries = await fs.readdir(sessionsDir, { withFileTypes: true });
+    const jsonFiles = entries.filter((e) => e.isFile() && e.name.endsWith('.json'));
+    if (jsonFiles.length === 0) return null;
+
+    let latestFile: string | null = null;
+    let latestMtime = 0;
+
+    for (const f of jsonFiles) {
+      const fullPath = path.join(sessionsDir, f.name);
+      const stat = await fs.stat(fullPath);
+      if (stat.mtimeMs > latestMtime) {
+        latestMtime = stat.mtimeMs;
+        latestFile = fullPath;
+      }
+    }
+
+    return latestFile;
+  } catch {
+    return null;
+  }
+}

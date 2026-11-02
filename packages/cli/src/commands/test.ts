@@ -31,6 +31,7 @@ import {
   loadConfig,
   validateBaseUrl,
   assertHostResolvesToLocal,
+  preflightCheck,
   resolveSafeOutputPath,
   createTestRunner,
   saveSession,
@@ -144,6 +145,7 @@ export async function testCommand(
         maxRequests: 50,
         concurrency: 5,
         retries: 0,
+        maxConsecutiveFailures: 3,
       },
       allowRemote: false,
       followRedirects: false,
@@ -209,6 +211,23 @@ export async function testCommand(
         console.log('Execution cancelled by user.');
         return 2;
       }
+    }
+  }
+
+  // 4b. Preflight connectivity check (skipped during --dry-run)
+  if (!options.dryRun) {
+    const preflight = await preflightCheck(
+      config.baseUrl,
+      config.limits?.timeoutMs ? Math.min(1500, config.limits.timeoutMs) : 1500,
+    );
+    if (!preflight.ok) {
+      console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
+      console.error(`Details: ${preflight.error}`);
+      console.error(
+        'Likely causes: The backend server is not running, listening on a different port, or blocked by local firewall.',
+      );
+      console.error('Hint: Start your server, verify the port, then rerun "mantis test".\n');
+      return 2;
     }
   }
 
@@ -402,6 +421,7 @@ export async function testCommand(
           passed: plannedCount,
           failed: 0,
           skipped: skippedCount,
+          notRun: 0,
         },
         meta: {
           generatedAt: new Date().toISOString(),
@@ -489,7 +509,7 @@ export async function testCommand(
         endpointId: r.endpointId,
         request: r.request,
         response: r.response,
-        error: r.error ? { kind: 'other', message: r.error } : undefined,
+        error: r.error,
         durationMs: 0,
       })),
     skips: report.results
@@ -551,6 +571,32 @@ export async function testCommand(
       extraLines.push(`  Run "mantis baseline prune" to update .mantis/baseline.json.`);
     }
 
+    const respondedTests = report.results.filter((r) => r.response);
+    if (
+      respondedTests.length > 0 &&
+      respondedTests.every((r) => r.response!.status === 404 || r.response!.status === 405)
+    ) {
+      extraLines.push(
+        '\n⚠ Warning: All endpoints returned 404/405. Check that baseUrl includes your application mount prefix or base path (e.g. /api/v1).',
+      );
+    }
+
+    if (report.meta?.circuitBreaker?.tripped) {
+      extraLines.push(
+        `\n⚠ Circuit breaker tripped after ${report.meta.circuitBreaker.consecutiveFailures} consecutive network failures.`,
+      );
+      if (report.meta.circuitBreaker.lastResponsiveRequest) {
+        extraLines.push(
+          `  Last responsive request: ${report.meta.circuitBreaker.lastResponsiveRequest.method} ${report.meta.circuitBreaker.lastResponsiveRequest.url}`,
+        );
+      }
+      if (report.meta.circuitBreaker.firstFailingRequest) {
+        extraLines.push(
+          `  First failing request:    ${report.meta.circuitBreaker.firstFailingRequest.method} ${report.meta.circuitBreaker.firstFailingRequest.url}`,
+        );
+      }
+    }
+
     if (extraLines.length > 0) {
       formatted += '\n' + extraLines.join('\n');
     }
@@ -564,6 +610,10 @@ export async function testCommand(
   }
 
   // 12. Exit code evaluation
+  if (report.meta?.circuitBreaker?.tripped) {
+    return 2;
+  }
+
   const hasActiveBaseline = baseline !== undefined && !isBaselineDisabled;
   const failOn = options.failOn;
   if (failOn) {

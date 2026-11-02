@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { Command } from 'commander';
 import { setNoColor } from './ui/color.js';
 import { scanCommand } from './commands/scan.js';
@@ -293,12 +294,63 @@ export function createCli(): Command {
       }
     });
 
+  const uiAction = async (targetPath: string = '.') => {
+    const isTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+    if (!isTty) {
+      console.error('Error: mantis ui requires an interactive terminal (TTY).');
+      process.exitCode = 2;
+      return;
+    }
+    const resolvedPath = path.resolve(targetPath);
+    const { detectExpress } = await import('@mantis/adapter-express');
+    const detection = await detectExpress(resolvedPath);
+    if (!detection.detected) {
+      console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
+      program.outputHelp();
+      process.exitCode = 2;
+      return;
+    }
+    const { launchTui } = await import('./tui/index.js');
+    process.exitCode = await launchTui({ projectPath: resolvedPath });
+  };
+
+  program
+    .command('ui')
+    .description('Open interactive terminal user interface')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .action(uiAction);
+
+  program
+    .command('open')
+    .description('Open interactive terminal user interface (alias of ui)')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .action(uiAction);
+
   return program;
 }
 
 export async function runCli(argv: string[] = process.argv): Promise<number> {
   if (argv.includes('--no-color')) {
     setNoColor(true);
+  }
+
+  const rawArgs = argv.slice(2);
+  const commandArgs = rawArgs.filter((arg) => !arg.startsWith('--no-color'));
+  const isTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
+  const isCi = Boolean(process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false');
+
+  if (commandArgs.length === 0 && isTty && !isCi && !argv.includes('--json')) {
+    const resolvedPath = path.resolve('.');
+    const { detectExpress } = await import('@mantis/adapter-express');
+    const detection = await detectExpress(resolvedPath);
+    if (!detection.detected) {
+      console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
+      const program = createCli();
+      program.outputHelp();
+      return 2;
+    }
+    const { launchTui } = await import('./tui/index.js');
+    return await launchTui({ projectPath: resolvedPath, noColor: argv.includes('--no-color') });
   }
 
   const program = createCli();

@@ -1,0 +1,112 @@
+import { describe, it, expect } from 'vitest';
+import { createInitialState } from '../src/tui/state.js';
+import { viewHome } from '../src/tui/views/home.js';
+import { viewExplorer } from '../src/tui/views/explorer.js';
+import { stringWidth, stripAnsi } from '../src/tui/width.js';
+
+describe('TUI Pure View Functions', () => {
+  const sampleData = {
+    projectName: 'sample-express-app',
+    stack: 'Express 4.19 · TypeScript',
+    folder: '/Users/test/projects/sample-express-app',
+    routesCount: 18,
+    confirmedCount: 16,
+    uncertainCount: 2,
+    readCount: 11,
+    writeCount: 6,
+    destructiveCount: 1,
+    authFoundCount: 12,
+    authMissingCount: 3,
+    filesCount: 41,
+    scanMs: 94,
+    baseUrl: 'http://localhost:3000',
+    lastSession: {
+      date: '2026-10-31',
+      findingsCount: 2,
+      maxSeverity: 'warning',
+    },
+    diagnosticsCount: 0,
+  };
+
+  it('renders "Terminal too small" message when cols < 80 or rows < 24', () => {
+    const state = createInitialState(79, 23);
+    const lines = viewHome(state, { noColor: false });
+    expect(lines.length).toBeGreaterThan(0);
+    const text = lines.map(stripAnsi).join('\n');
+    expect(text).toContain('Terminal too small');
+    expect(text).toContain('79x23');
+    expect(text).toContain('needs 80x24');
+  });
+
+  it('renders single-column layout without logo at 90x28 (80-99 cols)', () => {
+    const state = { ...createInitialState(90, 28), data: sampleData };
+    const lines = viewHome(state, { noColor: false });
+    expect(lines.length).toBe(28);
+
+    // Verify all lines do not exceed terminal width
+    for (let i = 0; i < lines.length; i++) {
+      expect(stringWidth(lines[i]!)).toBeLessThanOrEqual(90);
+    }
+
+    const fullText = lines.map(stripAnsi).join('\n');
+    expect(fullText).toContain('Project');
+    expect(fullText).toContain('Scan');
+    expect(fullText).toContain('Safety');
+    expect(fullText).toContain('Start');
+    // Does not include ASCII logo
+    expect(fullText).not.toContain('( O )');
+  });
+
+  it('renders two-column layout with logo at 100x28 and 120x30 (100+ cols)', () => {
+    const state = { ...createInitialState(100, 28), data: sampleData };
+    const lines = viewHome(state, { noColor: false });
+    expect(lines.length).toBe(28);
+
+    // Invariant: no line wider than 100
+    for (let i = 0; i < lines.length; i++) {
+      expect(stringWidth(lines[i]!)).toBeLessThanOrEqual(100);
+    }
+
+    const fullText = lines.map(stripAnsi).join('\n');
+    // Contains header badge
+    expect(fullText).toContain('SAFE · read-only · no requests sent');
+    // Contains ASCII logo
+    expect(fullText).toContain('( O )');
+    // Contains wordmark tagline
+    expect(fullText).toContain('Find the API risks hiding in your code');
+    // Contains panels
+    expect(fullText).toContain('Project');
+    expect(fullText).toContain('Scan');
+    expect(fullText).toContain('Safety');
+    expect(fullText).toContain('Start');
+    // Contains footer
+    expect(fullText).toContain('choose');
+    expect(fullText).toContain('open');
+    expect(fullText).toContain('quit');
+  });
+
+  it('produces ZERO ANSI color codes when noColor is true', () => {
+    const state = { ...createInitialState(100, 28), data: sampleData };
+    const lines = viewHome(state, { noColor: true });
+    for (const line of lines) {
+      // Check that no color escapes (e.g. \x1b[31m, \x1b[32m, etc.) are present
+      // eslint-disable-next-line no-control-regex
+      expect(line).not.toMatch(/\x1b\[(3[0-7]|9[0-7]|4[0-7]|10[0-7])m/);
+    }
+  });
+
+  it('renders placeholder Explorer screen with route count and Esc hint', () => {
+    const state = {
+      ...createInitialState(100, 28),
+      screen: 'explorer' as const,
+      data: sampleData,
+    };
+    const lines = viewExplorer(state, { noColor: false });
+    expect(lines.length).toBe(28);
+
+    const fullText = lines.map(stripAnsi).join('\n');
+    expect(fullText).toContain('Routes explorer: next step');
+    expect(fullText).toContain('18 routes');
+    expect(fullText).toContain('Esc back');
+  });
+});

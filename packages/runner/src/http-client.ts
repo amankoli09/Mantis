@@ -1,5 +1,5 @@
 import { Agent, request } from 'undici';
-import type { RequestPlan, ExecutionResult, RunnerLimits } from '@mantis/core';
+import type { RequestPlan, ExecutionResult, RunnerLimits, ExecutionErrorKind } from '@mantis/core';
 
 // Dedicated undici Agent connecting directly to sockets, bypassing ambient HTTP_PROXY/HTTPS_PROXY env vars
 const directAgent = new Agent({
@@ -74,28 +74,58 @@ async function readBodyWithCap(
 }
 
 /**
- * Classifies an error into structured error kinds (timeout, network, abort, other).
+ * Classifies an error into structured error kinds.
  */
-function classifyError(err: Error): 'timeout' | 'network' | 'abort' | 'other' {
+function classifyError(err: Error): ExecutionErrorKind {
   const name = err.name?.toLowerCase() || '';
   const msg = err.message?.toLowerCase() || '';
-  const code = (err as { code?: string }).code || '';
+  const code = ((err as { code?: string }).code || '').toUpperCase();
 
-  if (name.includes('timeout') || msg.includes('timeout') || msg.includes('timed out') || code === 'UND_ERR_CONNECT_TIMEOUT') {
+  if (
+    code === 'ECONNREFUSED' ||
+    msg.includes('econnrefused') ||
+    msg.includes('connection refused')
+  ) {
+    return 'connection-refused';
+  }
+  if (
+    code === 'ECONNRESET' ||
+    code === 'EPIPE' ||
+    msg.includes('socket hang up') ||
+    msg.includes('other side closed') ||
+    msg.includes('econnreset')
+  ) {
+    return 'connection-reset';
+  }
+  if (
+    code === 'ENOTFOUND' ||
+    code === 'EAI_AGAIN' ||
+    msg.includes('enotfound') ||
+    msg.includes('getaddrinfo')
+  ) {
+    return 'dns';
+  }
+  if (
+    code.startsWith('CERT_') ||
+    code.startsWith('SSL_') ||
+    code.includes('TLS') ||
+    msg.includes('tls') ||
+    msg.includes('ssl') ||
+    msg.includes('certificate')
+  ) {
+    return 'tls';
+  }
+  if (
+    name.includes('timeout') ||
+    msg.includes('timeout') ||
+    msg.includes('timed out') ||
+    code === 'ETIMEDOUT' ||
+    code.includes('TIMEOUT')
+  ) {
     return 'timeout';
   }
   if (name.includes('abort') || msg.includes('abort') || code === 'ABORT_ERR') {
-    return 'abort';
-  }
-  if (
-    code === 'ECONNREFUSED' ||
-    code === 'ENOTFOUND' ||
-    code === 'ECONNRESET' ||
-    code === 'EPIPE' ||
-    code.startsWith('UND_ERR_SOCKET') ||
-    msg.includes('fetch failed')
-  ) {
-    return 'network';
+    return 'aborted';
   }
   return 'other';
 }
@@ -212,7 +242,10 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
         const kind = classifyError(error);
 
         // If retries remain and error is network-level, continue loop
-        if (attempts < maxAttempts && kind === 'network') {
+        if (
+          attempts < maxAttempts &&
+          (kind === 'connection-refused' || kind === 'connection-reset' || kind === 'dns')
+        ) {
           break; // break inner redirect loop to retry outer loop
         }
 
@@ -236,7 +269,7 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
     durationMs: Date.now() - startTime,
     request: plan,
     error: {
-      kind: 'network',
+      kind: 'other',
       message: 'Request failed after maximum retry attempts',
     },
   };
