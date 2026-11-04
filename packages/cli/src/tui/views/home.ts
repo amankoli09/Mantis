@@ -138,7 +138,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   const menuItems = [
     { label: 'Explore routes and evidence', shortcut: 'Enter', disabled: false },
     { label: 'View findings from the last run', shortcut: 'f', disabled: !hasSession },
-    { label: 'Run tests against your server', shortcut: 't   soon', disabled: true },
+    { label: 'Run local read-only tests', shortcut: 't', disabled: false },
   ];
 
   const startRows = menuItems.map((item, idx) => {
@@ -204,7 +204,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
       '│  Enter      Open selected screen             │',
       '│  Esc        Back to Home / Close Help        │',
       '│  f          View findings from last run      │',
-      '│  t          Run tests (soon)                 │',
+      '│  t          Run local read-only tests        │',
       '│  ?          Toggle this help overlay         │',
       '│  q          Quit Mantis cleanly              │',
       '╰──────────────────────────────────────────────╯',

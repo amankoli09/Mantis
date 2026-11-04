@@ -5,6 +5,7 @@ import { parseKeySequence } from './keys.js';
 import { viewHome } from './views/home.js';
 import { viewExplorer } from './views/explorer.js';
 import { loadProjectSummary } from './data.js';
+import { testCommand } from '../commands/test.js';
 
 export interface LaunchTuiOptions {
   projectPath?: string;
@@ -13,7 +14,7 @@ export interface LaunchTuiOptions {
 
 /**
  * Main entry point for Mantis TUI.
- * Exclusively read-only: sends zero network traffic and executes zero user code.
+ * Scans without executing user code; explicit test selection sends safe requests.
  */
 export async function launchTui(options: LaunchTuiOptions = {}): Promise<number> {
   const terminal = new TerminalSession({
@@ -51,6 +52,21 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       process.stdin.removeListener('data', onData);
       terminal.restore();
       resolve(code);
+    }
+
+    function startTests(): void {
+      if (resolved) return;
+      resolved = true;
+      process.stdout.removeListener('resize', onResize);
+      process.stdin.removeListener('data', onData);
+      terminal.restore();
+      console.log('Running local read-only checks. Configure the server URL with mantis init.\n');
+      testCommand(options.projectPath ?? '.', { safeInteractive: true })
+        .then(resolve)
+        .catch((err: unknown) => {
+          console.error(`Test error: ${err instanceof Error ? err.message : String(err)}`);
+          resolve(3);
+        });
     }
 
     terminal.enter();
@@ -114,10 +130,7 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
               });
             }
           } else if (state.selectedMenuIndex === 2) {
-            dispatch({
-              type: 'SHOW_TOAST',
-              message: 'Test runner is coming in a later step.',
-            });
+            startTests();
           }
         } else if (key === 'f') {
           if (state.data?.lastSession) {
@@ -132,10 +145,7 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
             });
           }
         } else if (key === 't') {
-          dispatch({
-            type: 'SHOW_TOAST',
-            message: 'Test runner is coming in a later step.',
-          });
+          startTests();
         }
       } else if (state.screen === 'explorer') {
         if (key === 'escape') {

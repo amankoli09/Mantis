@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { runCli } from '../src/cli.js';
+import { testCommand } from '../src/commands/test.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -37,6 +38,23 @@ describe('mantis test', () => {
   });
 
   describe('dry-run and safety checks', () => {
+    it('restricts interactive tests to local read-only requests even with permissive configuration', async () => {
+      const fixturePath = path.join(FIXTURES_DIR, 'simple');
+      const configPath = path.join(tempDir, 'mantis.config.json');
+      await fs.writeFile(configPath, JSON.stringify({
+        baseUrl: 'http://127.0.0.1:3000',
+        allowedEffects: ['read', 'write', 'destructive'],
+        allowRemote: true,
+      }));
+      const exitCode = await testCommand(fixturePath, {
+        config: configPath, dryRun: true, json: true, safeInteractive: true,
+      });
+      expect(exitCode).toBe(0);
+      const plan = JSON.parse(stdoutChunks.join('\n'));
+      expect(plan.testCases.length).toBeGreaterThan(0);
+      expect(plan.testCases.filter((testCase: { skip?: unknown }) => !testCase.skip)
+        .every((testCase: { request: { method: string } }) => testCase.request.method === 'GET')).toBe(true);
+    });
     it('--dry-run plans test cases and sends zero network requests', async () => {
       const fixturePath = path.join(FIXTURES_DIR, 'simple');
       const exitCode = await runCli([

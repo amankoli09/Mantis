@@ -42,6 +42,8 @@ import { formatTestTerminal, formatTestBanner } from '../ui/formatters.js';
 import { generateHtmlReport } from '../ui/html-report.js';
 
 export interface TestCliOptions {
+  /** Restrict interactive runs to local, read-only requests regardless of config. */
+  safeInteractive?: boolean;
   config?: string;
   baseUrl?: string;
   dryRun?: boolean;
@@ -168,6 +170,11 @@ export async function testCommand(
     config.allowRemote = options.allowRemote;
   }
 
+  if (options.safeInteractive) {
+    config.allowedEffects = ['read'];
+    config.allowRemote = false;
+  }
+
   // Safety check: allowedEffects containing 'destructive' in config without CLI flag is refused
   if (config.allowedEffects.includes('destructive') && !options.allowDestructive) {
     console.error(
@@ -177,10 +184,10 @@ export async function testCommand(
   }
 
   const effects = new Set<AllowedEffect>(config.allowedEffects);
-  if (options.allowWrite) {
+  if (options.allowWrite && !options.safeInteractive) {
     effects.add('write');
   }
-  if (options.allowDestructive) {
+  if (options.allowDestructive && !options.safeInteractive) {
     effects.add('destructive');
   }
   config.allowedEffects = Array.from(effects);
