@@ -15,7 +15,7 @@ export class TerminalSession {
   private entered = false;
   private signalHandlers: Array<{
     event: NodeJS.Signals | 'exit' | 'uncaughtException' | 'unhandledRejection';
-    fn: (...args: never[]) => void;
+    fn: (...args: unknown[]) => void;
   }> = [];
 
   constructor(options: TerminalSessionOptions = {}) {
@@ -71,7 +71,7 @@ export class TerminalSession {
 
   private registerTrap(
     event: NodeJS.Signals | 'exit' | 'uncaughtException' | 'unhandledRejection',
-    fn: (...args: never[]) => void
+    fn: (...args: unknown[]) => void
   ): void {
     process.on(event, fn);
     this.signalHandlers.push({ event, fn });

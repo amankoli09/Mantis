@@ -7,8 +7,8 @@ interface MockReadStream extends NodeJS.ReadStream {
 }
 
 interface MockWriteStream extends NodeJS.WriteStream {
-  columns?: number;
-  rows?: number;
+  columns: number;
+  rows: number;
 }
 
 describe('TUI Terminal Lifecycle & Restore', () => {

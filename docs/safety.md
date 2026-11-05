@@ -1,5 +1,9 @@
 # Mantis Safety Architecture & Threat Model
 
+The Routes Explorer displays the already-scanned model and reads source lines for mount
+chains within the project directory. Exploring routes sends no HTTP requests and does
+not execute the scanned application. The existing home-screen test action is separate.
+
 Mantis sends HTTP requests to running services to verify API contracts, auth enforcement, and parameter validation.
 
 Because automated testing tools have the potential to trigger unintended mutations, contact sensitive servers, or leak credentials, **safety is the foundational invariant** of Mantis.

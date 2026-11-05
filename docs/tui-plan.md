@@ -1,5 +1,7 @@
 # Mantis TUI Research and Architecture Plan
 
+Step 2 deviations: evidence is derived at render time for the selected route only; the source reader scans files up to 1 MiB for binary detection and retains at most 512 bytes of the requested line.
+
 > **Status:** Uncommitted Draft  
 > **Date:** October 28, 2026  
 > **Scope:** Research, feasibility, architecture, and safety design for an optional interactive terminal interface when `mantis` is run with no arguments in a TTY. Zero code changes made.

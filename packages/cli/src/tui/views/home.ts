@@ -108,7 +108,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
     ? `${d.authFoundCount} with evidence · ${d.authMissingCount} mutating with none found`
     : 'Auditing auth chains...';
   const scanTimeStr = d
-    ? `${d.filesCount} files in ${d.scanMs} ms · ${dim('nothing was run')}`
+    ? `${d.filesCount} ${d.filesCount === 1 ? 'file' : 'files'} in ${d.scanMs} ms · ${dim('nothing was run')}`
     : 'Reading static AST...';
 
   const scanRows = [
@@ -124,7 +124,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
     ? `${d.baseUrl} ${dim('(not checked yet)')}`
     : `not configured ${dim('(local only)')}`;
   const lastRunStr = d?.lastSession
-    ? `${d.lastSession.date} · ${d.lastSession.findingsCount} findings (${d.lastSession.maxSeverity ?? 'info'})`
+    ? `${d.lastSession.date} · ${d.lastSession.findingsCount} ${d.lastSession.findingsCount === 1 ? 'finding' : 'findings'} (${d.lastSession.maxSeverity ?? 'info'})`
     : 'no test run yet';
 
   const safetyRows = [
@@ -151,7 +151,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
       styled = dim(rowContent);
     }
     if (isSelected) {
-      styled = reverse(rowContent);
+      styled = reverse(padWidth(truncateWidth(rowContent, rightWidth - 4), rightWidth - 4));
     }
     return styled;
   });
@@ -163,6 +163,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   // Combine right-column content
   const rightColumnLines: string[] = [
     ...MANTIS_WORDMARK_LINES.map((l) => green(bold(l))),
+    '',
     dim(MANTIS_TAGLINE),
     '',
     ...renderBox('Project', projectRows),
@@ -224,7 +225,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   }
 
   const footer = `${bold('↑↓')} ${dim('choose')}   ${bold('Enter')} ${dim('open')}   ${bold('?')} ${dim('help')}   ${bold('q')} ${dim('quit')}`;
-  fullPageLines.push(footer);
+  fullPageLines.splice(height - 1, fullPageLines.length, footer);
 
   // Clamp and pad all lines to exact terminal dimensions
   return fullPageLines.slice(0, height).map((l) => padWidth(truncateWidth(l, width), width));

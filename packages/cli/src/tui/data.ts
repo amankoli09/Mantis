@@ -12,6 +12,45 @@ import { scanProject } from '@mantis/adapter-express';
 import { loadConfig, loadSession, findLatestSession } from '@mantis/runner';
 import type { ProjectSummary } from './state.js';
 
+function cleanSource(bytes: number[]): string {
+  return [...Buffer.from(bytes).toString('utf8')].filter((character) => {
+    const code = character.codePointAt(0)!;
+    return code >= 32 && (code < 127 || code > 159);
+  }).join('');
+}
+
+/** Read a bounded source line only from regular, non-binary files inside the project. */
+export async function readSourceLine(root: string, file: string, line: number): Promise<string | undefined> {
+  try {
+    if (line < 1 || file.split(/[\\/]/).includes('..')) return undefined;
+    const realRoot = await fs.realpath(root);
+    const realFile = await fs.realpath(path.resolve(realRoot, file));
+    const relative = path.relative(realRoot, realFile);
+    if (!relative || relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) return undefined;
+    const handle = await fs.open(realFile, 'r');
+    try {
+      const stat = await handle.stat();
+      if (!stat.isFile() || stat.size > 1024 * 1024) return undefined;
+      const buffer = Buffer.alloc(4096);
+      let offset = 0;
+      let current = 1;
+      const result: number[] = [];
+      while (offset < stat.size) {
+        const { bytesRead } = await handle.read(buffer, 0, Math.min(buffer.length, stat.size - offset), offset);
+        if (!bytesRead) break;
+        const part = buffer.subarray(0, bytesRead);
+        if (part.includes(0)) return undefined;
+        for (const byte of part) {
+          if (byte === 10) current++;
+          else if (current === line && result.length < 512) result.push(byte);
+        }
+        offset += bytesRead;
+      }
+      return current >= line ? cleanSource(result) : undefined;
+    } finally { await handle.close(); }
+  } catch { return undefined; }
+}
+
 /**
  * Loads project summary asynchronously for the TUI home screen.
  * Read-only: executes zero user code and makes zero network requests.
@@ -118,7 +157,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
       .concat(model.diagnostics.map((d) => d.file ?? ''))
       .filter(Boolean)
   );
-  const filesCount = Math.max(1, uniqueFiles.size);
+  const filesCount = uniqueFiles.size;
 
   // 4. Look up latest session
   let lastSession: ProjectSummary['lastSession'];
@@ -178,6 +217,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   }
 
   return {
+    model,
     projectName,
     stack,
     folder: resolvedPath,
