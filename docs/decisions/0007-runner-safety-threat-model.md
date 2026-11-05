@@ -14,7 +14,7 @@ Automated API testing tools possess execution capabilities that, if unconstraine
 
 1. **Host Guard & Localhost Pinning**:
    - By default, `@mantis/runner` only permits HTTP requests to local loopback hosts (`localhost`, `*.localhost`, `127.0.0.0/8`, `[::1]`).
-   - Hostnames resolving via DNS are pinned: all resolved IPs must belong to loopback subnets.
+   - Safe-mode connection lookups validate every DNS answer as loopback before passing the validated addresses to the socket. Earlier versions only performed a separate pre-check.
    - Bind-all addresses (`0.0.0.0`, `::`), non-HTTP/HTTPS protocols (`file:`, `ftp:`, `ws:`), and URLs containing embedded credentials (`user:pass@host`) are refused outright.
    - Non-local testing requires explicit CLI and configuration authorization (`allowRemote: true`).
 2. **Safe Mode Mutation Gating**:

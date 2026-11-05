@@ -36,7 +36,7 @@ By default, Mantis only allows testing against local loopback interfaces:
 | :--- | :--- | :--- |
 | **Accidental Production Probing** | Target configured with `https://api.production.com` without flag. | Refuses execution immediately with exit code 2 unless `--allow-remote` is specified. |
 | **Obfuscated IP SSRF** | Attacker uses hex/octal/decimal IPs (e.g. `2130706433`, `0177.0.0.1`, `0.0.0.0`). | Strict parsing rejects non-canonical representations and bind-all interfaces (`0.0.0.0`). |
-| **DNS Rebinding** | Custom hostname pointing initially to 127.0.0.1 and subsequently resolving to LAN/external IPs. | DNS pin resolution verifies all resolved IPs belong strictly to `127.0.0.0/8` or `::1`. |
+| **DNS Rebinding** | A hostname changes from a loopback to a remote address between lookups. | Safe-mode socket lookup validates every returned address as `127.0.0.0/8` or `::1` and connects only to those validated addresses. |
 | **Cross-Host Redirects** | Local service returns `302 Found` redirecting to `https://evil.com`. | Disables redirects by default; same-host enforcement blocks cross-host credential leaks. |
 | **Ambient Proxy Interception** | Compromised `HTTP_PROXY` or `HTTPS_PROXY` environment variables. | Dedicated undici client connects directly to loopback, bypassing ambient proxy settings. |
 

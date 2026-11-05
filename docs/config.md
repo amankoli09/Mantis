@@ -62,7 +62,7 @@ By default, the runner operates under **safe mode invariants**:
 | `limits.concurrency`      | `number` (integer > 0)                   | `5`               | Maximum number of concurrent in-flight requests.                                                                                                                                                   |
 | `limits.retries`          | `number` (integer >= 0)                  | `0`               | Number of retry attempts on network-level connection reset or socket errors.                                                                                                                       |
 | `allowRemote`             | `boolean`                                | `false`           | When `false`, Host Guard restricts requests strictly to loopback addresses (`localhost`, `127.0.0.1`, `[::1]`). Set `true` to test remote or staging hosts.                                        |
-| `followRedirects`         | `boolean`                                | `false`           | When `true`, follows HTTP 301/302 redirects. Redirect targets are strictly host-pinned: cross-host redirects are rejected immediately.                                                             |
+| `followRedirects`         | `boolean`                                | `false`           | When `true`, follows same-host redirects. Cross-host redirects are returned without following them.                                                                             |
 
 ---
 

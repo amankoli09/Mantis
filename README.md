@@ -71,7 +71,7 @@ pnpm test
 - **Line-Level Provenance**: Every route, parameter, and rule records where it came from (file, line number) and how it was determined (`literal`, `resolved`, `declared`, `inferred`, `unresolved`).
 - **Conservative Effect Inference**: Analyzes handler AST bodies for database (Prisma, Mongoose, Sequelize, Knex, pg) and filesystem (`fs`) mutations, enforcing the Monotonic Risk Rule (`read` < `write` < `destructive`).
 - **Parameter & Schema Extraction**: Extracts path, query, header, and body parameters, mapping Zod, Joi, and express-validator schemas and constraints (`email`, `uuid`, `min`, `max`, `enum`) into boundary test cases.
-- **Host Guard & Safety by Default**: Strictly restricts HTTP requests to local loopbacks (`localhost`, `127.0.0.1`, `[::1]`) with DNS pinning, SSRF protection, secret redaction (`[REDACTED]`), and proxy bypass.
+- **Host Guard & Safety by Default**: In safe mode, validates all DNS answers at connection time and connects only to loopback addresses; also provides SSRF protection, secret redaction (`[REDACTED]`), and proxy bypass.
 - **Pure Response Oracles**: Detects unhandled 5xx crashes on invalid inputs (`no-5xx-on-bad-input`), stack trace leaks (`no-stack-trace-leak`), sensitive field exposure (`no-sensitive-fields`), and broken authentication (`auth-enforced`).
 - **Cross-Analysis**: Flags routes in code that 404 at runtime (`route-in-code-404-live`), undocumented live routes (`live-route-not-in-code`), and status code or error shape inconsistencies across endpoints.
 - **Baselines & Suppressions**: Adopt Mantis on legacy projects in one command (`mantis baseline create`). Suppress existing findings deterministically via line-independent fingerprints (`.mantis/baseline.json`), fail CI only on new regressions, and prune stale entries when fixed (`mantis baseline prune`).
@@ -139,7 +139,7 @@ Reproduce Phase 1 benchmarks locally with `pnpm benchmark`. See [docs/benchmarks
 Automated testing tools must never damage systems, leak secrets, or contact unauthorized networks. Mantis enforces safety invariants by design:
 
 1. **Safe Mode Default**: Only endpoints with mutation effect `read` run by default. Mutations (`write`, `destructive`) require explicit config and CLI authorization.
-2. **Host Guard**: Connections are strictly limited to local loopback addresses (`localhost`, `127.0.0.1`, `[::1]`). DNS hostnames are verified against local subnets. Non-HTTP protocols, bind-all addresses (`0.0.0.0`), and embedded credentials are automatically rejected.
+2. **Host Guard**: Safe-mode connections are limited to local loopback addresses. DNS answers are validated at connection time. Non-HTTP protocols, bind-all addresses (`0.0.0.0`), and embedded credentials are rejected.
 3. **AST-Only Discovery**: Source code is parsed statically with Babel; application code is **never** imported, evaluated, or executed at scan time.
 4. **Secret Redaction**: Configured tokens, authorization headers, and leaked credentials in URLs, bodies, and error logs are replaced with `[REDACTED]` prior to display or disk serialization.
 5. **Hostile Server Defense**: Streaming responses are bounded by `maxResponseBytes`, timeouts are enforced by `AbortSignal`, and cross-host redirects are refused.

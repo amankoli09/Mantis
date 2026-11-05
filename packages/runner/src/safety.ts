@@ -19,17 +19,20 @@ export interface PreflightResult {
 export async function preflightCheck(
   targetUrl: string,
   timeoutMs: number = 1500,
+  options: { allowRemote?: boolean; lookup?: AddressResolver } = {},
 ): Promise<PreflightResult> {
-  const parsed = new URL(targetUrl);
+  const parsed = validateBaseUrl(targetUrl, options.allowRemote ?? false);
   const hostname = parsed.hostname.replace(/^\[|\]$/g, '');
   const port = parsed.port ? parseInt(parsed.port, 10) : parsed.protocol === 'https:' ? 443 : 80;
 
   let addresses: string[] = [];
   if (net.isIP(hostname)) {
+    if (!options.allowRemote && !isLoopbackIp(hostname)) return { ok: false, url: targetUrl, error: `Refusing non-local IP address "${hostname}".` };
     addresses = [hostname];
   } else {
     try {
-      const records = await dns.promises.lookup(hostname, { all: true });
+      const lookup = options.lookup ?? ((name: string) => dns.promises.lookup(name, { all: true, verbatim: true }));
+      const records = await (options.allowRemote ? lookup : createGuardedLookup(lookup))(hostname);
       addresses = records.map((r) => r.address);
     } catch (err) {
       return {
@@ -95,9 +98,22 @@ export async function preflightCheck(
  * Checks whether an IP string is a loopback address (127.0.0.0/8 or ::1).
  */
 export function isLoopbackIp(ip: string): boolean {
-  if (ip === '::1' || ip === '127.0.0.1') return true;
-  if (ip.startsWith('127.')) return true;
-  return false;
+  return ip === '::1' || (net.isIP(ip) === 4 && ip.startsWith('127.'));
+}
+
+export type AddressResolver = (hostname: string) => Promise<Array<{ address: string; family: number }>>;
+
+export function createGuardedLookup(resolve: AddressResolver = (hostname) => dns.promises.lookup(hostname, { all: true, verbatim: true })): AddressResolver {
+  return async (hostname) => {
+    const addresses = await resolve(hostname);
+    if (addresses.length === 0) throw new Error(`Hostname "${hostname}" resolved to 0 addresses.`);
+    for (const record of addresses) {
+      if (!isLoopbackIp(record.address) || net.isIP(record.address) !== record.family) {
+        throw new Error(`Hostname "${hostname}" resolved to non-local address "${record.address}".`);
+      }
+    }
+    return addresses;
+  };
 }
 
 /**
@@ -268,7 +284,7 @@ export function validateBaseUrl(rawUrl: string, allowRemote = false): URL {
   }
 
   const isLocal =
-    LOCAL_HOST_NAMES.has(hostname) &&
+    (LOCAL_HOST_NAMES.has(hostname) || (net.isIP(hostname) === 4 && isLoopbackIp(hostname))) &&
     (rawHost === 'localhost' || rawHost.startsWith('127.') || rawHost === '[::1]' || rawHost.endsWith('.localhost')) ||
     hostname.endsWith('.localhost');
 
