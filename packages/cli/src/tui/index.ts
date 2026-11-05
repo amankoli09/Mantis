@@ -4,7 +4,7 @@ import { createInitialState, tuiReducer, type AppState } from './state.js';
 import { parseKeySequence } from './keys.js';
 import { viewHome } from './views/home.js';
 import { viewExplorer } from './views/explorer.js';
-import { loadProjectSummary } from './data.js';
+import { loadProjectSummary, readSourceLine } from './data.js';
 import { testCommand } from '../commands/test.js';
 
 export interface LaunchTuiOptions {
@@ -78,6 +78,16 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
         return;
       }
       renderCurrent();
+      if (state.screen === 'explorer' && action.type !== 'SOURCE_LOADED') {
+        const route = state.data?.model?.endpoints.find((e) => e.id === state.selectedRouteId);
+        for (const mount of route?.mountChain ?? []) {
+          const key = `${mount.filePath}:${mount.line}`;
+          if (state.sourceLines[key] !== undefined) continue;
+          void readSourceLine(options.projectPath ?? '.', mount.filePath, mount.line).then((text) => {
+            if (!resolved) dispatch({ type: 'SOURCE_LOADED', routeId: route!.id, file: mount.filePath, line: mount.line, text: text ?? '' });
+          });
+        }
+      }
     }
 
     function onResize(): void {
@@ -90,6 +100,13 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
 
     function onData(chunk: Buffer): void {
       const key = parseKeySequence(chunk);
+
+      if (state.screen === 'explorer' && state.filtering) {
+        if (key === 'escape' || key === 'enter') dispatch({ type: 'FILTER_MODE', active: false });
+        else if (key === '\x7f' || key === '\b') dispatch({ type: 'SET_FILTER', filter: state.filter.slice(0, -1) });
+        else if (!key.startsWith('\x1b') && key !== 'ctrl-c') dispatch({ type: 'SET_FILTER', filter: state.filter + key });
+        return;
+      }
 
       // Handle Ctrl+C or 'q'
       if (key === 'ctrl-c' || key === 'q') {
@@ -148,9 +165,11 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
           startTests();
         }
       } else if (state.screen === 'explorer') {
-        if (key === 'escape') {
-          dispatch({ type: 'BACK' });
-        }
+        if (key === '/') dispatch({ type: 'FILTER_MODE', active: true });
+        else if (key === 'up') dispatch({ type: 'NAV_UP' });
+        else if (key === 'down') dispatch({ type: 'NAV_DOWN' });
+        else if (key === 'J' && viewExplorer(state, { noColor }).some((line) => line.includes('more lines'))) dispatch({ type: 'SCROLL_EVIDENCE', delta: 1 });
+        else if (key === 'K') dispatch({ type: 'SCROLL_EVIDENCE', delta: -1 });
       }
     }
 

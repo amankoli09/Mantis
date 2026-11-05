@@ -160,6 +160,7 @@ describe('Item 7: Target Unreachable, Error Clarity & Circuit Breaker', () => {
         limits: {
           timeoutMs: 300,
           concurrency: 1,
+          maxRequests: 1,
         },
       }),
       'utf-8',
@@ -184,9 +185,10 @@ describe('Item 7: Target Unreachable, Error Clarity & Circuit Breaker', () => {
         (r) => r.status === 'failed' || r.status === 'not-run'
       );
       expect(timedOutResult).toBeDefined();
-      expect(timedOutResult.error).toBeDefined();
-      expect(timedOutResult.error.kind).toBe('timeout');
+      expect(timedOutResult?.error).toBeDefined();
+      expect(timedOutResult?.error?.kind).toBe('timeout');
     } finally {
+      server.closeAllConnections();
       await new Promise<void>((resolve) => server.close(() => resolve()));
     }
   });

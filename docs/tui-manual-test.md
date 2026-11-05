@@ -1,5 +1,13 @@
 # Mantis TUI Manual Test Checklist (Step 1)
 
+## Explorer (Step 2)
+
+- Open the Explorer, navigate routes with the arrow keys, and filter with `/`.
+- Use `J` and `K` to scroll evidence. Check source locations, authentication evidence,
+  uncertainty and mount chains against the source code.
+- Resize above and below 100 columns and below 80×24; check Unicode paths and scrolling.
+- These Step 2 checks require an interactive terminal and are **NOT VERIFIED** here.
+
 This checklist covers manual verification of the Mantis interactive terminal user interface (TUI) foundation and home screen (`mantis`, `mantis ui`, `mantis open`).
 
 ## 1. Terminal Emulators & Environments

@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "sessionId": "legacy-session-v1",
+    "createdAt": "2026-10-20T12:00:00.000Z",
+    "durationMs": 42,
+    "targetBaseUrl": "http://localhost:3000",
+    "toolVersion": "0.1.0"
+  },
+  "config": {
+    "baseUrl": "http://localhost:3000",
+    "allowedEffects": [
+      "read"
+    ],
+    "skip": [],
+    "pathParamSamples": {},
+    "limits": {
+      "timeoutMs": 5000,
+      "maxResponseBytes": 1048576,
+      "maxRequests": 50,
+      "concurrency": 5,
+      "retries": 0
+    },
+    "allowRemote": false,
+    "followRedirects": false
+  },
+  "requests": [
+    {
+      "endpointId": "GET /api/users",
+      "durationMs": 12,
+      "request": {
+        "endpointId": "GET /api/users",
+        "method": "GET",
+        "url": "http://localhost:3000/api/users",
+        "headers": {
+          "accept": "application/json, */*"
+        },
+        "effect": "read"
+      },
+      "error": "fetch failed: ECONNREFUSED"
+    }
+  ],
+  "skips": []
+}
+

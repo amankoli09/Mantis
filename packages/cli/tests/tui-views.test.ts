@@ -105,8 +105,32 @@ describe('TUI Pure View Functions', () => {
     expect(lines.length).toBe(28);
 
     const fullText = lines.map(stripAnsi).join('\n');
-    expect(fullText).toContain('Routes explorer: next step');
-    expect(fullText).toContain('18 routes');
+    expect(fullText).toContain('Routes explorer');
     expect(fullText).toContain('Esc back');
+  });
+
+  it.each([0, 1, 3])('pluralizes %i scanned files', (count) => {
+    const state = { ...createInitialState(120, 30), data: { ...sampleData, filesCount: count, scanMs: 15 } };
+    expect(viewHome(state).map(stripAnsi).join('\n')).toContain(`${count} ${count === 1 ? 'file' : 'files'} in 15 ms`);
+  });
+
+  it.each([0, 1, 3])('pluralizes %i findings', (count) => {
+    const state = { ...createInitialState(120, 30), data: { ...sampleData, lastSession: { ...sampleData.lastSession, findingsCount: count } } };
+    expect(viewHome(state).map(stripAnsi).join('\n')).toContain(`${count} ${count === 1 ? 'finding' : 'findings'}`);
+  });
+
+  it('shows the mascot at 100 columns but not 99', () => {
+    expect(viewHome(createInitialState(100, 30)).map(stripAnsi).join('\n')).toContain('( O )');
+    expect(viewHome(createInitialState(99, 30)).map(stripAnsi).join('\n')).not.toContain('( O )');
+  });
+
+  it('separates wordmark and tagline and fills the selected menu row', () => {
+    const lines = viewHome({ ...createInitialState(100, 30), data: sampleData });
+    const tagline = lines.findIndex((line) => stripAnsi(line).includes('Find the API risks'));
+    expect(stripAnsi(lines[tagline - 1]!).trim()).not.toContain('█');
+    const selected = lines.find((line) => line.includes('Explore routes and evidence'))!;
+    const highlighted = selected.split('\x1b[7m')[1]?.split('\x1b[27m')[0];
+    expect(highlighted).toBeDefined();
+    expect(stringWidth(highlighted!)).toBeGreaterThan(45);
   });
 });
