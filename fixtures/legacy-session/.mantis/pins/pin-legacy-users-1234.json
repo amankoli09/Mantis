@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "fingerprint": "pin-legacy-users-1234",
+  "endpointId": "GET /api/users",
+  "ruleId": "status-500",
+  "pinnedAt": "2026-10-20T12:00:00.000Z",
+  "expectedState": "failing",
+  "lastKnownState": "failing",
+  "request": {
+    "method": "GET",
+    "path": "/api/users",
+    "headers": {
+      "accept": "application/json"
+    }
+  },
+  "expectedFailure": {
+    "status": 500
+  }
+}
