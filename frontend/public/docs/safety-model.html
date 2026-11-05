@@ -435,8 +435,8 @@
 </tr>
 <tr>
 <td><strong>DNS Rebinding</strong></td>
-<td>Custom hostname pointing initially to 127.0.0.1 and subsequently resolving to LAN/external IPs.</td>
-<td>DNS pin resolution verifies all resolved IPs belong strictly to <code>127.0.0.0/8</code> or <code>::1</code>.</td>
+<td>A hostname changes from a loopback to a remote address between lookups.</td>
+<td>Safe-mode socket lookup validates every returned address as <code>127.0.0.0/8</code> or <code>::1</code> and connects only to those validated addresses.</td>
 </tr>
 <tr>
 <td><strong>Cross-Host Redirects</strong></td>

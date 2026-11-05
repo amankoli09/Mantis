@@ -151,6 +151,7 @@ export async function runPlan(
         plan,
         limits: config.limits,
         followRedirects: config.followRedirects,
+        allowRemote: config.allowRemote,
       });
     }
   );

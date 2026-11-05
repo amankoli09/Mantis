@@ -30,6 +30,7 @@ export function createTestRunner(config: RunnerConfig): TestRunnerEngine {
         plan,
         limits: config.limits,
         followRedirects: config.followRedirects,
+        allowRemote: config.allowRemote,
       });
       return redactExecutionResult(result, config.auth?.value, config.auth?.header);
     },

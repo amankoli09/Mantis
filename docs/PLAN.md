@@ -318,6 +318,6 @@ Complete each step, with tests passing, before starting the next. Every step end
 - **M1-01**: Phase 1 Exit Check & binary execution verification.
 - **M1-02**: Comprehensive rebranding to Mantis (packages, CLI binary, config, diagnostics `MT-`, schemas, docs, CI check).
 - **M1-03**: Real-world open-source Express benchmark validation across 5 repositories with precision and recall measurements.
-- **M1-04**: Safety red-team hardening: threat model, Host Guard, localhost pinning, DNS validation, secret redaction, and path traversal defense.
+- **M1-04**: Safety red-team hardening: threat model, Host Guard, DNS pre-checks, secret redaction, and path traversal defense. Connection-time DNS validation was added subsequently.
 - **M1-05**: False-positive review & oracle tuning (`--min-confidence`, `confidenceReason`, canned unit tests).
 - **M1-06**: Documentation and release readiness: README pitch & quick-start, comprehensive docs catalog, ADR 0007-0008, CHANGELOG, and `pnpm docs:check` in CI.

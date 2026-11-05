@@ -226,6 +226,7 @@ export async function testCommand(
     const preflight = await preflightCheck(
       config.baseUrl,
       config.limits?.timeoutMs ? Math.min(1500, config.limits.timeoutMs) : 1500,
+      { allowRemote: config.allowRemote },
     );
     if (!preflight.ok) {
       console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
@@ -341,6 +342,7 @@ export async function testCommand(
         plan,
         limits: config.limits,
         followRedirects: config.followRedirects,
+        allowRemote: config.allowRemote,
       });
 
       const redacted = redactExecutionResult(rawResult, config.auth?.value, config.auth?.header);

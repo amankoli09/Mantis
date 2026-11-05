@@ -1,5 +1,7 @@
 import { Agent, request } from 'undici';
+import type { LookupFunction } from 'node:net';
 import type { RequestPlan, ExecutionResult, RunnerLimits, ExecutionErrorKind } from '@mantis/core';
+import { createGuardedLookup, validateBaseUrl, type AddressResolver } from './safety.js';
 
 // Dedicated undici Agent connecting directly to sockets, bypassing ambient HTTP_PROXY/HTTPS_PROXY env vars
 const directAgent = new Agent({
@@ -7,10 +9,27 @@ const directAgent = new Agent({
   keepAliveMaxTimeout: 10_000,
 });
 
+function createLocalAgent(resolver?: AddressResolver): Agent {
+  const guarded = createGuardedLookup(resolver);
+  const lookup = ((hostname: string, options: { all?: boolean; family?: number }, callback: (...args: unknown[]) => void) => {
+    void guarded(hostname).then((records) => {
+      const matching = options.family ? records.filter((record) => record.family === options.family) : records;
+      if (!matching.length) throw new Error(`No validated addresses for ${hostname}`);
+      if (options.all) callback(null, matching);
+      else callback(null, matching[0]!.address, matching[0]!.family);
+    }).catch((error: unknown) => callback(error));
+  }) as unknown as LookupFunction;
+  return new Agent({ connect: { lookup }, keepAliveTimeout: 10_000, keepAliveMaxTimeout: 10_000 });
+}
+
+const localAgent = createLocalAgent();
+
 export interface ExecuteRequestOptions {
   plan: RequestPlan;
   limits: RunnerLimits;
   followRedirects?: boolean;
+  allowRemote?: boolean;
+  lookup?: AddressResolver;
 }
 
 /**
@@ -139,6 +158,16 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
   const { plan, limits, followRedirects = false } = options;
   const startTime = Date.now();
 
+  try {
+    validateBaseUrl(plan.url, options.allowRemote ?? false);
+  } catch (error) {
+    return { endpointId: plan.endpointId, request: plan, durationMs: 0, error: { kind: 'other', message: error instanceof Error ? error.message : String(error) } };
+  }
+
+  const temporaryAgent = options.lookup && !options.allowRemote ? createLocalAgent(options.lookup) : undefined;
+  const dispatcher = options.allowRemote ? directAgent : (temporaryAgent ?? localAgent);
+  try {
+
   const initialUrlObj = new URL(plan.url);
   const initialHost = initialUrlObj.hostname.toLowerCase();
 
@@ -164,7 +193,7 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
           headers: plan.headers,
           body: plan.body,
           signal: abortController.signal,
-          dispatcher: directAgent,
+          dispatcher,
         });
 
         clearTimeout(timeoutId);
@@ -212,6 +241,8 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
               },
             };
           }
+
+          validateBaseUrl(targetUrlObj.toString(), options.allowRemote ?? false);
 
           // Drain current body and follow to next URL on same host
           await readBodyWithCap(response.body, 1024);
@@ -273,4 +304,7 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
       message: 'Request failed after maximum retry attempts',
     },
   };
+  } finally {
+    if (temporaryAgent) await temporaryAgent.close();
+  }
 }

@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Fixed
+
+- Validate all DNS answers in the socket lookup for safe-mode HTTP connections and validate preflight addresses before connecting, preventing a DNS rebind between a pre-check and connection.
+
 ## [0.2.0-alpha] - 2026-10-27
 
 ### Added
@@ -59,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Zod validation extraction for route handlers and `validate()` middleware with JSON Schema constraint mapping.
 - **Safety-First Test Runner (`@mantis/runner`)**:
   - Safe mode by default: restricts execution strictly to `read` mutation effects.
-  - Host Guard: strictly permits only local loopbacks (`localhost`, `127.0.0.1`, `[::1]`) by default, with DNS resolution verification against DNS rebinding, bind-all address rejection (`0.0.0.0`, `::`), and remote URL opt-in (`allowRemote: true`).
+  - Host Guard: permits local loopbacks by default, with DNS pre-checks, bind-all address rejection (`0.0.0.0`, `::`), and remote URL opt-in (`allowRemote: true`). Connection-time DNS validation was added after this release.
   - Rejection of obfuscated IP representations, non-HTTP/HTTPS protocols, and embedded credentials.
   - Direct connection dispatcher bypassing ambient `HTTP_PROXY` and `HTTPS_PROXY` environment variables.
   - Hardened limits: request timeout (`limits.timeoutMs`), response byte streaming caps (`limits.maxResponseBytes`), concurrency gating, and non-fatal network failure handling.

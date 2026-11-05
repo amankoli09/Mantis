@@ -411,7 +411,7 @@
 <div class="docs-ordered-item"><span class="step-num">2.</span> <code>write</code> mutations require explicit opt-in via <code>--allow-write</code>.</div>
 <div class="docs-ordered-item"><span class="step-num">3.</span> <code>destructive</code> mutations (<code>DELETE</code>) require both <code>--allow-destructive</code> and explicit confirmation (<code>--yes</code>).</div>
 <div class="docs-ordered-item"><span class="step-num">4.</span> Endpoints with <code>unknown</code> effects or <code>uncertain</code> confidence are never executed.</div>
-<div class="docs-ordered-item"><span class="step-num">5.</span> All traffic is pinned to local loopback addresses unless <code>--allow-remote</code> is specified.</div>
+<div class="docs-ordered-item"><span class="step-num">5.</span> Safe-mode connections validate DNS answers at connection time and allow only loopback addresses; <code>--allow-remote</code> opts into remote targets.</div>
 <hr class="docs-divider" />
 <h2 id="5-which-languages-and-frameworks-are-supported" class="docs-heading"><a href="#5-which-languages-and-frameworks-are-supported" class="anchor-link" aria-hidden="true">#</a> 5. Which languages and frameworks are supported?</h2>
 <p class="docs-p">In Phase 1, Mantis supports <strong>JavaScript / Node.js with Express</strong>.</p>

@@ -33,7 +33,7 @@ Mantis operates under a strict **Safety Model**:
 2. `write` mutations require explicit opt-in via `--allow-write`.
 3. `destructive` mutations (`DELETE`) require both `--allow-destructive` and explicit confirmation (`--yes`).
 4. Endpoints with `unknown` effects or `uncertain` confidence are never executed.
-5. All traffic is pinned to local loopback addresses unless `--allow-remote` is specified.
+5. Safe-mode connections validate DNS answers at connection time and allow only loopback addresses; `--allow-remote` opts into remote targets.
 
 ---
 
