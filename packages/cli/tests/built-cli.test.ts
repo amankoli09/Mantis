@@ -52,6 +52,13 @@ describe('built CLI binary (dist verification)', () => {
   const cleanEnv = { ...process.env };
   delete cleanEnv.VITEST;
 
+  it('prints the package manifest version from the built CLI', () => {
+    const manifest = JSON.parse(fs.readFileSync(path.join(cliPackageRoot, 'package.json'), 'utf8')) as { version: string };
+    const result = spawnSync(process.execPath, [distJsPath, '--version'], { cwd: repoRoot, encoding: 'utf8', env: cleanEnv });
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe(manifest.version);
+  });
+
   it('executes dist/index.js directly with --help and outputs usage', () => {
     const res = spawnSync(distJsPath, ['--help'], {
       cwd: repoRoot,

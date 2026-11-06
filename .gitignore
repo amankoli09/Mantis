@@ -7,6 +7,8 @@ coverage
 *.tsbuildinfo
 .kilo
 .mantis
+!fixtures/**/.mantis/
+!fixtures/**/.mantis/**
 benchmarks/.clones
 benchmarks/.clones-ts
 .next
