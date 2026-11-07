@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { EventEmitter } from 'node:events';
+import { promises as fs } from 'node:fs';
 
 const mocks = vi.hoisted(() => ({
   preflight: vi.fn(async () => ({ ok: true })),
@@ -27,6 +28,7 @@ vi.mock('@mantis/runner', () => ({ createTestRunner: () => ({ execute: vi.fn() }
 
 describe('TUI run interaction', () => {
   it('marks a route, runs it in process, shows a summary and exports JSON', async () => {
+    const access = vi.spyOn(fs, 'access').mockRejectedValue(Object.assign(new Error('not found'), { code: 'ENOENT' }));
     const input = Object.assign(new EventEmitter(), { setRawMode: vi.fn(), resume: vi.fn(), pause: vi.fn() });
     const chunks: string[] = [];
     const output = Object.assign(new EventEmitter(), { columns: 120, rows: 30, write: (chunk: string) => { chunks.push(chunk); return true; } });
@@ -34,27 +36,24 @@ describe('TUI run interaction', () => {
     const originalOut = Object.getOwnPropertyDescriptor(process, 'stdout')!;
     Object.defineProperty(process, 'stdin', { configurable: true, value: input });
     Object.defineProperty(process, 'stdout', { configurable: true, value: output });
-    const tick = () => new Promise<void>((resolve) => setImmediate(resolve));
     try {
       const { launchTui } = await import('../src/tui/index.js');
       const launched = launchTui({ projectPath: '/project' });
-      await tick();
+      await vi.waitFor(() => expect(chunks.join('')).toContain('fixture'));
       input.emit('data', Buffer.from('\r'));
       input.emit('data', Buffer.from(' '));
       input.emit('data', Buffer.from('R'));
-      await tick();
-      await tick();
+      await vi.waitFor(() => expect(mocks.run.mock.calls[0]?.[2]).toEqual(['GET /ok']));
       expect(mocks.preflight).toHaveBeenCalledOnce();
-      expect(mocks.run.mock.calls[0]?.[2]).toEqual(['GET /ok']);
-      expect(chunks.join('')).toContain('Run summary');
+      await vi.waitFor(() => expect(chunks.join('')).toContain('Run summary'));
       input.emit('data', Buffer.from('e'));
       input.emit('data', Buffer.from('j'));
-      await tick();
-      expect(mocks.exportReport).toHaveBeenCalledWith('/project', 'json', expect.any(Object));
+      await vi.waitFor(() => expect(mocks.exportReport).toHaveBeenCalledWith('/project', 'json', expect.any(Object)));
       input.emit('data', Buffer.from('q'));
       await expect(launched).resolves.toBe(0);
       expect(input.setRawMode).toHaveBeenLastCalledWith(false);
     } finally {
+      access.mockRestore();
       Object.defineProperty(process, 'stdin', originalIn);
       Object.defineProperty(process, 'stdout', originalOut);
     }
