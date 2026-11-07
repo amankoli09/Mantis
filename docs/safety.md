@@ -101,3 +101,14 @@ The `validateBaseUrl()` function enforces the following:
 - **No Cross-Host Redirects**: Redirects are not followed by default. If `followRedirects: true` is set, redirect targets are strictly validated: the runner will **never** leave the initial hostname, port, or protocol.
 - **Direct Agent Dispatcher**: Outbound connections use a direct Undici `Agent`, ignoring ambient `HTTP_PROXY` and `HTTPS_PROXY` environment variables.
 - **Non-Fatal Resilience**: Network failures, disconnects, and timeouts are recorded as structured error results (`kind: 'timeout' | 'network' | 'abort' | 'other'`) without terminating the test run.
+
+## Interactive TUI runs
+
+The Explorer scans source without executing it. A run starts only after an explicit
+keypress and a connectivity preflight to the chosen HTTP(S) target. The TUI uses the
+same host guard and connection-time DNS validation as the runner, limits itself to
+local targets, and sends test requests only for selected or all eligible read routes.
+Write and destructive routes are skipped. The TUI does not start or restart a server.
+It disables configured probe paths and retries during interactive runs, and applies
+the configured request cap and timeout. Results and exports use the runner's existing
+redaction for configured credentials; inspect reports before sharing them.

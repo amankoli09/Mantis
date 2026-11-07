@@ -1,5 +1,6 @@
 import type { AppState } from '../state.js';
 import { padWidth, truncateWidth } from '../width.js';
+import { summarizeResults } from '../run-coordinator.js';
 
 export interface ViewOptions { noColor?: boolean }
 
@@ -18,6 +19,22 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
   const details: string[] = [];
   if (endpoint) {
     details.push(`${endpoint.method} ${endpoint.path}`);
+    const last = state.run.results[endpoint.id];
+    if (last) {
+      details.push('Last run:');
+      if (last.status === 'skipped') details.push(`  skipped: ${last.message ?? 'unknown'}`);
+      else if (last.execution) {
+        const execution = last.execution;
+        details.push(`  ${execution.request.method} ${execution.request.url}`);
+        details.push(`  ${execution.response?.status ?? execution.error?.kind ?? 'unknown'} · ${execution.durationMs} ms`);
+        if (execution.response) {
+          const body = [...execution.response.body].filter((char) => { const code = char.codePointAt(0)!; return code === 10 || code === 13 || code >= 32 && (code < 127 || code > 159); }).join('');
+          details.push(...body.split(/\r?\n/).slice(0, 20).map((line) => `  ${line}`));
+          if (execution.response.truncated || body.split(/\r?\n/).length > 20) details.push('  [truncated]');
+        }
+        for (const finding of last.findings ?? []) details.push(`  [${finding.ruleId}] ${finding.message}`);
+      } else if (last.message) details.push(`  ${last.message}`);
+    }
     if (endpoint.confidence === 'uncertain') {
       details.push(`Uncertain: ${endpoint.confidenceReason ?? 'unknown'}`);
       details.push('This route could not be fully resolved.');
@@ -48,16 +65,24 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
     for (const mount of endpoint.mountChain ?? []) details.push(`  ${mount.filePath}:${mount.line} ${state.sourceLines[`${mount.filePath}:${mount.line}`] ?? ''}`);
   } else details.push('No matching routes');
   const scroll = Math.min(state.evidenceScroll, Math.max(0, details.length - rows));
-  const lines = [fit(`Routes explorer · ${routes.length} ${routes.length === 1 ? 'route' : 'routes'}   Esc back`), fit(`Filter: ${state.filter}${state.filtering ? '▏' : ''}`), fit(`${start ? `↑ ${start} more` : ''}`)];
+  const counts = summarizeResults(state.run.results);
+  const completed = Object.keys(state.run.results).length;
+  const total = state.run.routeIds.length;
+  const filled = total ? Math.min(10, Math.floor(completed * 10 / total)) : 0;
+  const progress = state.run.phase === 'running' || state.run.phase === 'cancelling'
+    ? `Running ${completed}/${total} [${'='.repeat(filled)}${' '.repeat(10 - filled)}] · ${counts.findings} findings · ${counts.skipped} skipped` : '';
+  const lines = [fit(progress || `Routes explorer · ${routes.length} ${routes.length === 1 ? 'route' : 'routes'}   Esc back`), fit(`Filter: ${state.filter}${state.filtering ? '▏' : ''}`), fit(`${start ? `↑ ${start} more` : ''}`)];
   for (let i = 0; i < rows; i++) {
     const route = routes[start + i];
-    const label = route ? fit(`${route.method} ${route.path}`, listWidth) : ' '.repeat(listWidth);
+    const icon = route ? ({ passed: '✓', finding: '✗', error: '!', skipped: '-' } as const)[state.run.results[route.id]?.status] ?? ' ' : ' ';
+    const mark = route && state.markedRouteIds.includes(route.id) ? '*' : ' ';
+    const label = route ? fit(`${icon} ${route.method} ${route.path}${mark === '*' ? ' *' : ''}`, listWidth) : ' '.repeat(listWidth);
     const marked = route && (route.id === state.selectedRouteId || (selected < 0 && i === 0)) ? `\x1b[7m${label}\x1b[27m` : label;
     lines.push(`${marked} │ ${fit(details[scroll + i] ?? '', detailWidth)}`);
   }
   const below = routes.length - start - rows;
   const more = Math.max(0, details.length - scroll - rows);
   lines.push(fit(`${below > 0 ? `↓ ${below} more` : ''}${more ? `   … ${more} more lines` : ''}`));
-  lines.push(fit('↑↓ routes   / filter   J/K evidence   Esc back   q quit'));
+  lines.push(fit('↑↓ routes   / filter   Space mark   R run   S summary   J/K evidence   Esc back   q quit'));
   return lines.slice(0, height);
 }

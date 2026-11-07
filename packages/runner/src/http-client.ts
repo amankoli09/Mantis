@@ -30,6 +30,7 @@ export interface ExecuteRequestOptions {
   followRedirects?: boolean;
   allowRemote?: boolean;
   lookup?: AddressResolver;
+  signal?: AbortSignal;
 }
 
 /**
@@ -158,6 +159,10 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
   const { plan, limits, followRedirects = false } = options;
   const startTime = Date.now();
 
+  if (options.signal?.aborted) {
+    return { endpointId: plan.endpointId, request: plan, durationMs: 0, error: { kind: 'aborted', message: 'Request cancelled' } };
+  }
+
   try {
     validateBaseUrl(plan.url, options.allowRemote ?? false);
   } catch (error) {
@@ -183,6 +188,9 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
 
     while (redirectCount <= maxRedirectHops) {
       const abortController = new AbortController();
+      const onCancel = () => abortController.abort(options.signal?.reason);
+      options.signal?.addEventListener('abort', onCancel, { once: true });
+      if (options.signal?.aborted) onCancel();
       const timeoutId = setTimeout(() => {
         abortController.abort(new Error(`Request timed out after ${limits.timeoutMs}ms`));
       }, limits.timeoutMs);
@@ -195,8 +203,6 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
           signal: abortController.signal,
           dispatcher,
         });
-
-        clearTimeout(timeoutId);
 
         const status = response.statusCode;
         const normalizedResHeaders = normalizeHeaders(response.headers as Record<string, unknown>);
@@ -268,7 +274,6 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
           },
         };
       } catch (err: unknown) {
-        clearTimeout(timeoutId);
         const error = err instanceof Error ? err : new Error(String(err));
         const kind = classifyError(error);
 
@@ -290,6 +295,9 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
             message: error.message,
           },
         };
+      } finally {
+        clearTimeout(timeoutId);
+        options.signal?.removeEventListener('abort', onCancel);
       }
     }
   }

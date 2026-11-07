@@ -7,12 +7,16 @@
 export interface TerminalSessionOptions {
   stdin?: NodeJS.ReadStream;
   stdout?: NodeJS.WriteStream;
+  onInterrupt?: () => void;
+  onFatal?: (error: unknown) => void;
 }
 
 export class TerminalSession {
   private stdin: NodeJS.ReadStream;
   private stdout: NodeJS.WriteStream;
   private entered = false;
+  private onInterrupt?: () => void;
+  private onFatal?: (error: unknown) => void;
   private signalHandlers: Array<{
     event: NodeJS.Signals | 'exit' | 'uncaughtException' | 'unhandledRejection';
     fn: (...args: unknown[]) => void;
@@ -21,6 +25,8 @@ export class TerminalSession {
   constructor(options: TerminalSessionOptions = {}) {
     this.stdin = options.stdin ?? process.stdin;
     this.stdout = options.stdout ?? process.stdout;
+    this.onInterrupt = options.onInterrupt;
+    this.onFatal = options.onFatal;
   }
 
   enter(): void {
@@ -38,6 +44,7 @@ export class TerminalSession {
 
     // Register exit and crash traps
     this.registerTrap('SIGINT', () => {
+      if (this.onInterrupt) { this.onInterrupt(); return; }
       this.restore();
       process.exit(130);
     });
@@ -58,12 +65,14 @@ export class TerminalSession {
 
     this.registerTrap('uncaughtException', (err: unknown) => {
       this.restore();
+      if (this.onFatal) { this.onFatal(err); return; }
       console.error(err);
       process.exit(1);
     });
 
     this.registerTrap('unhandledRejection', (reason: unknown) => {
       this.restore();
+      if (this.onFatal) { this.onFatal(reason); return; }
       console.error(reason);
       process.exit(1);
     });
@@ -112,4 +121,8 @@ export class TerminalSession {
   isEntered(): boolean {
     return this.entered;
   }
+}
+
+export function guardTuiOperation(terminal: TerminalSession, onFatal: (error: unknown) => void, operation: () => void): void {
+  try { operation(); } catch (error) { terminal.restore(); onFatal(error); }
 }

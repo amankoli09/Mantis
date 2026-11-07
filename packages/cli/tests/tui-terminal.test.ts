@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { PassThrough } from 'node:stream';
-import { TerminalSession } from '../src/tui/terminal.js';
+import { TerminalSession, guardTuiOperation } from '../src/tui/terminal.js';
 
 interface MockReadStream extends NodeJS.ReadStream {
   setRawMode: ReturnType<typeof vi.fn>;
@@ -75,5 +75,20 @@ describe('TUI Terminal Lifecycle & Restore', () => {
 
     const leaveCount = outputChunks.join('').split('\x1b[?1049l').length - 1;
     expect(leaveCount).toBe(1);
+  });
+
+  it.each(['reducer', 'view', 'runner callback'])('restores the terminal when the %s throws', () => {
+    const stdin = new PassThrough() as unknown as MockReadStream;
+    stdin.setRawMode = vi.fn();
+    const stdout = new PassThrough() as unknown as MockWriteStream;
+    const chunks: string[] = [];
+    stdout.on('data', (chunk) => chunks.push(String(chunk)));
+    const terminal = new TerminalSession({ stdin, stdout });
+    const fatal = vi.fn();
+    terminal.enter();
+    guardTuiOperation(terminal, fatal, () => { throw new Error('injected'); });
+    expect(stdin.setRawMode).toHaveBeenCalledWith(false);
+    expect(chunks.join('')).toContain('\x1b[?1049l\x1b[?25h');
+    expect(fatal).toHaveBeenCalledOnce();
   });
 });

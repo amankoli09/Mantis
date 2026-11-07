@@ -5,6 +5,11 @@ import { viewExplorer } from '../src/tui/views/explorer.js';
 import { stringWidth, stripAnsi } from '../src/tui/width.js';
 
 describe('TUI Pure View Functions', () => {
+  it('keeps the home menu visible at the minimum supported terminal size', () => {
+    const text = viewHome(createInitialState(80, 24)).map(stripAnsi).join('\n');
+    expect(text).toContain('Explore routes and evidence');
+    expect(text).toContain('Run local read-only tests');
+  });
   const sampleData = {
     projectName: 'sample-express-app',
     stack: 'Express 4.19 · TypeScript',

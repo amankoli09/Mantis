@@ -52,7 +52,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
 
   // Header line (Row 1)
   const leftHead = `${bold('mantis')} ${dim('0.2.0-alpha')}`;
-  const badgeText = 'SAFE · read-only · no requests sent';
+  const badgeText = state.run.phase === 'idle' ? 'SAFE · read-only · no requests sent' : 'SAFE · read-only';
   const badge = noColor
     ? `[${badgeText}]`
     : `\x1b[42;30m ${badgeText} \x1b[0m`;
@@ -161,6 +161,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   }
 
   // Combine right-column content
+  const safetyBox = renderBox('Safety', safetyRows);
   const rightColumnLines: string[] = [
     ...MANTIS_WORDMARK_LINES.map((l) => green(bold(l))),
     '',
@@ -168,7 +169,7 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
     '',
     ...renderBox('Project', projectRows),
     ...renderBox('Scan', scanRows),
-    ...renderBox('Safety', safetyRows),
+    ...(height >= 29 ? safetyBox : [dim('Safety: read-only · writes off · remote blocked')]),
     ...renderBox('Start', startRows),
   ];
 
