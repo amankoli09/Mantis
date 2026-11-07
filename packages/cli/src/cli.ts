@@ -1,4 +1,5 @@
 import path from 'node:path';
+import manifest from '../package.json' with { type: 'json' };
 import { Command } from 'commander';
 import { setNoColor } from './ui/color.js';
 import { scanCommand } from './commands/scan.js';
@@ -22,7 +23,7 @@ export function createCli(): Command {
     .description(
       'Mantis — Evidence-backed API Model extractor and safety-first runtime test engine',
     )
-    .version('0.1.0')
+    .version(manifest.version)
     .option('--no-color', 'Disable colored terminal output')
     .option('--debug', 'Print stack traces on internal errors')
     .hook('preAction', (thisCommand) => {
