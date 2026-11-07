@@ -4,8 +4,9 @@
  */
 
 import type { ApiModel } from '@mantis/core';
+import type { RouteRunResult } from './run-coordinator.js';
 
-export type ScreenType = 'home' | 'explorer';
+export type ScreenType = 'home' | 'explorer' | 'url' | 'preflight-error' | 'summary' | 'export';
 
 export interface ProjectSummary {
   model?: ApiModel;
@@ -34,10 +35,22 @@ export interface ProjectSummary {
 }
 
 export interface AppState {
+  baseUrl: string;
+  preflightError?: string;
+  markedRouteIds: string[];
+  run: {
+    phase: 'idle' | 'preflight' | 'running' | 'cancelling' | 'cancelled' | 'done' | 'error';
+    routeIds: string[];
+    results: Record<string, RouteRunResult>;
+    sessionPath?: string;
+    durationMs?: number;
+    canSaveConfig?: boolean;
+  };
   filter: string;
   filtering: boolean;
   selectedRouteId?: string;
   evidenceScroll: number;
+  summaryIndex: number;
   sourceLines: Record<string, string>;
   screen: ScreenType;
   width: number;
@@ -54,6 +67,18 @@ export interface AppState {
 }
 
 export type TuiAction =
+  | { type: 'SET_BASE_URL'; value: string }
+  | { type: 'PREFLIGHT_ERROR'; message: string }
+  | { type: 'TOGGLE_ROUTE_MARK' }
+  | { type: 'RUN_PREFLIGHT'; routeIds: string[] }
+  | { type: 'RUN_STARTED' }
+  | { type: 'RUN_CANCEL' }
+  | { type: 'RUN_FINISHED'; cancelled: boolean; sessionPath?: string; durationMs?: number; canSaveConfig?: boolean }
+  | { type: 'RUN_RESULT'; routeId: string; result: RouteRunResult }
+  | { type: 'RUN_BATCH'; results: Record<string, RouteRunResult> }
+  | { type: 'SUMMARY_MOVE'; delta: number; max: number }
+  | { type: 'SELECT_ROUTE'; routeId: string }
+  | { type: 'CONFIG_SAVED' }
   | { type: 'SET_FILTER'; filter: string }
   | { type: 'FILTER_MODE'; active: boolean }
   | { type: 'SCROLL_EVIDENCE'; delta: number }
@@ -71,7 +96,9 @@ export type TuiAction =
 
 export function createInitialState(width = 100, height = 28): AppState {
   return {
-    filter: '', filtering: false, evidenceScroll: 0, sourceLines: {},
+    baseUrl: '',
+    markedRouteIds: [], run: { phase: 'idle', routeIds: [], results: {} },
+    filter: '', filtering: false, evidenceScroll: 0, summaryIndex: 0, sourceLines: {},
     screen: 'home',
     width,
     height,
@@ -84,6 +111,22 @@ export function createInitialState(width = 100, height = 28): AppState {
 
 export function tuiReducer(state: AppState, action: TuiAction): AppState {
   switch (action.type) {
+    case 'SET_BASE_URL': return { ...state, baseUrl: action.value };
+    case 'PREFLIGHT_ERROR': return { ...state, screen: 'preflight-error', preflightError: action.message, run: { ...state.run, phase: 'error' } };
+    case 'TOGGLE_ROUTE_MARK': {
+      const id = state.selectedRouteId;
+      if (!id) return state;
+      return { ...state, markedRouteIds: state.markedRouteIds.includes(id) ? state.markedRouteIds.filter((item) => item !== id) : [...state.markedRouteIds, id] };
+    }
+    case 'RUN_PREFLIGHT': return { ...state, run: { phase: 'preflight', routeIds: action.routeIds, results: {} } };
+    case 'RUN_STARTED': return { ...state, run: { ...state.run, phase: 'running' } };
+    case 'RUN_CANCEL': return { ...state, run: { ...state.run, phase: 'cancelling' } };
+    case 'RUN_FINISHED': return { ...state, screen: 'summary', run: { ...state.run, phase: action.cancelled ? 'cancelled' : 'done', sessionPath: action.sessionPath, durationMs: action.durationMs, canSaveConfig: action.canSaveConfig } };
+    case 'RUN_RESULT': return { ...state, run: { ...state.run, results: { ...state.run.results, [action.routeId]: action.result } } };
+    case 'RUN_BATCH': return { ...state, run: { ...state.run, results: { ...state.run.results, ...action.results } } };
+    case 'SUMMARY_MOVE': return { ...state, summaryIndex: Math.max(0, Math.min(action.max, state.summaryIndex + action.delta)) };
+    case 'SELECT_ROUTE': return { ...state, screen: 'explorer', filter: '', selectedRouteId: action.routeId, evidenceScroll: 0 };
+    case 'CONFIG_SAVED': return { ...state, run: { ...state.run, canSaveConfig: false } };
     case 'SET_FILTER': {
       const routes = (state.data?.model?.endpoints ?? []).filter((e) => `${e.method} ${e.path}`.toLowerCase().includes(action.filter.toLowerCase()));
       return { ...state, filter: action.filter, selectedRouteId: routes[0]?.id, evidenceScroll: 0 };

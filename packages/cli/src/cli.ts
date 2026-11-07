@@ -294,9 +294,10 @@ export function createCli(): Command {
       }
     });
 
-  const uiAction = async (targetPath: string = '.') => {
+  const uiAction = async (targetPath: string = '.', uiOptions: { baseUrl?: string } = {}) => {
     const isTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
-    if (!isTty) {
+    const isCi = Boolean(process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false');
+    if (!isTty || isCi) {
       console.error('Error: mantis ui requires an interactive terminal (TTY).');
       process.exitCode = 2;
       return;
@@ -311,19 +312,21 @@ export function createCli(): Command {
       return;
     }
     const { launchTui } = await import('./tui/index.js');
-    process.exitCode = await launchTui({ projectPath: resolvedPath });
+    process.exitCode = await launchTui({ projectPath: resolvedPath, baseUrl: uiOptions.baseUrl });
   };
 
   program
     .command('ui')
     .description('Open interactive terminal user interface')
     .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--base-url <url>', 'Override target API base URL')
     .action(uiAction);
 
   program
     .command('open')
     .description('Open interactive terminal user interface (alias of ui)')
     .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--base-url <url>', 'Override target API base URL')
     .action(uiAction);
 
   return program;
@@ -339,7 +342,9 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
   const isTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
   const isCi = Boolean(process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false');
 
-  if (commandArgs.length === 0 && isTty && !isCi && !argv.includes('--json')) {
+  const standaloneBaseUrl = commandArgs.length === 2 && commandArgs[0] === '--base-url' ? commandArgs[1]
+    : commandArgs.length === 1 && commandArgs[0]?.startsWith('--base-url=') ? commandArgs[0].slice('--base-url='.length) : undefined;
+  if ((commandArgs.length === 0 || standaloneBaseUrl !== undefined) && isTty && !isCi && !argv.includes('--json')) {
     const resolvedPath = path.resolve('.');
     const { detectExpress } = await import('@mantis/adapter-express');
     const detection = await detectExpress(resolvedPath);
@@ -350,7 +355,7 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
       return 2;
     }
     const { launchTui } = await import('./tui/index.js');
-    return await launchTui({ projectPath: resolvedPath, noColor: argv.includes('--no-color') });
+    return await launchTui({ projectPath: resolvedPath, noColor: argv.includes('--no-color'), baseUrl: standaloneBaseUrl });
   }
 
   const program = createCli();

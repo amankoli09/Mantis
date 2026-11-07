@@ -182,6 +182,12 @@ Open interactive terminal user interface (alias of ui)
 | :--- | :--- | :---: |
 | `path` | Path to backend application root directory | No |
 
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--base-url <url>` | Override target API base URL | - |
+
 ### `mantis pin [targetOrSubcommand] [extraArg]`
 
 Pin a finding as a permanent regression test, or manage existing pins
@@ -283,4 +289,10 @@ Open interactive terminal user interface
 | Argument | Description | Required |
 | :--- | :--- | :---: |
 | `path` | Path to backend application root directory | No |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--base-url <url>` | Override target API base URL | - |
 

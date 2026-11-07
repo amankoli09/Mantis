@@ -1,4 +1,24 @@
-# Mantis TUI Manual Test Checklist (Step 1)
+# Mantis TUI Manual Test Checklist
+
+## Run flow (Step 3)
+
+The following checks require a real Express application and an interactive terminal.
+They are **NOT VERIFIED** until performed in the target terminal.
+
+1. Start the Express server yourself. Open `mantis ui <project>` and select the
+   Explorer. Press `R` to run all routes, or mark routes with Space and press `R`.
+   Check that writes and destructive routes are skipped.
+2. With no config file, enter the local server's HTTP URL. Check that an unreachable
+   server produces the retry/change-URL screen and no route run starts.
+3. During a run, stop the server and confirm route errors are shown without a crash.
+   Restart it yourself; Mantis does not start or restart the server.
+4. Start another run, press Ctrl+C once, and check the cancelled summary and session
+   path. Repeat and press Ctrl+C twice; check that raw mode and the cursor are restored.
+5. Resize below 80×24 and back during a run; check that the run continues and redraws.
+6. From the summary, export HTML, JSON and text. Check their contents and verify that
+   exporting twice creates a numbered filename without replacing the earlier file.
+7. Open a route after a run and compare its Last run request, response snippet,
+   truncation marker, and findings with the report. Check that secrets are redacted.
 
 ## Explorer (Step 2)
 
@@ -32,10 +52,9 @@ This checklist covers manual verification of the Mantis interactive terminal use
 | **Non-TTY Invocation** | Run `mantis ui < /dev/null` or piped to a file | Prints `Error: mantis ui requires an interactive terminal (TTY).` and exits with code `2`. | YES |
 | **Non-Express Directory** | Run `mantis` inside a folder without Express | Prints `No Express project found here. Try: mantis scan <path-to-your-backend>`, displays standard help, and exits with code `2`. | YES |
 | **Menu Navigation** | Press `↓` and `↑` arrow keys | Selected row highlights using reverse video with `>` cursor. Selection clamps between index 0 and 2. | YES |
-| **Explorer Screen Transition** | Press `Enter` on row 0 | Transitions to placeholder "Routes explorer: next step" view with route count and placeholder content. | YES |
+| **Explorer Screen Transition** | Press `Enter` on row 0 | Opens the routes and evidence explorer. | NOT VERIFIED for Step 3 |
 | **Back to Home** | Press `Esc` from Explorer screen | Returns back to Home screen immediately. | YES |
-| **Disabled Menu Action** | Press `Enter` on row 1 or row 2 | Shows an inline toast warning without switching screens or crashing. | YES |
-| **Keyboard Shortcuts** | Press `f` or `t` from Home screen | Displays contextual toast info or notice. | YES |
+| **Run menu action** | Select the run item or press `t` | Begins the safe run flow. | NOT VERIFIED for Step 3 |
 | **Help Overlay** | Press `?` key | Toggles keyboard shortcut help modal box centered on screen. `Esc` or `?` dismisses it. | YES |
 | **Clean Quit via `q`** | Press `q` from Home screen | Immediately leaves alternate screen, restores cursor, disables raw mode, returns exit code `0`. | YES |
 | **Clean Quit via `Ctrl+C`** | Press `Ctrl+C` | Traps SIGINT/raw Ctrl+C, unconditionally restores terminal state, exits cleanly. | YES |

@@ -15,6 +15,17 @@ describe('Safe HTTP Client (Undici Wrapper)', () => {
     retries: 0,
   };
 
+  it('returns an aborted result without opening a connection when cancelled', async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const result = await executeRequest({
+      plan: { endpointId: 'GET /cancelled', method: 'GET', url: 'http://127.0.0.1:1/cancelled', headers: {}, effect: 'read' },
+      limits: defaultLimits,
+      signal: controller.signal,
+    });
+    expect(result.error?.kind).toBe('aborted');
+  });
+
   beforeAll(async () => {
     server = http.createServer((req, res) => {
       const url = req.url || '/';
@@ -251,5 +262,18 @@ describe('Safe HTTP Client (Undici Wrapper)', () => {
     expect(result.response).toBeUndefined();
     expect(result.error).toBeDefined();
     expect(result.error?.kind).toBe('connection-refused');
+  });
+
+  it('supports cancellation signals on Node versions without AbortSignal.any', async () => {
+    const original = Object.getOwnPropertyDescriptor(AbortSignal, 'any');
+    Object.defineProperty(AbortSignal, 'any', { value: undefined, configurable: true });
+    try {
+      const plan: RequestPlan = { endpointId: 'GET /json', method: 'GET', url: `${baseUrl}/json`, headers: {}, effect: 'read' };
+      const result = await executeRequest({ plan, limits: defaultLimits, signal: new AbortController().signal });
+      expect(result.response?.status).toBe(200);
+    } finally {
+      if (original) Object.defineProperty(AbortSignal, 'any', original);
+      else delete (AbortSignal as unknown as { any?: unknown }).any;
+    }
   });
 });

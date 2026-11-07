@@ -23,7 +23,7 @@ import { redactExecutionResult } from './recorder.js';
  * Creates a TestRunnerEngine adapter backed by the safe undici HTTP client.
  * Guarantees that returned ExecutionResults have auth credentials, tokens and sensitive headers redacted.
  */
-export function createTestRunner(config: RunnerConfig): TestRunnerEngine {
+export function createTestRunner(config: RunnerConfig, options: { signal?: AbortSignal } = {}): TestRunnerEngine {
   return {
     async execute(plan: RequestPlan): Promise<ExecutionResult> {
       const result = await executeRequest({
@@ -31,6 +31,7 @@ export function createTestRunner(config: RunnerConfig): TestRunnerEngine {
         limits: config.limits,
         followRedirects: config.followRedirects,
         allowRemote: config.allowRemote,
+        signal: options.signal,
       });
       return redactExecutionResult(result, config.auth?.value, config.auth?.header);
     },
