@@ -1,7 +1,7 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { execSync } from 'node:child_process';
 import { scanProject } from '../packages/adapter-express/src/index.js';
+import { ensureBenchmarkRepo } from './benchmark-checkout.js';
 
 interface TruthEndpoint {
   method: string;
@@ -57,19 +57,6 @@ function endpointKey(method: string, pathStr: string): string {
   return `${method.toUpperCase()} ${normalizePath(pathStr)}`;
 }
 
-async function ensureRepo(truth: BenchmarkTruth, clonesDir: string): Promise<string> {
-  const targetDir = path.join(clonesDir, truth.name);
-  try {
-    await fs.access(path.join(targetDir, '.git'));
-    return targetDir;
-  } catch {
-    console.log(`Cloning ${truth.name} (${truth.url})...`);
-    await fs.mkdir(clonesDir, { recursive: true });
-    execSync(`git clone --depth 1 ${truth.url} "${targetDir}"`, { stdio: 'inherit' });
-    return targetDir;
-  }
-}
-
 export async function runBenchmarks(): Promise<BenchmarkResult[]> {
   const projectRoot = process.cwd();
   const benchmarksDir = path.join(projectRoot, 'benchmarks');
@@ -82,7 +69,7 @@ export async function runBenchmarks(): Promise<BenchmarkResult[]> {
     const rawTruth = await fs.readFile(truthFile, 'utf-8');
     const truth: BenchmarkTruth = JSON.parse(rawTruth);
 
-    const repoPath = await ensureRepo(truth, clonesDir);
+    const repoPath = await ensureBenchmarkRepo(truth, clonesDir);
 
     console.log(`Scanning ${truth.name}...`);
     const model = await scanProject(repoPath);

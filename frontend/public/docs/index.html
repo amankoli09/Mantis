@@ -396,24 +396,20 @@
 <p class="docs-p">Mantis is an evidence-backed static API Model extractor and safety-first runtime test engine designed for Node.js and Express backends.</p>
 <hr class="docs-divider" />
 <h2 id="1-installation" class="docs-heading"><a href="#1-installation" class="anchor-link" aria-hidden="true">#</a> 1. Installation</h2>
-<p class="docs-p">Mantis can be run directly via <code>npx</code> or installed locally in your project:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash"># Run directly without installation
-npx mantis --help
-
-# Or add as a development dependency in your project
-npm install --save-dev mantis
-# or with pnpm
-pnpm add -D mantis</code></pre></div>
+<p class="docs-p">For the alpha, install the tarball supplied by the maintainer in your Express project. This avoids downloading an unrelated npm package with the same name:</p>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npm install --save-dev /absolute/path/to/mantis-0.2.0-alpha.0.tgz
+npx --no-install mantis --version
+npx --no-install mantis --help</code></pre></div>
 <hr class="docs-divider" />
 <h2 id="2-initialize-starter-configuration" class="docs-heading"><a href="#2-initialize-starter-configuration" class="anchor-link" aria-hidden="true">#</a> 2. Initialize Starter Configuration</h2>
 <p class="docs-p">In your project root, generate a default <code>mantis.config.json</code> file:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis init</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis init</code></pre></div>
 <p class="docs-p">This creates a starter configuration file with safe defaults:</p>
 <div class="code-wrapper"><div class="code-header">json</div><pre><code class="language-json">{
   &quot;baseUrl&quot;: &quot;http://127.0.0.1:3000&quot;,
   &quot;allowedEffects&quot;: [&quot;read&quot;],
   &quot;skip&quot;: [],
-  &quot;pathParamSamples&quot;: {},
+  &quot;pathParamSamples&quot;: { &quot;id&quot;: &quot;1&quot;, &quot;userId&quot;: &quot;1&quot; },
   &quot;limits&quot;: {
     &quot;timeoutMs&quot;: 5000,
     &quot;maxResponseBytes&quot;: 1048576,
@@ -426,18 +422,16 @@ pnpm add -D mantis</code></pre></div>
 }</code></pre></div>
 <hr class="docs-divider" />
 <h2 id="3-step-1-scan-backend-source-code" class="docs-heading"><a href="#3-step-1-scan-backend-source-code" class="anchor-link" aria-hidden="true">#</a> 3. Step 1: Scan Backend Source Code</h2>
-<p class="docs-p">Point Mantis at your backend codebase to statically extract an <code>ApiModel</code> with all routes, parameters, authentication requirements, and mutation effects:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis scan ./fixtures/simple</code></pre></div>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis scan .</code></pre></div>
+<p class="docs-p">Point Mantis at your backend codebase to statically extract an <code>ApiModel</code> with discovered routes, parameters, authentication evidence, and mutation effects. Dynamic patterns may be missed or marked uncertain:</p>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis scan .</code></pre></div>
 <p class="docs-p">To view verbose provenance locations and inferred types:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis scan . --verbose</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis scan . --verbose</code></pre></div>
 <p class="docs-p">To export an OpenAPI 3.0 specification:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis scan . --openapi --out openapi.json</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis scan . --openapi --out openapi.json</code></pre></div>
 <hr class="docs-divider" />
 <h2 id="4-step-2-safe-test-planning-dry-run" class="docs-heading"><a href="#4-step-2-safe-test-planning-dry-run" class="anchor-link" aria-hidden="true">#</a> 4. Step 2: Safe Test Planning (Dry Run)</h2>
 <p class="docs-p">Generate an execution test plan without sending a single network request:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test ./fixtures/simple --dry-run --base-url http://127.0.0.1:3000</code></pre></div>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test . --dry-run --base-url http://127.0.0.1:3000</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000</code></pre></div>
 <p class="docs-p">Notice:</p>
 <ul class="docs-list">
 <li>Safe mode strictly plans tests only for endpoints classified with mutation effect <code>read</code>.</li>
@@ -447,11 +441,11 @@ pnpm add -D mantis</code></pre></div>
 <hr class="docs-divider" />
 <h2 id="5-step-3-run-contract-tests" class="docs-heading"><a href="#5-step-3-run-contract-tests" class="anchor-link" aria-hidden="true">#</a> 5. Step 3: Run Contract Tests</h2>
 <p class="docs-p">Start your target Express application locally (e.g. at <code>http://127.0.0.1:3000</code>), then run runtime contract testing:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test . --base-url http://127.0.0.1:3000</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis test . --base-url http://127.0.0.1:3000</code></pre></div>
 <p class="docs-p">To generate an interactive, zero-dependency HTML report:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test . --base-url http://127.0.0.1:3000 --html --out report.html</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis test . --base-url http://127.0.0.1:3000 --html --out report.html</code></pre></div>
 <p class="docs-p">Or output machine-readable JSON for CI:</p>
-<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">mantis test . --base-url http://127.0.0.1:3000 --json --out report.json</code></pre></div>
+<div class="code-wrapper"><div class="code-header">bash</div><pre><code class="language-bash">npx --no-install mantis test . --base-url http://127.0.0.1:3000 --json --out report.json</code></pre></div>
 <hr class="docs-divider" />
 <h2 id="6-next-steps" class="docs-heading"><a href="#6-next-steps" class="anchor-link" aria-hidden="true">#</a> 6. Next Steps</h2>
 <ul class="docs-list">

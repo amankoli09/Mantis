@@ -113,7 +113,9 @@ export async function walkProjectFiles(
       }
 
       if (s.isDirectory()) {
-        if (ignoreDirs.has(entryName)) {
+        // Kilo keeps full project copies here; scanning them duplicates routes.
+        const relativeDir = path.relative(resolvedRoot, fullPath).split(path.sep).join('/');
+        if (ignoreDirs.has(entryName) || relativeDir === '.kilo/worktrees') {
           continue;
         }
         await traverse(fullPath);

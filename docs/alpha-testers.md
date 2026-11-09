@@ -1,15 +1,26 @@
 # Mantis Alpha Tester Kit & Feedback Guide
 
-Welcome to the **Mantis Alpha Tester Kit**! This guide is designed to help alpha testers evaluate Mantis on their Express backends in **under 15 minutes**, report any discrepancies or issues, and provide direct feedback.
+Welcome to the **Mantis Alpha Tester Kit**! This guide helps you evaluate the early Express release, report discrepancies, and provide feedback. JavaScript and TypeScript Express projects are in scope; Fastify, NestJS and other frameworks are not supported yet.
 
 ---
 
 ## 🔒 Privacy & Telemetry Commitment
 
 > [!IMPORTANT]
-> **Mantis collects zero telemetry and sends no data over the network.**
+> **Mantis does not automatically upload your source code or collect telemetry.**
 >
-> All scans and tests execute 100% locally on your machine. No analytics, tracking tokens, or source code snippets are ever transmitted or uploaded automatically.
+> A scan reads source locally and does not execute your application. A live test sends HTTP requests to the target server you select. Use a local development server with disposable data and credentials. The TUI skips write and destructive routes, but a route classified as read-only can still have effects Mantis cannot infer.
+
+## Install the alpha tarball
+
+Get the exact tarball from the Mantis maintainer, then in your Express project run:
+
+```bash
+npm install --save-dev /absolute/path/to/mantis-0.2.0-alpha.0.tgz
+npx --no-install mantis --version
+```
+
+The version should match the tarball you were given. `--no-install` prevents npx from silently downloading a different package. You do not need to publish or install an npm registry package for this test.
 
 ---
 
@@ -22,7 +33,7 @@ You can complete this test on any Node.js + Express backend codebase.
 From your Express project root, run:
 
 ```bash
-npx mantis scan . --verbose
+npx --no-install mantis scan . --verbose
 ```
 
 - **What to look for**:
@@ -38,7 +49,7 @@ npx mantis scan . --verbose
 Export your scanned backend directly to OpenAPI 3.0:
 
 ```bash
-npx mantis scan . --openapi --out openapi.json
+npx --no-install mantis scan . --openapi --out openapi.json
 ```
 
 - **What to look for**:
@@ -52,7 +63,7 @@ npx mantis scan . --openapi --out openapi.json
 Evaluate what test mutations Mantis plans without sending any HTTP requests:
 
 ```bash
-npx mantis test . --dry-run --base-url http://127.0.0.1:3000
+npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
 
 - **What to look for**:
@@ -66,7 +77,7 @@ npx mantis test . --dry-run --base-url http://127.0.0.1:3000
 If you have a local development or staging instance of your API running locally (e.g. `http://127.0.0.1:3000`):
 
 ```bash
-npx mantis test . --base-url http://127.0.0.1:3000
+npx --no-install mantis test . --base-url http://127.0.0.1:3000
 ```
 
 - **What to look for**:
@@ -75,23 +86,37 @@ npx mantis test . --base-url http://127.0.0.1:3000
 
 ---
 
+### Step 5: Try the interactive Explorer (optional)
+
+In an interactive terminal, start your own local Express server, then run:
+
+```bash
+npx --no-install mantis ui . --base-url http://127.0.0.1:3000
+```
+
+Press Enter to explore routes, Space to mark routes, and `R` to run the marked routes (or all routes if none are marked). Review the summary and use `e` to export a report. The TUI does not start or restart your server. Press Escape or Ctrl+C during a run to cancel.
+
+Review the discovered routes before testing: static analysis can miss dynamic routes and cannot prove that a route is safe or that authentication is absent.
+
+---
+
 ## 📦 How to Report Issues with `mantis bundle`
 
 When reporting a bug, false positive, or missed route, please generate a sanitized debug bundle:
 
 ```bash
-npx mantis bundle .
+npx --no-install mantis bundle .
 ```
 
 ### What `mantis bundle` Does:
-1. **Zero Source Code**: Never collects application source code, handler logic, or file contents.
-2. **Strict Redaction**: Automatically redacts API keys, bearer tokens, cookies, passwords, and custom auth headers.
-3. **Local Paths Sanitized**: Replaces absolute user paths (`/Users/...`, `/home/...`) with relative workspace locations.
+1. **Source files**: The bundle does not intentionally copy source file contents. It can contain route names and request or response excerpts, which may themselves contain sensitive information.
+2. **Redaction**: Attempts to redact common sensitive headers and configured credentials. Inspect the generated files for secrets and sensitive project information before sharing them; automatic redaction cannot guarantee removal of every secret.
+3. **Local paths**: Attempts to replace absolute user paths with relative workspace locations. Check the files before sharing them.
 4. **Interactive Preview**: Previews both Markdown and JSON summaries and asks for confirmation before writing anything.
 5. **No Network**: Does not upload or transmit anything over the network.
 6. **Anonymization Option**:
    ```bash
-   npx mantis bundle . --anonymize
+   npx --no-install mantis bundle . --anonymize
    ```
    Replaces all proprietary endpoint paths with `/seg1/seg2/:seg3` and field names with `field1`, `field2`.
 
@@ -103,13 +128,13 @@ Two files will be generated under `.mantis/` (or your `--out` path):
 
 ## 📬 Alpha Feedback Triage & SLA
 
-We appreciate your time testing Mantis! We are committed to fast, transparent triage:
+We appreciate your time testing Mantis! Please share only information you are comfortable disclosing:
 
-| Issue Type | Template Link | First-Reply SLA |
-| :--- | :--- | :---: |
-| **Bug Reports** | [Bug Report Form](https://github.com/amankoli09/Mantis/issues/new?template=01_bug_report.yml) | **Within 48 hours** |
-| **False Positives** | [False Positive Form](https://github.com/amankoli09/Mantis/issues/new?template=02_false_positive.yml) | **Within 48 hours** |
-| **Missed Routes** | [Missed Route Form](https://github.com/amankoli09/Mantis/issues/new?template=03_missed_route.yml) | **Within 48 hours** |
-| **Feature Requests** | [Feature Request Form](https://github.com/amankoli09/Mantis/issues/new?template=04_feature_request.yml) | **Within 48 hours** |
+| Issue Type | Template Link |
+| :--- | :--- |
+| **Bug Reports** | [Bug Report Form](https://github.com/amankoli09/Mantis/issues/new?template=01_bug_report.yml) |
+| **False Positives** | [False Positive Form](https://github.com/amankoli09/Mantis/issues/new?template=02_false_positive.yml) |
+| **Missed Routes** | [Missed Route Form](https://github.com/amankoli09/Mantis/issues/new?template=03_missed_route.yml) |
+| **Feature Requests** | [Feature Request Form](https://github.com/amankoli09/Mantis/issues/new?template=04_feature_request.yml) |
 
-When filing an issue, simply attach the generated `.json` bundle or paste the `.md` summary into the form.
+Before attaching a `.json` bundle or pasting a `.md` summary, inspect it and remove anything you do not want to share. A short written description is also useful. Please tell us which framework and version you use, what you expected, what happened, and whether you would use Mantis again.
