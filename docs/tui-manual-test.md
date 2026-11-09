@@ -3,7 +3,15 @@
 ## Run flow (Step 3)
 
 The following checks require a real Express application and an interactive terminal.
-They are **NOT VERIFIED** until performed in the target terminal.
+On 2026-11-07, an automated pseudo-terminal check on macOS used the installed alpha
+tarball and a temporary Express fixture. It verified run all, one marked route,
+the unreachable-target screen, a cancelled summary and terminal restoration, JSON
+export, and session creation. The run-all server received only GET requests; the
+report and session recorded three skipped write/destructive routes.
+
+**NOT VERIFIED:** a human-operated terminal session, killing the server mid-run,
+resize during a run, the second Ctrl+C exit, HTML/text export, and secret handling
+in real tester projects. The steps below remain the full manual checklist.
 
 1. Start the Express server yourself. Open `mantis ui <project>` and select the
    Explorer. Press `R` to run all routes, or mark routes with Space and press `R`.

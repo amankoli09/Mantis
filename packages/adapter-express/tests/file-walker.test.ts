@@ -15,6 +15,22 @@ describe('File Walker (walkProjectFiles)', () => {
     expect(result.skippedHugeFiles).toEqual([]);
   });
 
+  it('skips Kilo worktree copies without ignoring other .kilo source files', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-kilo-worktree-'));
+    try {
+      await fs.mkdir(path.join(root, '.kilo/worktrees/copy/routes'), { recursive: true });
+      await fs.mkdir(path.join(root, '.kilo/tools'), { recursive: true });
+      await fs.mkdir(path.join(root, 'routes'), { recursive: true });
+      await fs.writeFile(path.join(root, '.kilo/worktrees/copy/routes/api.js'), 'copy');
+      await fs.writeFile(path.join(root, '.kilo/tools/helper.js'), 'helper');
+      await fs.writeFile(path.join(root, 'routes/api.js'), 'original');
+      const result = await walkProjectFiles(root);
+      expect(result.files).toEqual(['.kilo/tools/helper.js', 'routes/api.js']);
+    } finally {
+      await fs.rm(root, { recursive: true, force: true });
+    }
+  });
+
   it('collects and deterministically sorts files from nested-routers fixture', async () => {
     const root = path.join(repoRoot, 'fixtures/nested-routers/app');
     const result = await walkProjectFiles(root);
