@@ -306,7 +306,8 @@ export function createCli(): Command {
     const resolvedPath = path.resolve(targetPath);
     const { detectExpress } = await import('@mantis/adapter-express');
     const detection = await detectExpress(resolvedPath);
-    if (!detection.detected) {
+    const { isFastifySpikeFixture } = await import('./spike-fastify.js');
+    if (!detection.detected && !await isFastifySpikeFixture(resolvedPath)) {
       console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
       program.outputHelp();
       process.exitCode = 2;
@@ -349,7 +350,8 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
     const resolvedPath = path.resolve('.');
     const { detectExpress } = await import('@mantis/adapter-express');
     const detection = await detectExpress(resolvedPath);
-    if (!detection.detected) {
+    const { isFastifySpikeFixture } = await import('./spike-fastify.js');
+    if (!detection.detected && !await isFastifySpikeFixture(resolvedPath)) {
       console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
       const program = createCli();
       program.outputHelp();

@@ -4,6 +4,7 @@ import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline
 import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import { formatScanTerminal } from '../ui/formatters.js';
+import { fastifySpike, isFastifySpikeFixture } from '../spike-fastify.js';
 
 export interface ScanCliOptions {
   json?: boolean;
@@ -61,7 +62,8 @@ export async function scanCommand(
   }
 
   const detection = await detectExpress(resolvedPath);
-  if (!detection.detected) {
+  const spike = !detection.detected && await isFastifySpikeFixture(resolvedPath);
+  if (!detection.detected && !spike) {
     console.error(
       `Error: No Express backend detected at "${targetPath}". Mantis Phase 1 supports Node.js + Express apps.`,
     );
@@ -69,7 +71,7 @@ export async function scanCommand(
   }
 
   // 2. Run static scan
-  const model = await scanProject(resolvedPath);
+  const model = spike ? await fastifySpike.scan(resolvedPath) : await scanProject(resolvedPath);
 
   // 3. Filter diagnostics against baseline (unless --no-baseline is specified)
   let baselinedDiagnosticsCount = 0;

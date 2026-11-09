@@ -8,7 +8,7 @@ export function formatScanTerminal(model: ApiModel, options: { verbose?: boolean
   lines.push(c.bold('Mantis Scanner'));
   const lang = model.project?.language ?? 'javascript';
   const root = model.project?.root ?? '.';
-  lines.push(`${c.dim('Framework:')} Express (${lang}) | ${c.dim('Root:')} ${root}`);
+  lines.push(`${c.dim('Framework:')} ${model.project?.framework === 'fastify' ? 'Fastify (experimental spike)' : 'Express'} (${lang}) | ${c.dim('Root:')} ${root}`);
   lines.push('');
 
   const confirmed = model.endpoints.filter((e) => e.confidence === 'confirmed').length;

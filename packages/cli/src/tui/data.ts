@@ -11,6 +11,7 @@ import {
 import { scanProject } from '@mantis/adapter-express';
 import { loadConfig, loadSession, findLatestSession } from '@mantis/runner';
 import type { ProjectSummary } from './state.js';
+import { fastifySpike, isFastifySpikeFixture } from '../spike-fastify.js';
 
 function cleanSource(bytes: number[]): string {
   return [...Buffer.from(bytes).toString('utf8')].filter((character) => {
@@ -92,7 +93,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   let scanError: string | undefined;
 
   try {
-    model = await scanProject(resolvedPath);
+    model = await isFastifySpikeFixture(resolvedPath) ? await fastifySpike.scan(resolvedPath) : await scanProject(resolvedPath);
   } catch (err: unknown) {
     scanError = (err as Error).message || 'Failed to scan project';
   }
@@ -122,7 +123,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   }
 
   const lang = model.project?.language === 'typescript' ? 'TypeScript' : 'JavaScript';
-  const stack = `Express · ${lang}`;
+  const stack = `${model.project?.framework === 'fastify' ? 'Fastify' : 'Express'} · ${lang}`;
 
   const routesCount = model.endpoints.length;
   const confirmedCount = model.endpoints.filter((e) => e.confidence === 'confirmed').length;
