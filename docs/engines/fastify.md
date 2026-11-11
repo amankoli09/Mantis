@@ -1,6 +1,6 @@
 # Fastify routing catalogue — proposed support decisions
 
-Research for E2-01 / #92. Status: **decision table awaiting owner approval**.
+Research for E2-01 / #92. Status: **decision table approved by the owner in the development conversation on 2026-11-10**.
 This describes planned adapter behavior, not support available in the released CLI.
 The disposable E2-00 spike is not a foundation to merge into main.
 
@@ -107,8 +107,9 @@ the actual extraction of any row by a production Fastify adapter, and Gate A.
 
 Gate A still requires three outside Express testers and triaged feedback before
 shipping implementation E2-02 through E2-10. Research alone does not satisfy it.
-Issue #92 remains open until the owner approves the decision table. No production
-support or new diagnostic codes are authorized by this catalogue.
+Owner approval of the decision table is recorded above; implementation and Gate A
+remain separate requirements. No production support or new diagnostic codes are
+authorized by this catalogue.
 
 ## Validation on 2026-11-10
 
