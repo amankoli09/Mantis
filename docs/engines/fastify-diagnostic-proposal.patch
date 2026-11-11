@@ -1,0 +1,55 @@
+--- a/packages/core/src/schema/diagnostics.ts
++++ b/packages/core/src/schema/diagnostics.ts
+@@ -11,6 +11,7 @@
+   'MT-I002',
+   'MT-T001',
+   'MT-T002',
++  'MT-F001',
+ ]);
+ export type DiagnosticCode = z.infer<typeof DiagnosticCodeSchema>;
+ 
+@@ -48,6 +49,7 @@
+   'MT-I002': { middlewareName?: string; reason?: string };
+   'MT-T001': { fieldName: string; reason: string };
+   'MT-T002': { typeName?: string; reason: string };
++  'MT-F001': { construct: string; reason: string };
+ };
+ 
+ export const DIAGNOSTICS_REGISTRY = {
+@@ -91,6 +93,14 @@
+     template: (params: { routerIdentifier: string }) =>
+       `Router "${params.routerIdentifier}" is declared but never mounted to the application`,
+   },
++  'MT-F001': {
++    code: 'MT-F001',
++    defaultSeverity: 'warning',
++    title: 'Unsupported Fastify Construct',
++    description: 'A Fastify construct cannot be fully represented or resolved statically; scan coverage may be incomplete.',
++    template: (params: { construct: string; reason: string }) =>
++      `Fastify construct "${params.construct}" is not fully resolved: ${params.reason}`,
++  },
+   'MT-I001': {
+     code: 'MT-I001',
+     defaultSeverity: 'info',
+--- a/packages/core/api-model.schema.json
++++ b/packages/core/api-model.schema.json
+@@ -467,7 +467,8 @@
+                       "MT-I001",
+                       "MT-I002",
+                       "MT-T001",
+-                      "MT-T002"
++                      "MT-T002",
++                      "MT-F001"
+                     ]
+                   },
+                   {
+@@ -501,7 +502,8 @@
+                   "MT-I001",
+                   "MT-I002",
+                   "MT-T001",
+-                  "MT-T002"
++                  "MT-T002",
++                  "MT-F001"
+                 ]
+               },
+               "severity": {

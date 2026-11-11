@@ -14,6 +14,7 @@ import { checkSpecCommand } from './commands/check-spec.js';
 import { pinCommand } from './commands/pin.js';
 import { bundleCommand } from './commands/bundle.js';
 import { actionReportCommand } from './commands/action-report.js';
+import { detectProjectFramework, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from './framework.js';
 
 export function createCli(): Command {
   const program = new Command();
@@ -35,7 +36,7 @@ export function createCli(): Command {
 
   program
     .command('scan')
-    .description('Statically scan an Express codebase and produce an ApiModel')
+    .description('Statically scan an Express codebase (Fastify detection available; extraction coming next)')
     .argument('<path>', 'Path to backend application root directory')
     .option('--json', 'Output raw ApiModel JSON')
     .option('--openapi', 'Export OpenAPI 3.0 specification JSON')
@@ -304,10 +305,9 @@ export function createCli(): Command {
       return;
     }
     const resolvedPath = path.resolve(targetPath);
-    const { detectExpress } = await import('@mantis/adapter-express');
-    const detection = await detectExpress(resolvedPath);
-    if (!detection.detected) {
-      console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
+    const detection = await detectProjectFramework(resolvedPath);
+    if (detection.status !== 'selected') {
+      console.error(detection.status === 'ambiguous' ? MIXED_FRAMEWORK_MESSAGE : NO_FRAMEWORK_MESSAGE);
       program.outputHelp();
       process.exitCode = 2;
       return;
@@ -347,10 +347,9 @@ export async function runCli(argv: string[] = process.argv): Promise<number> {
     : commandArgs.length === 1 && commandArgs[0]?.startsWith('--base-url=') ? commandArgs[0].slice('--base-url='.length) : undefined;
   if ((commandArgs.length === 0 || standaloneBaseUrl !== undefined) && isTty && !isCi && !argv.includes('--json')) {
     const resolvedPath = path.resolve('.');
-    const { detectExpress } = await import('@mantis/adapter-express');
-    const detection = await detectExpress(resolvedPath);
-    if (!detection.detected) {
-      console.error('No Express project found here. Try: mantis scan <path-to-your-backend>');
+    const detection = await detectProjectFramework(resolvedPath);
+    if (detection.status !== 'selected') {
+      console.error(detection.status === 'ambiguous' ? MIXED_FRAMEWORK_MESSAGE : NO_FRAMEWORK_MESSAGE);
       const program = createCli();
       program.outputHelp();
       return 2;

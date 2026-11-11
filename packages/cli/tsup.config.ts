@@ -6,7 +6,7 @@ export default defineConfig({
   dts: true,
   clean: true,
   sourcemap: false,
-  noExternal: ['@mantis/core', '@mantis/adapter-express', '@mantis/runner'],
+  noExternal: ['@mantis/core', '@mantis/adapter-express', '@mantis/adapter-fastify', '@mantis/runner'],
   external: [
     '@babel/parser',
     '@babel/traverse',

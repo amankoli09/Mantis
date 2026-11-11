@@ -8,7 +8,7 @@ import {
   BUILTIN_ORACLES,
   analyzeAuthAudit,
 } from '@mantis/core';
-import { scanProject } from '@mantis/adapter-express';
+import { detectProjectFramework, loadProjectAdapter } from '../framework.js';
 import { loadConfig, loadSession, findLatestSession } from '@mantis/runner';
 import type { ProjectSummary } from './state.js';
 
@@ -90,9 +90,12 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   const scanStart = Date.now();
   let model: ApiModel | undefined;
   let scanError: string | undefined;
+  let frameworkName = 'Express';
 
   try {
-    model = await scanProject(resolvedPath);
+    const detection = await detectProjectFramework(resolvedPath);
+    if (detection.status === 'selected' && detection.framework === 'fastify') frameworkName = 'Fastify';
+    model = await (await loadProjectAdapter(resolvedPath)).scan(resolvedPath);
   } catch (err: unknown) {
     scanError = (err as Error).message || 'Failed to scan project';
   }
@@ -102,7 +105,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   if (!model) {
     return {
       projectName,
-      stack: 'Express · JavaScript',
+      stack: `${frameworkName} · JavaScript`,
       folder: resolvedPath,
       routesCount: 0,
       confirmedCount: 0,
@@ -122,7 +125,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   }
 
   const lang = model.project?.language === 'typescript' ? 'TypeScript' : 'JavaScript';
-  const stack = `Express · ${lang}`;
+  const stack = `${model.project?.framework === 'fastify' ? 'Fastify' : 'Express'} · ${lang}`;
 
   const routesCount = model.endpoints.length;
   const confirmedCount = model.endpoints.filter((e) => e.confidence === 'confirmed').length;

@@ -21,8 +21,52 @@ Proposed implementation for #94, separate from the disposable spike.
 17. Run build, typecheck, lint, regressions and pack smoke; inspect the diff for untouched goldens and schemas.
 18. Commit and push small verified changes; keep work unmerged until the start-gate decision is explicit.
 
-Start-gate clarification pending: issue #93 still records no completed three-tester
-evidence. Owner has chosen Fastify and approved the catalogue. Proceeding with
-implementation before Gate A needs an explicit scope adjustment; no adjustment
-has been assumed. Schema/config/report/session/diagnostic changes remain outside
-this design and need their own exact diff and approval.
+Owner's repeated instruction on 2026-11-11 to assign and solve the engine issues
+is treated as authorization for unmerged implementation work. Gate A remains
+NOT VERIFIED and is not waived for merge/release. Schema/config/report/session/
+diagnostic changes remain outside this design and need their own exact diff and
+approval.
+
+## Implementation and limits
+
+The CLI now detects dependency/devDependency declarations and static imports or
+requires in bounded conventional entries and package main/module entries. Entry
+paths resolve inside the selected root, binary files and files above 1 MiB are
+skipped, and source is parsed rather than executed. Declaration-level `import type`
+is ignored; mixed type-only specifier imports remain NOT VERIFIED. Express's original source-walk fallback
+is retained when no conventional entry was parsed. It retains its pre-existing
+text-matching limitations; arbitrary Fastify entry discovery is not claimed.
+
+Only scan, interactive entry, TUI loading and init status output use the selector
+in this issue. Test/audit/export/check-spec/diff/bundle/baseline commands still
+use Express-specific paths and must be integrated before Fastify is advertised
+as a complete engine. The new adapter's raw detect API is manifest-based; the
+CLI provides source-entry detection. No new third-party library is introduced.
+
+The new package is a scaffold: selected Fastify scans exit 2 with a clear
+extraction-not-implemented message. The TUI shows Fastify and the scan error.
+It never labels an empty model as a completed Fastify scan. Route extraction,
+hooks, schemas, auth evidence and live Fastify runs belong to later issues.
+
+## Measurements
+
+Build, typecheck and lint passed. Built-CLI import-sentinel tests prove that ESM
+Express scans and --version do not evaluate the Fastify chunk; a Fastify scan
+does. CJS import instrumentation and a human-operated TUI check are NOT VERIFIED.
+
+Sequential startup batches, 20 runs each, measured with scripts/measure-startup.mjs:
+main median 117.5068755 ms; branch median 120.2344585 ms; delta +2.727583 ms.
+This single machine measurement meets the 3 ms bound; it is not a cross-machine guarantee.
+The unchanged main CLI used for comparison is the main catalogue worktree build.
+
+Pack smoke passed: baseline 277.8 KB, branch 281.0 KB, 16 package entries and zero
+forbidden files. The package stays below 350 KB. Generated CLI references were
+updated after the first full regression run caught documentation drift.
+
+Final regression output (`pnpm exec vitest run --maxWorkers=2`):
+
+```text
+Test Files  97 passed (97)
+     Tests  918 passed (918)
+  Duration  13.29s
+```

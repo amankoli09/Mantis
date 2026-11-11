@@ -278,6 +278,12 @@ importers:
         specifier: ^7.28.0
         version: 7.28.0
 
+  packages/adapter-fastify:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+
   packages/cli:
     dependencies:
       '@babel/parser':
@@ -308,6 +314,9 @@ importers:
       '@mantis/adapter-express':
         specifier: workspace:*
         version: link:../adapter-express
+      '@mantis/adapter-fastify':
+        specifier: workspace:*
+        version: link:../adapter-fastify
       '@mantis/core':
         specifier: workspace:*
         version: link:../core
