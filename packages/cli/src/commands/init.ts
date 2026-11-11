@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { resolveSafeOutputPath } from '@mantis/runner';
+import { detectProjectFramework } from '../framework.js';
 
 const DEFAULT_CONFIG_TEMPLATE = `{
   "$schema": "https://raw.githubusercontent.com/amankoli09/Mantis/main/packages/runner/config.schema.json",
@@ -36,6 +37,10 @@ export async function initCommand(options: { out?: string } = {}): Promise<numbe
     // Flag 'wx' ensures atomic failure if file already exists
     await fs.writeFile(targetFile, DEFAULT_CONFIG_TEMPLATE, { encoding: 'utf-8', flag: 'wx' });
     console.log(`Created starter configuration file: ${path.basename(targetFile)}`);
+    try {
+      const detected = await detectProjectFramework(process.cwd());
+      if (detected.status === 'selected') console.log(`Detected framework: ${detected.framework === 'fastify' ? 'Fastify (route extraction pending)' : 'Express'}`);
+    } catch { /* Config creation does not require a detected project. */ }
     return 0;
   } catch (err: unknown) {
     if (err && typeof err === 'object' && 'code' in err && err.code === 'EEXIST') {

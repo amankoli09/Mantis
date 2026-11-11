@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline, type Baseline } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
+import { detectProjectFramework, loadProjectAdapter, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from '../framework.js';
+import type { ApiModel } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import { formatScanTerminal } from '../ui/formatters.js';
 
@@ -60,16 +61,19 @@ export async function scanCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedPath);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetPath}". Mantis Phase 1 supports Node.js + Express apps.`,
-    );
+  const detection = await detectProjectFramework(resolvedPath);
+  if (detection.status !== 'selected') {
+    console.error(detection.status === 'ambiguous' ? MIXED_FRAMEWORK_MESSAGE : NO_FRAMEWORK_MESSAGE);
     return 2;
   }
 
   // 2. Run static scan
-  const model = await scanProject(resolvedPath);
+  let model: ApiModel;
+  const adapter = await loadProjectAdapter(resolvedPath);
+  if (detection.framework === 'fastify') {
+    try { model = await adapter.scan(resolvedPath); }
+    catch (err) { console.error((err as Error).message); return 2; }
+  } else model = await adapter.scan(resolvedPath);
 
   // 3. Filter diagnostics against baseline (unless --no-baseline is specified)
   let baselinedDiagnosticsCount = 0;

@@ -55,7 +55,7 @@ describe('mantis scan', () => {
     const exitCode = await runCli(['node', 'mantis', 'scan', notExpressPath]);
 
     expect(exitCode).toBe(2);
-    expect(stderrChunks.join('\n')).toContain('No Express backend detected');
+    expect(stderrChunks.join('\n')).toContain('No Express or Fastify project found');
   });
 
   it('outputs valid ApiModel JSON when --json is provided', async () => {

@@ -60,7 +60,7 @@ describe('TUI Entry Gate & CLI Options', () => {
       const exitCode = await runCli(['node', 'mantis']);
       expect(exitCode).toBe(2);
       const errOut = stderrChunks.join('\n') + '\n' + stdoutChunks.join('\n');
-      expect(errOut).toContain('No Express project found here');
+      expect(errOut).toContain('No Express or Fastify project found here');
       expect(errOut).toContain('mantis scan <path-to-your-backend>');
     } finally {
       Object.defineProperty(process.stdin, 'isTTY', { value: origStdinIsTTY, configurable: true });
