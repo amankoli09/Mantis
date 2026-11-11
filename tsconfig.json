@@ -3,6 +3,7 @@
   "references": [
     { "path": "./packages/core" },
     { "path": "./packages/adapter-express" },
+    { "path": "./packages/adapter-fastify" },
     { "path": "./packages/runner" },
     { "path": "./packages/cli" }
   ]
