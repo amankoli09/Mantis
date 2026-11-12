@@ -6,6 +6,8 @@ coverage
 .turbo
 *.tsbuildinfo
 .kilo
+.worktrees/
+.artifacts/
 .mantis
 !fixtures/**/.mantis/
 !fixtures/**/.mantis/**
