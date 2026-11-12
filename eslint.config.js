@@ -10,6 +10,9 @@ export default tseslint.config(
       '**/coverage/**',
       '**/.turbo/**',
       '**/.kilo/**',
+      '**/.worktrees/**',
+      '**/.artifacts/**',
+      '**/benchmarks/.clones-ts/**',
       '**/.next/**',
       '**/*.d.ts',
       // Fixture app files are plain CJS JS (not TypeScript). Exclude them from
