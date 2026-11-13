@@ -98,7 +98,7 @@ To preserve trust, Mantis clearly defines its current architectural boundaries (
 
 ## 📊 Real-World Open-Source Express Benchmarks
 
-To measure accuracy in real-world environments, Mantis is validated against real open-source Express repositories with hand-curated ground truth endpoints:
+Mantis was evaluated against open-source Express repositories with hand-curated ground truth endpoints. These are development benchmarks: findings from the repositories informed fixes, so the results are not independent held-out accuracy estimates.
 
 ### Phase 2: TypeScript Express Benchmarks (M4-07)
 
@@ -111,7 +111,7 @@ To measure accuracy in real-world environments, Mantis is validated against real
 | [express-generator-typescript](https://github.com/seanpmaxwell/express-generator-typescript.git) | Monorepo sample package, paths, router mounting         |   [`50628d1`](https://github.com/seanpmaxwell/express-generator-typescript/commit/50628d1)    |   MIT   |      6 |      6 |     33.3% |     33.3% |         4 |           3 |
 | **Total / Overall**                                                                              | **5 TypeScript Repositories**                           |                                               —                                               |    —    | **59** | **59** | **91.5%** | **91.5%** |    **33** |      **47** |
 
-_Note: On confirmed routes across supported declarative routing idioms, Mantis achieves **100.0% precision**._
+_These results describe this benchmark set and should not be treated as an independent accuracy estimate._
 
 Reproduce TypeScript benchmarks locally with:
 
