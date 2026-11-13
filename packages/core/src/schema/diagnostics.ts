@@ -7,6 +7,7 @@ export const DiagnosticCodeSchema = z.enum([
   'MT-R002',
   'MT-R003',
   'MT-R004',
+  'MT-R005',
   'MT-I001',
   'MT-I002',
   'MT-T001',
@@ -44,6 +45,7 @@ export type DiagnosticParamsMap = {
   'MT-R002': { mountPath: string; routerIdentifier?: string };
   'MT-R003': { rawExpression: string };
   'MT-R004': { routerIdentifier: string };
+  'MT-R005': { feature: string };
   'MT-I001': { handlerName?: string; reason?: string };
   'MT-I002': { middlewareName?: string; reason?: string };
   'MT-T001': { fieldName: string; reason: string };
@@ -90,6 +92,14 @@ export const DIAGNOSTICS_REGISTRY = {
     description: 'Router is declared with routes but is never mounted to the application graph.',
     template: (params: { routerIdentifier: string }) =>
       `Router "${params.routerIdentifier}" is declared but never mounted to the application`,
+  },
+  'MT-R005': {
+    code: 'MT-R005',
+    defaultSeverity: 'warning',
+    title: 'Unsupported Fastify Route Declaration',
+    description: 'A Fastify route declaration cannot be fully represented or resolved statically.',
+    template: (params: { feature: string }) =>
+      `Fastify route declaration uses unsupported feature: ${params.feature}`,
   },
   'MT-I001': {
     code: 'MT-I001',

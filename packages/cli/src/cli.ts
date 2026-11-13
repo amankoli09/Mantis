@@ -36,7 +36,7 @@ export function createCli(): Command {
 
   program
     .command('scan')
-    .description('Statically scan an Express codebase (Fastify detection available; extraction coming next)')
+    .description('Statically scan an Express or Fastify codebase')
     .argument('<path>', 'Path to backend application root directory')
     .option('--json', 'Output raw ApiModel JSON')
     .option('--openapi', 'Export OpenAPI 3.0 specification JSON')

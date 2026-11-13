@@ -1,0 +1,103 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { afterEach, describe, expect, it } from 'vitest';
+import { FastifyAdapter } from '../src/index.js';
+
+const roots: string[] = [];
+afterEach(async () => { await Promise.all(roots.splice(0).map(root => rm(root, { recursive: true, force: true }))); });
+
+async function scan(source: string) {
+  const root = await mkdtemp(path.join(tmpdir(), 'mantis-fastify-'));
+  roots.push(root);
+  await writeFile(path.join(root, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { fastify: '^5' } }));
+  await writeFile(path.join(root, 'app.ts'), source);
+  const adapter = new FastifyAdapter();
+  const model = await adapter.scan(root);
+  expect(await adapter.scan(root)).toEqual(model);
+  return model;
+}
+
+describe('Fastify direct routes', () => {
+  it('extracts static routes, constants and inferred HEAD deterministically', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+const base = '/users';
+function handler() {}
+app.get(base + '/:id', handler);
+app.route({ method: ['POST', 'PUT'], url: '/users', handler });`);
+    expect(model.endpoints.map(e => `${e.method} ${e.path}`)).toEqual([
+      'POST /users', 'PUT /users', 'GET /users/:id', 'HEAD /users/:id',
+    ]);
+    expect(model.endpoints.find(e => e.method === 'HEAD')?.provenance.kind).toBe('inferred');
+    expect(new Set(model.endpoints.map(e => e.id)).size).toBe(model.endpoints.length);
+  });
+
+  it('honors HEAD opt-outs and explicit HEAD', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify({ exposeHeadRoutes: false });
+app.get('/a', () => {});
+app.get('/b', { exposeHeadRoute: false }, () => {});
+app.head('/a', () => {});`);
+    expect(model.endpoints.filter(e => e.method === 'HEAD').map(e => e.path)).toEqual(['/a']);
+    expect(model.endpoints.find(e => e.method === 'HEAD')?.provenance.kind).not.toBe('inferred');
+  });
+
+  it('reports unsupported all and dynamic paths without claiming certainty', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.all('/all', () => {});
+app.get(process.env.PATHNAME, () => {});`);
+    expect(model.diagnostics.some(d => d.code === 'MT-R005')).toBe(true);
+    expect(model.endpoints.some(e => e.confidence === 'uncertain' && e.confidenceReason === 'MT-R003')).toBe(true);
+  });
+
+  it('warns about plugin routes, conditional registrations and unsupported path matching', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(plugin);
+if (flag) app.get('/files/*', () => {});
+app.get('/n/:id(\\\\d+)', () => {});`);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
+    expect(model.endpoints.filter(e => e.method === 'GET').every(e => e.confidence === 'uncertain')).toBe(true);
+  });
+
+  it('does not infer HEAD when the option is dynamic and reports the uncertainty', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(options); app.get('/a', () => {});`);
+    expect(model.endpoints.some(e => e.method === 'HEAD')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('dynamic exposeHeadRoute'))).toBe(true);
+  });
+
+  it('prefers an explicit HEAD regardless of source order', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); app.get('/a', () => {}); app.head('/a', () => {});`);
+    const heads = model.endpoints.filter(e => e.method === 'HEAD');
+    expect(heads).toHaveLength(1);
+    expect(heads[0]?.provenance.kind).not.toBe('inferred');
+  });
+
+  it('records inline and local handler locations and reports imported handlers', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+import imported from './handler';
+const app = Fastify();
+function local() {}
+app.post('/named', local);
+app.post('/inline', () => {});
+app.post('/imported', imported);`);
+    expect(model.endpoints.find(e => e.path === '/named')?.description).toMatch(/app\.ts:4:0$/);
+    expect(model.endpoints.find(e => e.path === '/inline')?.description).toMatch(/app\.ts:6:\d+$/);
+    expect(model.diagnostics.some(d => d.code === 'MT-I001' && d.line === 7)).toBe(true);
+  });
+
+  it('reports unresolved methods, receivers, and spread options without guessing', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.route({ method: methods, url: '/dynamic', handler: () => {} });
+unknown.get('/unknown', () => {});
+app.get('/spread', { ...options }, () => {});`);
+    expect(model.diagnostics.some(d => d.message.includes('dynamic or unsupported route method'))).toBe(true);
+    expect(model.diagnostics.some(d => d.message.includes('route receiver cannot be resolved'))).toBe(true);
+    expect(model.endpoints.find(e => e.path === '/spread')?.confidence).toBe('uncertain');
+    expect(model.endpoints.some(e => e.method === 'HEAD' && e.path === '/spread')).toBe(false);
+    expect(model.endpoints.some(e => e.path === '/unknown')).toBe(false);
+  });
+});

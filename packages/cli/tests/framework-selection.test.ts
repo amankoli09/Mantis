@@ -55,10 +55,12 @@ describe('framework selection', () => {
       expect(adapter.name).toBe('adapter-express');
     } finally { vi.doUnmock('@mantis/adapter-fastify'); }
   });
-  it('selects Fastify but explicitly refuses a misleading empty scan during scaffold stage', async () => {
-    const root = await fixture({ fastify: '*' });
+  it('scans direct Fastify routes and warns that discovery may be incomplete', async () => {
+    const root = await fixture({ fastify: '*' }, "const app = require('fastify')(); app.get('/health', () => {});");
     const adapter = await loadProjectAdapter(root);
     expect(adapter.name).toBe('adapter-fastify');
-    await expect(adapter.scan(root)).rejects.toThrow('route extraction is not implemented');
+    const model = await adapter.scan(root);
+    expect(model.endpoints.some(endpoint => endpoint.id === 'GET /health')).toBe(true);
+    expect(model.diagnostics.some(diagnostic => diagnostic.code === 'MT-R005')).toBe(true);
   });
 });
