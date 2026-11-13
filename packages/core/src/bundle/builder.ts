@@ -25,40 +25,20 @@ const SENSITIVE_CONFIG_KEYS = new Set([
  * Recursively redacts any sensitive keys or values from a configuration object.
  */
 export function redactConfigObject(config: Record<string, unknown>): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-
-  for (const [key, value] of Object.entries(config)) {
-    const lowerKey = key.toLowerCase();
-    const isSensitiveKey =
-      SENSITIVE_CONFIG_KEYS.has(lowerKey) ||
-      Array.from(SENSITIVE_CONFIG_KEYS).some((s) => lowerKey.includes(s));
-
-    if (isSensitiveKey) {
-      if (value && typeof value === 'object' && !Array.isArray(value)) {
-        // Redact internal keys of auth objects (e.g., auth: { header: '...', value: '[REDACTED]' })
-        const inner = value as Record<string, unknown>;
-        const redactedInner: Record<string, unknown> = {};
-        for (const [ik, iv] of Object.entries(inner)) {
-          if (ik.toLowerCase() === 'value' || ik.toLowerCase().includes('token') || ik.toLowerCase().includes('secret')) {
-            redactedInner[ik] = '[REDACTED]';
-          } else {
-            redactedInner[ik] = iv;
-          }
-        }
-        result[key] = redactedInner;
-      } else {
-        result[key] = '[REDACTED]';
-      }
-    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
-      result[key] = redactConfigObject(value as Record<string, unknown>);
-    } else if (typeof value === 'string' && /^(bearer\s+|basic\s+|ghp_|glpat-|xoxb-)/i.test(value)) {
-      result[key] = '[REDACTED]';
-    } else {
-      result[key] = value;
+  const redact = (value: unknown, key: string, inAuth: boolean): unknown => {
+    const lower = key.toLowerCase();
+    const sensitive = [...SENSITIVE_CONFIG_KEYS].some((part) => lower.includes(part)) || (inAuth && lower !== 'header');
+    if (Array.isArray(value)) return value.map((item) => redact(item, key, inAuth));
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, redact(v, k, inAuth || sensitive)]));
     }
-  }
-
-  return result;
+    if (sensitive || (typeof value === 'string' && /^(bearer\s+|basic\s+|ghp_|glpat-|xoxb-)/i.test(value))) return '[REDACTED]';
+    if (typeof value === 'string') {
+      return value.replace(/([?&][^=&#]+)=([^&#]*)/g, '$1=[REDACTED]');
+    }
+    return value;
+  };
+  return redact(config, '', false) as Record<string, unknown>;
 }
 
 /**

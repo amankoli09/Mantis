@@ -8,9 +8,20 @@ import {
   buildDebugBundle,
   formatBundleMarkdown,
   formatBundleJson,
+  redactConfigObject,
 } from '@mantis/core';
 import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath, redactExecutionResult } from '@mantis/runner';
+
+// Bodies can echo credentials not identifiable from their field names. Preserve
+// their structure while withholding all scalar values in an exported excerpt.
+function redactExcerptBody(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(redactExcerptBody);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, redactExcerptBody(item)]));
+  }
+  return '[REDACTED]';
+}
 
 export interface BundleCliOptions {
   out?: string;
@@ -168,8 +179,8 @@ export async function bundleCommand(
           severity: 'error',
           message: `Finding for endpoint ${options.finding}`,
           endpointId: options.finding,
-          sanitizedRequest: redactedMatch.request,
-          sanitizedResponse: redactedMatch.response,
+          sanitizedRequest: { ...redactedMatch.request, ...(redactedMatch.request.body !== undefined ? { body: redactExcerptBody(redactedMatch.request.body) } : {}) },
+          sanitizedResponse: redactedMatch.response ? { ...redactedMatch.response, body: redactExcerptBody(redactedMatch.response.body) } : undefined,
         };
       }
     }
@@ -191,7 +202,7 @@ export async function bundleCommand(
     projectRoot: resolvedTarget,
     projectName,
     projectDependencies,
-    findingExcerpt,
+    findingExcerpt: findingExcerpt ? redactConfigObject(findingExcerpt as unknown as Record<string, unknown>) as unknown as typeof findingExcerpt : undefined,
   });
 
   const markdownContent = formatBundleMarkdown(bundle);
