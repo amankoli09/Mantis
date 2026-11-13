@@ -4,6 +4,8 @@
 
 Following the Phase 1 benchmark suite (M1-03), this report documents the recall and precision of Mantis on **5 real-world open-source TypeScript Express repositories** that Mantis authors did not write.
 
+These are development benchmarks, not an independent held-out evaluation. Findings from benchmark repositories informed extractor fixes; the measurements below describe this set and should not be generalized to other projects.
+
 The selected repositories represent diverse architectural styles and TypeScript idioms in the wild:
 1. **Barrel re-exports & subrouter root mount**: RealWorld Conduit Backend
 2. **Modular loaders & dependency injection**: Bulletproof Node.js

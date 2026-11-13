@@ -47,7 +47,7 @@ app.use('/api/v1', userRouter);
     version: '>= 5.0',
     role: 'Express with TypeScript',
     description:
-      'Mantis reads typed request parameters, query interfaces, and body definitions directly from AST type annotations without requiring ahead-of-time compilation. Benchmarked on 5 real-world TypeScript repositories with 91.5% recall and 100% precision on confirmed routes.',
+      'Mantis reads typed request parameters, query interfaces, and body definitions directly from AST type annotations without requiring ahead-of-time compilation. Tested on five open-source TypeScript Express projects; these are development benchmarks, not held-out accuracy measurements.',
     codeSnippet: `// TypeScript AST Extraction
 interface UserParams { id: string; }
 router.get<UserParams>('/users/:id', handler);`,

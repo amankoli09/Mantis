@@ -34,7 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added `'declared'` provenance kind to `ProvenanceKindSchema` for schema definitions extracted directly from TypeScript types.
 - **Benchmarking & Real-World Validation**:
   - Added real-world TypeScript benchmark suite (`pnpm benchmark:ts` / `scripts/run-ts-benchmarks.ts`) testing 5 open-source TypeScript Express repositories (`realworld`, `bulletproof-nodejs`, `geekyants-express-ts`, `watscho-express-ts`, `express-generator-typescript`).
-  - Measured 91.5% recall and 91.5% precision (100.0% precision on confirmed routes).
+  - Measured 91.5% recall and 91.5% precision on five development benchmark projects; these are not held-out accuracy estimates.
   - Published comprehensive analysis, miss classification, and reproduction guide in `docs/benchmarks-ts.md`.
 - **Documentation & Landing Page**:
   - Added dedicated TypeScript section to documentation site and updated generated references.
