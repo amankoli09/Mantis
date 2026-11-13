@@ -115,6 +115,7 @@ export function extractFileDeclarations(
   const expressFactoryBindings = new Set<Binding>();
   const expressRouterFactoryBindings = new Set<Binding>();
   const expressAppBindings = new Set<Binding>();
+  const destructuredAppBindings = new Set<Binding>();
   const expressRouterBindings = new Map<Binding, ExtractedRouter>();
 
   // Phase 1: Identify Express factory and Router imports / requires
@@ -413,6 +414,16 @@ export function extractFileDeclarations(
 
     Function(pathNode: NodePath<FunctionNode>) {
       for (const param of pathNode.node.params) {
+        if (param.type === 'ObjectPattern') {
+          for (const prop of param.properties) {
+            if (prop.type !== 'ObjectProperty' || prop.computed) continue;
+            const key = prop.key.type === 'Identifier' ? prop.key.name : prop.key.type === 'StringLiteral' ? prop.key.value : '';
+            const value = prop.value.type === 'AssignmentPattern' ? prop.value.left : prop.value;
+            if (key !== 'app' || value.type !== 'Identifier') continue;
+            const binding = pathNode.scope.getBinding(value.name);
+            if (binding) destructuredAppBindings.add(binding);
+          }
+        }
         if (param.type === 'Identifier') {
           if (param.name === 'app') {
             const binding = pathNode.scope.getBinding('app');
@@ -460,6 +471,21 @@ export function extractFileDeclarations(
       if (memberExpr.property.type !== 'Identifier') return;
 
       const methodName = memberExpr.property.name.toLowerCase();
+
+      if (memberExpr.object.type === 'Identifier' &&
+          (SUPPORTED_HTTP_METHODS.has(methodName) || methodName === 'all' || methodName === 'use')) {
+        const binding = pathNode.scope.getBinding(memberExpr.object.name);
+        if (binding && destructuredAppBindings.has(binding)) {
+          const diagnostic = createDiagnostic('MT-R002', { mountPath: '<destructured app parameter>' }, {
+            file: filePathForProvenance,
+            line: node.loc?.start.line ?? 1,
+            column: node.loc?.start.column,
+          });
+          diagnostic.message += '; routes may be missing because the destructured app parameter cannot be resolved statically.';
+          diagnostics.push(diagnostic);
+          return;
+        }
+      }
 
       // Check if callee object is an App or Router
       let appBinding: Binding | null = null;
