@@ -23,6 +23,35 @@ describe('CLI bundle command (mantis bundle)', () => {
     }
   });
 
+  it('redacts nested credentials and URL tokens in config and selected session excerpts', async () => {
+    const app = path.join(tmpDir, 'app');
+    await fs.mkdir(app, { recursive: true });
+    await fs.writeFile(path.join(app, 'package.json'), JSON.stringify({ name: 'test', dependencies: { express: '^4' } }));
+    await fs.writeFile(path.join(app, 'app.js'), "const app = require('express')(); app.get('/x', (req, res) => res.send('ok')); module.exports = app;");
+    const secrets = ['bearerSecret123', 'basicSecret456', 'apiSecret789', 'cookieSecret123', 'querySecret456'];
+    const config = { auth: { header: 'Authorization', value: `Bearer ${secrets[0]}`, nested: { password: secrets[1], opaque: secrets[2] } }, basic: `Basic ${secrets[1]}`, headers: { 'x-api-key': secrets[2], Cookie: secrets[3] }, baseUrl: `http://localhost:3000/?token=${secrets[4]}`, reference: '${API_TOKEN}' };
+    await fs.writeFile(path.join(app, 'mantis.config.json'), JSON.stringify(config));
+    const session = path.join(tmpDir, 'session.json');
+    await fs.writeFile(session, JSON.stringify({ requests: [{ endpointId: 'GET /x', request: { method: 'GET', url: `http://localhost:3000/?token=${secrets[4]}`, headers: { Authorization: `Bearer ${secrets[0]}`, Cookie: secrets[3], 'x-api-key': secrets[2] } }, response: { status: 200, headers: {}, body: `echo ${secrets.join(' ')}` }, durationMs: 1 }] }));
+    const out = path.join(tmpDir, 'redacted');
+    expect(await runCli(['node', 'mantis', 'bundle', app, '--out', out, '--yes', '--finding', 'GET /x', '--session', session])).toBe(0);
+    for (const content of [await fs.readFile(`${out}.json`, 'utf8'), await fs.readFile(`${out}.md`, 'utf8')]) {
+      for (const secret of secrets) expect(content).not.toContain(secret);
+      expect(content).toContain('[REDACTED]');
+    }
+    const parsed = JSON.parse(await fs.readFile(`${out}.json`, 'utf8'));
+    expect(parsed.redactedConfig.auth.nested.opaque).toBe('[REDACTED]');
+    expect(parsed.redactedConfig.reference).toBe('${API_TOKEN}');
+  });
+
+  it('does not copy report contents when a report is supplied as a session', async () => {
+    const report = path.join(tmpDir, 'report.json');
+    await fs.writeFile(report, JSON.stringify({ findings: [{ message: 'reportSecret987' }] }));
+    const out = path.join(tmpDir, 'report-bundle');
+    expect(await runCli(['node', 'mantis', 'bundle', fixturesDir, '--out', out, '--yes', '--finding', 'GET /health', '--session', report])).toBe(0);
+    for (const suffix of ['json', 'md']) expect(await fs.readFile(`${out}.${suffix}`, 'utf8')).not.toContain('reportSecret987');
+  });
+
   it('guarantees zero network calls during bundle generation', async () => {
     const httpSpy = vi.spyOn(http, 'request');
     const httpsSpy = vi.spyOn(https, 'request');
