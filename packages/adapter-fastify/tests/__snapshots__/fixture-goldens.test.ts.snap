@@ -1,0 +1,1379 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`Fastify fixture goldens > F01 shorthand (app.get('/health', () => {});, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:4:19",
+      "effect": "unknown",
+      "id": "GET /health",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/health",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:4:19",
+      "effect": "unknown",
+      "id": "HEAD /health",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/health",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F01 shorthand (app.get('/health', () => {});, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:4:19",
+      "effect": "unknown",
+      "id": "GET /health",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/health",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:4:19",
+      "effect": "unknown",
+      "id": "HEAD /health",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/health",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F02 route object (app.route({ method: ['GET', 'POST'], url: '/items', handler });, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /items",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "POST /items",
+      "method": "POST",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /items",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F02 route object (app.route({ method: ['GET', 'POST'], url: '/items', handler });, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /items",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "POST /items",
+      "method": "POST",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /items",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/items",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F03 all (app.all('/all', handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.js",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: all() also registers QUERY and TRACE, which the model cannot represent",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /all",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "POST /all",
+      "method": "POST",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "PUT /all",
+      "method": "PUT",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "PATCH /all",
+      "method": "PATCH",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "DELETE /all",
+      "method": "DELETE",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "OPTIONS /all",
+      "method": "OPTIONS",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /all",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F03 all (app.all('/all', handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.ts",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: all() also registers QUERY and TRACE, which the model cannot represent",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /all",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "POST /all",
+      "method": "POST",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "PUT /all",
+      "method": "PUT",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "PATCH /all",
+      "method": "PATCH",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "DELETE /all",
+      "method": "DELETE",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "OPTIONS /all",
+      "method": "OPTIONS",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /all",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/all",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F04 parameter (app.get('/users/:id', handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /users/:id",
+      "method": "GET",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.js",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/users/:id",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /users/:id",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.js",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/users/:id",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F04 parameter (app.get('/users/:id', handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /users/:id",
+      "method": "GET",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.ts",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/users/:id",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /users/:id",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.ts",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/users/:id",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F05 regex (app.get('/numbers/:id(\\\\d+)', handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.js",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: wildcard or regex path matching is not represented by the model",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /numbers/:id(\\d+)",
+      "method": "GET",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.js",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/numbers/:id(\\d+)",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /numbers/:id(\\d+)",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.js",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/numbers/:id(\\d+)",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F05 regex (app.get('/numbers/:id(\\\\d+)', handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.ts",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: wildcard or regex path matching is not represented by the model",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /numbers/:id(\\d+)",
+      "method": "GET",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.ts",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/numbers/:id(\\d+)",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /numbers/:id(\\d+)",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [
+        {
+          "in": "path",
+          "name": "id",
+          "provenance": {
+            "column": 0,
+            "filePath": "<fixture>/app.ts",
+            "kind": "literal",
+            "line": 4,
+          },
+          "required": true,
+        },
+      ],
+      "path": "/numbers/:id(\\d+)",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F06 wildcard (app.get('/files/*', handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.js",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: wildcard or regex path matching is not represented by the model",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /files/*",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/files/*",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /files/*",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/files/*",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F06 wildcard (app.get('/files/*', handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+    {
+      "code": "MT-R005",
+      "column": 0,
+      "file": "<fixture>/app.ts",
+      "line": 4,
+      "message": "Fastify route declaration uses unsupported feature: wildcard or regex path matching is not represented by the model",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /files/*",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/files/*",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005",
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /files/*",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/files/*",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "inferred",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F07 explicit HEAD (app.head('/head', handler); app.get('/head', handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /head",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/head",
+      "provenance": {
+        "column": 28,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "HEAD /head",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/head",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F07 explicit HEAD (app.head('/head', handler); app.get('/head', handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /head",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/head",
+      "provenance": {
+        "column": 28,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "HEAD /head",
+      "method": "HEAD",
+      "middleware": [],
+      "params": [],
+      "path": "/head",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F08 HEAD opt-out (app.get('/private', { exposeHeadRoute: false }, handler);, js) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.js:3:0",
+      "effect": "unknown",
+      "id": "GET /private",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/private",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.js",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;
+
+exports[`Fastify fixture goldens > F08 HEAD opt-out (app.get('/private', { exposeHeadRoute: false }, handler);, ts) 1`] = `
+{
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "file": "<fixture>",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "severity": "warning",
+    },
+  ],
+  "endpoints": [
+    {
+      "auth": {
+        "type": "unknown",
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "description": "Handler: <fixture>/app.ts:3:0",
+      "effect": "unknown",
+      "id": "GET /private",
+      "method": "GET",
+      "middleware": [],
+      "params": [],
+      "path": "/private",
+      "provenance": {
+        "column": 0,
+        "filePath": "<fixture>/app.ts",
+        "kind": "literal",
+        "line": 4,
+      },
+      "responses": [],
+    },
+  ],
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "fastify",
+    "language": "javascript",
+    "name": "fastify-fixture",
+    "root": "<fixture>",
+  },
+}
+`;

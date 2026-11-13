@@ -22,7 +22,7 @@ describe('built framework selection', () => {
     const loader = path.join(dir, 'loader.mjs');
     await fs.writeFile(loader, `export async function load(url, context, nextLoad) {
       const result = await nextLoad(url, context);
-      if (result.source && String(result.source).includes('var FASTIFY_SCAFFOLD_MESSAGE =')) throw new Error('FASTIFY_IMPORT_SENTINEL');
+      if (result.source && String(result.source).includes('Fastify route discovery is incomplete')) throw new Error('FASTIFY_IMPORT_SENTINEL');
       return result;
     }`);
     const flags = ['--experimental-loader', pathToFileURL(loader).href];
@@ -33,13 +33,15 @@ describe('built framework selection', () => {
     expect(fastify.status).not.toBe(0);
     expect(fastify.stderr).toContain('FASTIFY_IMPORT_SENTINEL');
   });
-  it('returns a scaffold-stage message instead of falsely reporting zero routes', async () => {
+  it('scans direct Fastify routes and reports incomplete discovery', async () => {
     const dir = await temp();
     await fs.writeFile(path.join(dir, 'package.json'), JSON.stringify({ dependencies: { fastify: '*' } }));
-    const result = run(['scan', dir]);
-    expect(result.status).toBe(2);
-    expect(result.stderr).toContain('route extraction is not implemented yet');
-    expect(result.stdout).not.toContain('0 discovered');
+    await fs.writeFile(path.join(dir, 'app.js'), "const app = require('fastify')(); app.get('/health', () => {});");
+    const result = run(['scan', dir, '--json']);
+    expect(result.status).toBe(0);
+    const model = JSON.parse(result.stdout);
+    expect(model.endpoints.some((endpoint: { id: string }) => endpoint.id === 'GET /health')).toBe(true);
+    expect(model.diagnostics.some((diagnostic: { code: string }) => diagnostic.code === 'MT-R005')).toBe(true);
   });
   it('rejects mixed-framework projects with actionable guidance', async () => {
     const dir = await temp();
