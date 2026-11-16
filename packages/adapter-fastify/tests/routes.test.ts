@@ -19,6 +19,22 @@ async function scan(source: string) {
 }
 
 describe('Fastify direct routes', () => {
+  it.each([
+    ['arrow', 'const users = async api => { api.get("/users", () => {}); };'],
+    ['function expression', 'const users = async function (api) { api.get("/users", () => {}); };'],
+  ])('resolves a unique local const %s plugin', async (_kind, declaration) => {
+    const model = await scan(`import Fastify from 'fastify';\nconst app = Fastify();\n${declaration}\napp.register(users, { prefix: '/api' });`);
+    const route = model.endpoints.find(e => e.method === 'GET' && e.path === '/api/users');
+    expect(route?.confidence).toBe('confirmed');
+    expect(route?.mountChain?.map(m => m.line)).toEqual([4]);
+  });
+
+  it('does not resolve a const plugin registered before initialization', async () => {
+    const model = await scan(`import Fastify from 'fastify';\nconst app = Fastify();\napp.register(users, { prefix: '/api' });\nconst users = async api => { api.get('/users', () => {}); };`);
+    expect(model.endpoints.some(e => e.path === '/api/users')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
+  });
+
   it('resolves a named same-file plugin registered after its declaration', async () => {
     const model = await scan(`import Fastify from 'fastify';
 const app = Fastify();

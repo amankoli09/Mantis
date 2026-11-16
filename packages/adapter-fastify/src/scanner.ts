@@ -92,8 +92,8 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (binding) instances.set(binding, enabled);
       },
     });
-    // Resolve only a uniquely referenced same-file function declaration registered
-    // at the top level. Other forms retain the incomplete-discovery diagnostic.
+    // Resolve only uniquely referenced local functions registered at the top level.
+    // Const initializers must occur before registration; other forms remain diagnostic.
     const resolvedNamedRegistrations = new WeakSet<CallExpression>();
     traverse(ast, {
       CallExpression(p: NodePath<CallExpression>) {
@@ -102,8 +102,10 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         const instance = p.scope.getBinding(call.callee.object.name);
         if (!instance || !instances.has(instance) || call.arguments[0]?.type !== 'Identifier') return;
         const plugin = p.scope.getBinding(call.arguments[0].name);
-        if (!plugin?.constant || plugin.referencePaths.length !== 1 || !plugin.path.isFunctionDeclaration()) return;
-        const fn = plugin.path;
+        if (!plugin?.constant || plugin.referencePaths.length !== 1) return;
+        const declaration = plugin.path;
+        const fn = declaration.isFunctionDeclaration() ? declaration : declaration.isVariableDeclarator() && plugin.kind === 'const' && (declaration.node.end ?? Infinity) < (call.start ?? -1) ? declaration.get('init') : undefined;
+        if (!fn || !(fn.isFunctionDeclaration() || fn.isFunctionExpression() || fn.isArrowFunctionExpression())) return;
         if (fn.node.params[0]?.type !== 'Identifier') return;
         const child = fn.scope.getBinding(fn.node.params[0].name);
         const options = call.arguments[1];
