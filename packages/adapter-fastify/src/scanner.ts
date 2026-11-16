@@ -68,6 +68,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
     catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message })); continue; }
     const factories = new Set<Binding>();
     const instances = new Map<Binding, boolean | undefined>();
+    const pluginContexts = new Map<Binding, { prefix: string; chain: Array<{ filePath: string; line: number }>; functionNode: Node }>();
     traverse(ast, {
       ImportDeclaration(p) { if (p.node.source.value === 'fastify') for (const s of p.node.specifiers) if (s.type === 'ImportDefaultSpecifier' || s.type === 'ImportNamespaceSpecifier' || (s.type === 'ImportSpecifier' && s.imported.type === 'Identifier' && s.imported.name === 'fastify')) { const b = p.scope.getBinding(s.local.name); if (b) factories.add(b); } },
       VariableDeclarator(p) {
@@ -97,7 +98,27 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier') return;
         const method = call.callee.property.name.toUpperCase();
         const binding = p.scope.getBinding(call.callee.object.name);
+        const currentContext = binding ? pluginContexts.get(binding) : undefined;
+        if (currentContext && p.getFunctionParent()?.node !== currentContext.functionNode && (methods.has(method) || method === 'REGISTER' || method === 'ROUTE' || method === 'ALL')) {
+          diagnostics.push(createDiagnostic('MT-R005', { feature: 'nested function may contain routes not included in this scan' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
+          return;
+        }
         if (method === 'REGISTER' && binding && instances.has(binding)) {
+          const plugin = p.get('arguments')[0];
+          const options = call.arguments[1];
+          const parent = pluginContexts.get(binding);
+          const prefixNode = options?.type === 'ObjectExpression' ? property(options, 'prefix') : undefined;
+          const hasSpread = options?.type === 'ObjectExpression' && options.properties.some(item => item.type !== 'ObjectProperty' || item.computed);
+          const prefix = prefixNode ? resolveString(prefixNode, p.scope) : '';
+          const conditional = p.findParent(parentPath => parentPath.isIfStatement() || parentPath.isConditionalExpression() || parentPath.isLoop());
+          if (plugin && (plugin.isFunctionExpression() || plugin.isArrowFunctionExpression()) && plugin.node.params[0]?.type === 'Identifier' && (!options || options.type === 'ObjectExpression') && !hasSpread && prefix !== undefined && (prefix === '' || prefix.startsWith('/')) && !conditional) {
+            const child = plugin.scope.getBinding(plugin.node.params[0].name);
+            if (child?.constant) {
+              instances.set(child, instances.get(binding));
+              pluginContexts.set(child, { prefix: `${parent?.prefix ?? ''}${prefix}`, chain: [...(parent?.chain ?? []), { filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: plugin.node });
+              return;
+            }
+          }
           diagnostics.push(createDiagnostic('MT-R005', { feature: 'plugin registration may contain routes not included in this scan' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
           return;
         }
@@ -122,7 +143,13 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (!pathNode || pathNode.type === 'SpreadElement' || pathNode.type === 'ArgumentPlaceholder') { warn('missing or dynamic route path'); return; }
         const resolved = resolveString(pathNode, p.scope);
         const raw = source.slice(pathNode.start ?? 0, pathNode.end ?? 0);
-        const routePath = resolved ?? `/<${raw.replace(/\s+/g, ' ').slice(0, 60)}>`;
+        const localPath = resolved ?? `/<${raw.replace(/\s+/g, ' ').slice(0, 60)}>`;
+        const context = pluginContexts.get(binding);
+        if (context?.prefix && (localPath === '/' || context.prefix.endsWith('/'))) {
+          warn('plugin root or trailing-slash prefix behaviour is not yet resolved; routes may be missing');
+          return;
+        }
+        const routePath = `${context?.prefix ?? ''}${localPath}` || '/';
         const special = /\*|:[^/]+\(/.test(routePath);
         const options = obj ?? (call.arguments[1]?.type === 'ObjectExpression' ? call.arguments[1] : undefined);
         const hasSpread = options?.properties.some(item => item.type === 'SpreadElement') ?? false;
@@ -151,7 +178,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         }
         const handlerLocation = handlerNode?.loc?.start;
         for (const routeMethod of routeMethods) {
-          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...routePath.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined ? 'MT-R003' : special || conditional || hasSpread ? 'MT-R005' : null };
+          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...routePath.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined ? 'MT-R003' : special || conditional || hasSpread ? 'MT-R005' : null };
           routes.push({ endpoint, headEnabled: head === true });
         }
       },

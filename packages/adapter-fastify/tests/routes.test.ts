@@ -19,6 +19,59 @@ async function scan(source: string) {
 }
 
 describe('Fastify direct routes', () => {
+  it('resolves nested inline plugin prefixes with mount evidence', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(async function (api) {
+  api.register(async function (v1) {
+    v1.get('/users', () => {});
+  }, { prefix: '/v1' });
+}, { prefix: '/api' });`);
+    const route = model.endpoints.find(e => e.method === 'GET' && e.path === '/api/v1/users');
+    expect(route?.confidence).toBe('confirmed');
+    expect(route?.mountChain?.map(m => m.line)).toEqual([3, 4]);
+  });
+
+  it('does not treat an unrelated function parameter as a Fastify plugin', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+function unrelated(api) { api.get('/not-a-route', () => {}); }
+app.get('/real', () => {});`);
+    expect(model.endpoints.some(e => e.path === '/not-a-route')).toBe(false);
+  });
+
+  it('reports dynamically prefixed inline plugins without inventing mounted paths', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(async function (api) { api.get('/users', () => {}); }, { prefix: process.env.PREFIX });`);
+    expect(model.endpoints.some(e => e.path === '/users')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration') && d.line === 3)).toBe(true);
+  });
+
+  it('does not guess computed registration options', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(async function (api) { api.get('/users', () => {}); }, { [key]: '/api' });`);
+    expect(model.endpoints.some(e => e.path === '/users')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration') && d.line === 3)).toBe(true);
+  });
+
+  it('reports unresolved plugin root slash behaviour instead of inventing a route', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(async function (api) { api.get('/', () => {}); }, { prefix: '/api' });`);
+    expect(model.endpoints.some(e => e.path.startsWith('/api'))).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin root') && d.line === 3)).toBe(true);
+  });
+
+  it('does not assume a nested function is executed during plugin registration', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+app.register(async function (api) { function later() { api.get('/hidden', () => {}); } }, { prefix: '/api' });`);
+    expect(model.endpoints.some(e => e.path === '/api/hidden')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('nested function') && d.line === 3)).toBe(true);
+  });
+
   it('extracts static routes, constants and inferred HEAD deterministically', async () => {
     const model = await scan(`import Fastify from 'fastify';
 const app = Fastify();
