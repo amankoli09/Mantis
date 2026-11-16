@@ -145,14 +145,24 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         const raw = source.slice(pathNode.start ?? 0, pathNode.end ?? 0);
         const localPath = resolved ?? `/<${raw.replace(/\s+/g, ' ').slice(0, 60)}>`;
         const context = pluginContexts.get(binding);
-        if (context?.prefix && (localPath === '/' || context.prefix.endsWith('/'))) {
+        const options = obj ?? (call.arguments[1]?.type === 'ObjectExpression' ? call.arguments[1] : undefined);
+        const hasSpread = options?.properties.some(item => item.type !== 'ObjectProperty' || item.computed) ?? false;
+        let routePaths = [`${context?.prefix ?? ''}${localPath}` || '/'];
+        if (context?.prefix && context.prefix.endsWith('/')) {
           warn('plugin root or trailing-slash prefix behaviour is not yet resolved; routes may be missing');
           return;
         }
-        const routePath = `${context?.prefix ?? ''}${localPath}` || '/';
-        const special = /\*|:[^/]+\(/.test(routePath);
-        const options = obj ?? (call.arguments[1]?.type === 'ObjectExpression' ? call.arguments[1] : undefined);
-        const hasSpread = options?.properties.some(item => item.type === 'SpreadElement') ?? false;
+        if (context?.prefix && localPath === '/') {
+          const modeNode = property(options, 'prefixTrailingSlash');
+          const mode = modeNode ? resolveString(modeNode, p.scope) : 'both';
+          if (hasSpread || !mode || !['both', 'slash', 'no-slash'].includes(mode)) {
+            warn('plugin root slash mode cannot be resolved; routes may be missing');
+            return;
+          }
+          if (mode === 'both') warn('plugin root alias with a trailing slash shares a normalized endpoint ID and is not represented separately');
+          routePaths = [mode === 'slash' ? `${context.prefix}/` : context.prefix];
+        }
+        const special = routePaths.some(routePath => /\*|:[^/]+\(/.test(routePath));
         if (hasSpread) warn('route options contain a spread whose values cannot be resolved');
         const localHead = property(options, 'exposeHeadRoute');
         const globalHead = instances.get(binding);
@@ -177,7 +187,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           diagnostics.push(createDiagnostic('MT-I001', { reason: 'Fastify handler could not be statically resolved' }, { file: display, line, column }));
         }
         const handlerLocation = handlerNode?.loc?.start;
-        for (const routeMethod of routeMethods) {
+        for (const routeMethod of routeMethods) for (const routePath of routePaths) {
           const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...routePath.matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined ? 'MT-R003' : special || conditional || hasSpread ? 'MT-R005' : null };
           routes.push({ endpoint, headEnabled: head === true });
         }

@@ -56,12 +56,23 @@ app.register(async function (api) { api.get('/users', () => {}); }, { [key]: '/a
     expect(model.diagnostics.some(d => d.message.includes('plugin registration') && d.line === 3)).toBe(true);
   });
 
-  it('reports unresolved plugin root slash behaviour instead of inventing a route', async () => {
+  it('reports the additional alias for a prefixed plugin root route by default', async () => {
     const model = await scan(`import Fastify from 'fastify';
 const app = Fastify();
 app.register(async function (api) { api.get('/', () => {}); }, { prefix: '/api' });`);
-    expect(model.endpoints.some(e => e.path.startsWith('/api'))).toBe(false);
-    expect(model.diagnostics.some(d => d.message.includes('plugin root') && d.line === 3)).toBe(true);
+    expect(model.endpoints.filter(e => e.method === 'GET').map(e => e.path)).toEqual(['/api']);
+    expect(model.diagnostics.some(d => d.message.includes('root alias'))).toBe(true);
+  });
+
+  it.each([['slash', ['/api/']], ['no-slash', ['/api']], ['both', ['/api']]])('honors root prefixTrailingSlash %s', async (mode, expected) => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); app.register(async function (api) { api.get('/', { prefixTrailingSlash: '${mode}' }, () => {}); }, { prefix: '/api' });`);
+    expect(model.endpoints.filter(e => e.method === 'GET').map(e => e.path)).toEqual(expected);
+  });
+
+  it('reports a dynamic root slash mode without guessing aliases', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); app.register(async function (api) { api.get('/', { prefixTrailingSlash: mode }, () => {}); }, { prefix: '/api' });`);
+    expect(model.endpoints.filter(e => e.method === 'GET')).toHaveLength(0);
+    expect(model.diagnostics.some(d => d.message.includes('plugin root'))).toBe(true);
   });
 
   it('does not assume a nested function is executed during plugin registration', async () => {
