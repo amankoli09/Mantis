@@ -2,6 +2,8 @@
 
 Welcome to the **Mantis Alpha Tester Kit**! This guide helps you evaluate the early Express release, report discrepancies, and provide feedback. JavaScript and TypeScript Express projects are in scope; Fastify, NestJS and other frameworks are not supported yet.
 
+Participation is voluntary. Before sharing feedback, agree with the maintainer on what may be recorded, where it will be stored, and whether an anonymized summary may be published. You may skip questions or stop at any time. Do not send source code, credentials, identifying details, or project artifacts unless you specifically choose to and have permission to share them. A written summary without files is enough.
+
 ---
 
 ## 🔒 Privacy & Telemetry Commitment
@@ -21,6 +23,8 @@ npx --no-install mantis --version
 ```
 
 The version should match the tarball you were given. `--no-install` prevents npx from silently downloading a different package. You do not need to publish or install an npm registry package for this test.
+
+Installing a package can run installation scripts and modify your dependency files. Use a disposable copy of your project if you prefer. The maintainer should provide the exact version and tarball only after the release prerequisites have been checked.
 
 ---
 
@@ -97,6 +101,7 @@ npx --no-install mantis ui . --base-url http://127.0.0.1:3000
 Press Enter to explore routes, Space to mark routes, and `R` to run the marked routes (or all routes if none are marked). Review the summary and use `e` to export a report. The TUI does not start or restart your server. Press Escape or Ctrl+C during a run to cancel.
 
 Review the discovered routes before testing: static analysis can miss dynamic routes and cannot prove that a route is safe or that authentication is absent.
+Some routes may be invisible to static analysis without a diagnostic, so compare the output with routes you already know; absence of warnings is not proof of complete discovery.
 
 ---
 
@@ -138,3 +143,15 @@ We appreciate your time testing Mantis! Please share only information you are co
 | **Feature Requests** | [Feature Request Form](https://github.com/amankoli09/Mantis/issues/new?template=04_feature_request.yml) |
 
 Before attaching a `.json` bundle or pasting a `.md` summary, inspect it and remove anything you do not want to share. A short written description is also useful. Please tell us which framework and version you use, what you expected, what happened, and whether you would use Mantis again.
+
+### Common feedback questions
+
+1. Did installation and the scan complete? If not, where did you stop?
+2. Compared with routes you know, what seemed missing, incorrect, or uncertain? Do not share route names unless you want to.
+3. What was confusing or slow, and what would have helped?
+4. Which results did you trust or distrust, and why?
+5. If you chose to run the dry run, live test, or TUI, what happened? These are optional.
+6. Which backend frameworks do you use or need next, and for what kind of work?
+7. May the maintainer record an anonymized summary and its date? State any restrictions.
+
+The maintainer records completed and incomplete attempts separately in the [Gate A evidence ledger](./gate-a-evidence.md). Three completed exercises are a small qualitative alpha, not an accuracy benchmark.
