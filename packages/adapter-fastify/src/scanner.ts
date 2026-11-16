@@ -111,7 +111,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (options?.type === 'ObjectExpression' && options.properties.some(item => item.type !== 'ObjectProperty' || item.computed)) return;
         const prefixNode = options?.type === 'ObjectExpression' ? property(options, 'prefix') : undefined;
         const prefix = prefixNode ? resolveString(prefixNode, p.scope) : '';
-        if (prefix === undefined || (prefix !== '' && !prefix.startsWith('/')) || p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLoop())) return;
+        if (prefix === undefined || (prefix !== '' && !prefix.startsWith('/')) || p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase() || parent.isTryStatement() || parent.isLoop())) return;
         instances.set(child, instances.get(instance));
         pluginContexts.set(child, { prefix, chain: [{ filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: fn.node });
         resolvedNamedRegistrations.add(call);
@@ -136,7 +136,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           const prefixNode = options?.type === 'ObjectExpression' ? property(options, 'prefix') : undefined;
           const hasSpread = options?.type === 'ObjectExpression' && options.properties.some(item => item.type !== 'ObjectProperty' || item.computed);
           const prefix = prefixNode ? resolveString(prefixNode, p.scope) : '';
-          const conditional = p.findParent(parentPath => parentPath.isIfStatement() || parentPath.isConditionalExpression() || parentPath.isLoop());
+          const conditional = p.findParent(parentPath => parentPath.isIfStatement() || parentPath.isConditionalExpression() || parentPath.isLogicalExpression() || parentPath.isSwitchCase() || parentPath.isTryStatement() || parentPath.isLoop());
           if (plugin && (plugin.isFunctionExpression() || plugin.isArrowFunctionExpression()) && plugin.node.params[0]?.type === 'Identifier' && (!options || options.type === 'ObjectExpression') && !hasSpread && prefix !== undefined && (prefix === '' || prefix.startsWith('/')) && !conditional) {
             const child = plugin.scope.getBinding(plugin.node.params[0].name);
             if (child?.constant) {

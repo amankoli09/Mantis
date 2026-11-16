@@ -39,6 +39,21 @@ app.register(users, { prefix: '/b' });`);
     expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
   });
 
+  it('does not confirm a named plugin registered through a logical condition', async () => {
+    const model = await scan(`import Fastify from 'fastify';
+const app = Fastify();
+async function users(api) { api.get('/users', () => {}); }
+enabled && app.register(users, { prefix: '/api' });`);
+    expect(model.endpoints.some(e => e.path === '/api/users')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
+  });
+
+  it('does not confirm an inline plugin registered through a logical condition', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); enabled && app.register(async api => { api.get('/users', () => {}); }, { prefix: '/api' });`);
+    expect(model.endpoints.some(e => e.path === '/api/users')).toBe(false);
+    expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
+  });
+
   it('resolves nested inline plugin prefixes with mount evidence', async () => {
     const model = await scan(`import Fastify from 'fastify';
 const app = Fastify();
