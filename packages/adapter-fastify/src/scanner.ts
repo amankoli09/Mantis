@@ -92,6 +92,31 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (binding) instances.set(binding, enabled);
       },
     });
+    // Resolve only a uniquely referenced same-file function declaration registered
+    // at the top level. Other forms retain the incomplete-discovery diagnostic.
+    const resolvedNamedRegistrations = new WeakSet<CallExpression>();
+    traverse(ast, {
+      CallExpression(p: NodePath<CallExpression>) {
+        const call = p.node;
+        if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.property.type !== 'Identifier' || call.callee.property.name !== 'register' || call.callee.object.type !== 'Identifier' || p.getFunctionParent()) return;
+        const instance = p.scope.getBinding(call.callee.object.name);
+        if (!instance || !instances.has(instance) || call.arguments[0]?.type !== 'Identifier') return;
+        const plugin = p.scope.getBinding(call.arguments[0].name);
+        if (!plugin?.constant || plugin.referencePaths.length !== 1 || !plugin.path.isFunctionDeclaration()) return;
+        const fn = plugin.path;
+        if (fn.node.params[0]?.type !== 'Identifier') return;
+        const child = fn.scope.getBinding(fn.node.params[0].name);
+        const options = call.arguments[1];
+        if (!child?.constant || (options && options.type !== 'ObjectExpression')) return;
+        if (options?.type === 'ObjectExpression' && options.properties.some(item => item.type !== 'ObjectProperty' || item.computed)) return;
+        const prefixNode = options?.type === 'ObjectExpression' ? property(options, 'prefix') : undefined;
+        const prefix = prefixNode ? resolveString(prefixNode, p.scope) : '';
+        if (prefix === undefined || (prefix !== '' && !prefix.startsWith('/')) || p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLoop())) return;
+        instances.set(child, instances.get(instance));
+        pluginContexts.set(child, { prefix, chain: [{ filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: fn.node });
+        resolvedNamedRegistrations.add(call);
+      },
+    });
     traverse(ast, {
       CallExpression(p: NodePath<CallExpression>) {
         const call = p.node;
@@ -104,6 +129,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           return;
         }
         if (method === 'REGISTER' && binding && instances.has(binding)) {
+          if (resolvedNamedRegistrations.has(call)) return;
           const plugin = p.get('arguments')[0];
           const options = call.arguments[1];
           const parent = pluginContexts.get(binding);
