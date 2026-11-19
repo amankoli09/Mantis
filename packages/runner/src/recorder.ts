@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { SessionSchema, type Session, type ExecutionResult } from '@mantis/core';
+import { SessionSchema, readBoundedFile, SESSION_FILE_BYTES, assertBoundedInput, type Session, type ExecutionResult } from '@mantis/core';
 
 const SENSITIVE_HEADER_NAMES = new Set([
   'authorization',
@@ -193,8 +193,9 @@ export async function saveSession(session: Session, outputDir = '.mantis/session
  * Loads a session file from disk and validates it against the core Session schema.
  */
 export async function loadSession(sessionPath: string): Promise<Session> {
-  const content = await fs.readFile(sessionPath, 'utf8');
+  const content = await readBoundedFile(sessionPath, 'session', SESSION_FILE_BYTES);
   const parsed = JSON.parse(content);
+  assertBoundedInput(parsed);
   return SessionSchema.parse(parsed);
 }
 

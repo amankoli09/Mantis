@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { DiagnosticCodeSchema } from '../schema/diagnostics.js';
+import { assertBoundedInput } from '../input-bounds.js';
 
 export const BaselineFindingEntrySchema = z.object({
   fingerprint: z.string().min(1, 'Fingerprint must not be empty'),
@@ -85,6 +86,7 @@ export function parseBaseline(jsonString: string): Baseline {
   } catch (err) {
     throw new Error(`Failed to parse baseline JSON: ${(err as Error).message}`);
   }
+  assertBoundedInput(parsed);
   const result = BaselineSchema.safeParse(parsed);
   if (!result.success) {
     const formattedErrors = result.error.issues

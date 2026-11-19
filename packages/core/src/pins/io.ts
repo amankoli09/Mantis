@@ -1,6 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { RegressionPin } from './types.js';
+import { InputFileTooLargeError, readBoundedFile } from '../bounded-file.js';
+import { PIN_FILE_BYTES } from '../input-limits.js';
+import { assertBoundedInput, InputBoundsError } from '../input-bounds.js';
 
 /**
  * Deterministically sorts object keys recursively for byte-stable JSON serialization.
@@ -53,13 +56,15 @@ export function savePin(projectDir: string, pin: RegressionPin): Promise<string>
  */
 export async function loadPin(filePath: string): Promise<RegressionPin | null> {
   try {
-    const raw = await fs.readFile(filePath, 'utf-8');
+    const raw = await readBoundedFile(filePath, 'pin', PIN_FILE_BYTES);
     const parsed = JSON.parse(raw);
+    assertBoundedInput(parsed);
     if (parsed && parsed.version === 1 && typeof parsed.fingerprint === 'string') {
       return parsed as RegressionPin;
     }
     return null;
-  } catch {
+  } catch (error) {
+    if (error instanceof InputFileTooLargeError || error instanceof InputBoundsError) throw error;
     return null;
   }
 }
