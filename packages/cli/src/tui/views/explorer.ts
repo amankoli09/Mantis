@@ -1,4 +1,4 @@
-import type { AppState } from '../state.js';
+import { selectedRouteIndex, type AppState } from '../state.js';
 import { padWidth, truncateWidth } from '../width.js';
 import { summarizeResults } from '../run-coordinator.js';
 
@@ -10,7 +10,7 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
   const fit = (s: string, w = width) => padWidth(truncateWidth(s, w), w);
   if (width < 80 || height < 24) return [fit(`Terminal too small (now ${width}x${height}, needs 80x24). Make the window bigger or press q to quit.`), ...Array.from({ length: height - 1 }, () => fit(''))];
   const routes = (state.data?.model?.endpoints ?? []).filter((e) => `${e.method} ${e.path}`.toLowerCase().includes(state.filter.toLowerCase()));
-  const selected = routes.findIndex((e) => e.id === state.selectedRouteId);
+  const selected = selectedRouteIndex(state, routes);
   const endpoint = routes[Math.max(0, selected)];
   const rows = height - 5;
   const listWidth = Math.floor(width * (width >= 100 ? 0.42 : 0.37));
@@ -77,7 +77,7 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
     const icon = route ? ({ passed: '✓', finding: '✗', error: '!', skipped: '-' } as const)[state.run.results[route.id]?.status] ?? ' ' : ' ';
     const mark = route && state.markedRouteIds.includes(route.id) ? '*' : ' ';
     const label = route ? fit(`${icon} ${route.method} ${route.path}${mark === '*' ? ' *' : ''}`, listWidth) : ' '.repeat(listWidth);
-    const marked = route && (route.id === state.selectedRouteId || (selected < 0 && i === 0)) ? `\x1b[7m${label}\x1b[27m` : label;
+    const marked = route && start + i === selected ? `\x1b[7m${label}\x1b[27m` : label;
     lines.push(`${marked} │ ${fit(details[scroll + i] ?? '', detailWidth)}`);
   }
   const below = routes.length - start - rows;

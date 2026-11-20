@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EndpointSchema } from './endpoint.js';
 import { DiagnosticSchema } from './diagnostics.js';
+import { assertBoundedInput } from '../input-bounds.js';
 
 export const ProjectSchema = z.object({
   name: z.string().optional(),
@@ -48,6 +49,7 @@ export type ValidationResult<T> =
   | { success: false; data?: never; errors: ValidationErrorItem[] };
 
 export function validateModel(data: unknown): ValidationResult<ApiModel> {
+  assertBoundedInput(data);
   const result = ApiModelSchema.safeParse(data);
 
   if (result.success) {

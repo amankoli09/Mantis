@@ -8,6 +8,16 @@ import os from 'node:os';
 import path from 'node:path';
 
 describe('Explorer step 2', () => {
+  it('navigates past duplicate route IDs and shows the selected route evidence', () => {
+    const endpoints = ['first.js', 'second.js', 'third.js'].map((filePath, i) => ({ id: i < 2 ? 'GET /customers' : 'POST /customers', method: i < 2 ? 'GET' : 'POST', path: '/customers', params: [], middleware: [], responses: [], provenance: { filePath, line: 1, kind: 'literal' } }));
+    let state = { ...createInitialState(100, 28), screen: 'explorer', selectedRouteId: endpoints[0]!.id, data: { model: { endpoints, diagnostics: [] } } } as never as ReturnType<typeof createInitialState>;
+    state = tuiReducer(state, { type: 'NAV_DOWN' });
+    expect(viewExplorer(state).map(stripAnsi).join('\n')).toContain('Source: second.js:1:0');
+    state = tuiReducer(state, { type: 'NAV_DOWN' });
+    expect(state.selectedRouteId).toBe('POST /customers');
+    state = tuiReducer(state, { type: 'NAV_UP' });
+    expect(viewExplorer(state).map(stripAnsi).join('\n')).toContain('Source: second.js:1:0');
+  });
   it('renders a bounded explorer for every supported terminal size', () => {
     for (const [width, height] of [[120, 30], [100, 28], [90, 28], [79, 24]]) {
       const state = { ...createInitialState(width, height), screen: 'explorer' as const };

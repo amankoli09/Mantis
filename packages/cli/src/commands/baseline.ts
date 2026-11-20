@@ -13,6 +13,9 @@ import {
   normalizeRelativeFilePath,
   serializeDeterministicBaseline,
   parseBaseline,
+  readBoundedFile,
+  BASELINE_FILE_BYTES,
+  InputFileTooLargeError,
 } from '@mantis/core';
 import {
   loadConfig,
@@ -219,8 +222,12 @@ export async function baselinePruneCommand(
 
   let rawContent: string;
   try {
-    rawContent = await fs.readFile(baselineFile, 'utf8');
-  } catch {
+    rawContent = await readBoundedFile(baselineFile, 'baseline', BASELINE_FILE_BYTES);
+  } catch (error) {
+    if (error instanceof InputFileTooLargeError) {
+      console.error(`Error: ${error.message}`);
+      return 2;
+    }
     console.error(
       `Error: Baseline file not found at "${baselineFile}". Run "mantis baseline create" first.`,
     );

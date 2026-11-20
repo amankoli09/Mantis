@@ -14,6 +14,10 @@ import {
   loadAllPins,
   deletePin,
   pruneFixedPins,
+  InputFileTooLargeError,
+  InputBoundsError,
+  readBoundedFile,
+  SESSION_FILE_BYTES,
 } from '@mantis/core';
 
 export interface PinCliOptions {
@@ -51,7 +55,7 @@ async function findLatestSession(sessionsDir: string): Promise<string | null> {
  * Extracts findings from either a Report JSON or a Session JSON file.
  */
 export async function extractFindingsFromSource(filePath: string): Promise<Finding[]> {
-  const rawContent = await fs.readFile(filePath, 'utf-8');
+  const rawContent = await readBoundedFile(filePath, 'session or report', SESSION_FILE_BYTES);
   const parsed = JSON.parse(rawContent);
 
   // 1. Report JSON
@@ -116,7 +120,14 @@ export async function extractFindingsFromSource(filePath: string): Promise<Findi
  * Handles `mantis pin list`
  */
 export async function pinListCommand(projectDir: string = '.', options: PinCliOptions = {}): Promise<number> {
-  const pins = await loadAllPins(projectDir);
+  let pins: RegressionPin[];
+  try {
+    pins = await loadAllPins(projectDir);
+  } catch (error) {
+    if (!(error instanceof InputFileTooLargeError || error instanceof InputBoundsError)) throw error;
+    console.error(`Error: ${error.message}`);
+    return 2;
+  }
 
   if (options.json) {
     console.log(
