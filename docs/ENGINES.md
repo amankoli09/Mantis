@@ -17,8 +17,14 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
   Step 0 changes are already merged: #121, #108, #109, #110 and #111.
   No duplicate pull requests are needed. Existing uncommitted changes in the
   original checkout are preserved.
-- No proposed API model, configuration, diagnostic, package or dependency
-  changes have been applied in this baseline.
+- Startup: the old executable eagerly imports the CLI command graph before parsing
+  `--version`; the new package binary handles the exact version flags before a
+  dynamic CLI import. The 128.84 ms baseline repeated at 115.13 ms, so the
+  cause of the earlier rise is NOT VERIFIED; machine variation is plausible.
+  The new binary measured 32.21 ms median over 20 runs, with a CI gate of
+  130 ms. The package is 292.6 KB; the unused CJS binary is excluded.
+- No API model, configuration, diagnostic, or dependency schema changes have
+  been applied in this baseline.
 
 ## Blockers
 
@@ -35,3 +41,4 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
 - 2026-11-22: Baseline `pnpm typecheck`, `pnpm lint` and `pnpm docs:check`
   passed. `pnpm test` reported `Test Files 103 passed (103)` and
   `Tests 987 passed (987)`. These are baseline checks, not engine oracle gates.
+- 2026-11-22: Startup change: 104 test files and 988 tests passed; typecheck, lint, docs:check and pack:smoke passed. Version loader test confirms no CLI or engine module loads.
