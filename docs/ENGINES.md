@@ -42,3 +42,9 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
   passed. `pnpm test` reported `Test Files 103 passed (103)` and
   `Tests 987 passed (987)`. These are baseline checks, not engine oracle gates.
 - 2026-11-22: Startup change: 104 test files and 988 tests passed; typecheck, lint, docs:check and pack:smoke passed. Version loader test confirms no CLI or engine module loads.
+- 2026-11-22: Integration CI run 45042562274 failed before any job started.
+  GitHub's check annotation says: "The job was not started because recent account
+  payments have failed or your spending limit needs to be increased. Please check
+  the 'Billing & plans' section in your settings". `gh run view --log-failed`
+  returned `log not found: 137270032356`. Oracle CI gates remain NOT VERIFIED;
+  changing source code cannot establish a green hosted run while jobs do not start.
