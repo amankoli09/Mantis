@@ -13,4 +13,10 @@ for (let i = 0; i < 20; i++) {
   samples.push(performance.now() - start);
 }
 const sorted = [...samples].sort((a, b) => a - b);
-console.log(JSON.stringify({ cli, runs: samples.length, medianMs: (sorted[9] + sorted[10]) / 2, minMs: sorted[0], maxMs: sorted[19], samplesMs: samples }, null, 2));
+const medianMs = (sorted[9] + sorted[10]) / 2;
+console.log(JSON.stringify({ cli, runs: samples.length, medianMs, minMs: sorted[0], maxMs: sorted[19], samplesMs: samples }, null, 2));
+const budget = process.argv[3] === undefined ? undefined : Number(process.argv[3]);
+if (budget !== undefined && (!Number.isFinite(budget) || budget <= 0 || medianMs > budget)) {
+  console.error(`Startup median ${medianMs} ms exceeds or has invalid budget ${process.argv[3]} ms`);
+  process.exitCode = 1;
+}

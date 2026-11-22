@@ -27,7 +27,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "mantis": "./dist/index.js"
+    "mantis": "./dist/bin.js"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -49,7 +49,9 @@
     "dist",
     "README.md",
     "LICENSE",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "!dist/bin.cjs",
+    "!dist/bin.d.cts"
   ],
   "scripts": {
     "build": "tsup",
