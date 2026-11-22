@@ -32,3 +32,6 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
   `Size budget check passed (292.3 KB < 350 KB)`. Twenty `--version` runs
   measured a median of 128.84175000000005 ms, minimum 116.0205 ms, maximum
   186.21325 ms. These are machine-specific observations.
+- 2026-11-22: Baseline `pnpm typecheck`, `pnpm lint` and `pnpm docs:check`
+  passed. `pnpm test` reported `Test Files 103 passed (103)` and
+  `Tests 987 passed (987)`. These are baseline checks, not engine oracle gates.
