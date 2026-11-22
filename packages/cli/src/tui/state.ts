@@ -49,6 +49,7 @@ export interface AppState {
   filter: string;
   filtering: boolean;
   selectedRouteId?: string;
+  selectedRouteIndex?: number;
   evidenceScroll: number;
   summaryIndex: number;
   sourceLines: Record<string, string>;
@@ -125,16 +126,16 @@ export function tuiReducer(state: AppState, action: TuiAction): AppState {
     case 'RUN_RESULT': return { ...state, run: { ...state.run, results: { ...state.run.results, [action.routeId]: action.result } } };
     case 'RUN_BATCH': return { ...state, run: { ...state.run, results: { ...state.run.results, ...action.results } } };
     case 'SUMMARY_MOVE': return { ...state, summaryIndex: Math.max(0, Math.min(action.max, state.summaryIndex + action.delta)) };
-    case 'SELECT_ROUTE': return { ...state, screen: 'explorer', filter: '', selectedRouteId: action.routeId, evidenceScroll: 0 };
+    case 'SELECT_ROUTE': return { ...state, screen: 'explorer', filter: '', selectedRouteId: action.routeId, selectedRouteIndex: undefined, evidenceScroll: 0 };
     case 'CONFIG_SAVED': return { ...state, run: { ...state.run, canSaveConfig: false } };
     case 'SET_FILTER': {
       const routes = (state.data?.model?.endpoints ?? []).filter((e) => `${e.method} ${e.path}`.toLowerCase().includes(action.filter.toLowerCase()));
-      return { ...state, filter: action.filter, selectedRouteId: routes[0]?.id, evidenceScroll: 0 };
+      return { ...state, filter: action.filter, selectedRouteId: routes[0]?.id, selectedRouteIndex: 0, evidenceScroll: 0 };
     }
     case 'FILTER_MODE': return { ...state, filtering: action.active };
     case 'SCROLL_EVIDENCE': return { ...state, evidenceScroll: Math.max(0, state.evidenceScroll + action.delta) };
     case 'SOURCE_LOADED': {
-      const route = state.data?.model?.endpoints.find((e) => e.id === state.selectedRouteId);
+      const route = selectedRoute(state);
       if (route?.id !== action.routeId || !route.mountChain?.some((m) => m.filePath === action.file && m.line === action.line)) return state;
       return { ...state, sourceLines: { ...state.sourceLines, [`${action.file}:${action.line}`]: action.text } };
     }
@@ -168,7 +169,7 @@ export function tuiReducer(state: AppState, action: TuiAction): AppState {
     case 'CLEAR_TOAST':
       return { ...state, toast: undefined };
     case 'DATA_LOADED':
-      return { ...state, data: action.data, loading: false, selectedRouteId: action.data.model?.endpoints[0]?.id };
+      return { ...state, data: action.data, loading: false, selectedRouteId: action.data.model?.endpoints[0]?.id, selectedRouteIndex: 0 };
     case 'RESIZE':
       return { ...state, width: action.width, height: action.height };
     case 'QUIT':
@@ -180,7 +181,19 @@ export function tuiReducer(state: AppState, action: TuiAction): AppState {
 
 function moveRoute(state: AppState, delta: number): AppState {
   const routes = (state.data?.model?.endpoints ?? []).filter((e) => `${e.method} ${e.path}`.toLowerCase().includes(state.filter.toLowerCase()));
-  const index = Math.max(0, routes.findIndex((e) => e.id === state.selectedRouteId));
-  return { ...state, selectedRouteId: routes[Math.max(0, Math.min(routes.length - 1, index + delta))]?.id, evidenceScroll: 0 };
+  const index = selectedRouteIndex(state, routes);
+  const next = Math.max(0, Math.min(routes.length - 1, index + delta));
+  return { ...state, selectedRouteId: routes[next]?.id, selectedRouteIndex: next, evidenceScroll: 0 };
+}
+
+export function selectedRouteIndex(state: AppState, routes: NonNullable<ProjectSummary['model']>['endpoints']): number {
+  const index = state.selectedRouteIndex;
+  if (index !== undefined && routes[index]?.id === state.selectedRouteId) return index;
+  return Math.max(0, routes.findIndex((route) => route.id === state.selectedRouteId));
+}
+
+export function selectedRoute(state: AppState) {
+  const routes = (state.data?.model?.endpoints ?? []).filter((e) => `${e.method} ${e.path}`.toLowerCase().includes(state.filter.toLowerCase()));
+  return routes[selectedRouteIndex(state, routes)];
 }
 

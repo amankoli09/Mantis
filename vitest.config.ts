@@ -9,6 +9,7 @@ export default defineConfig({
       '**/.kilo/**',
       '**/coverage/**',
       '**/benchmarks/**',
+      '**/.worktrees/**',
     ],
   },
 });

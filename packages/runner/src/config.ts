@@ -1,6 +1,5 @@
-import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { RunnerConfigSchema, checkExpiredSuppressions, type RunnerConfig } from '@mantis/core';
+import { RunnerConfigSchema, checkExpiredSuppressions, readBoundedFile, CONFIG_FILE_BYTES, assertBoundedInput, type RunnerConfig } from '@mantis/core';
 
 function levenshtein(a: string, b: string): number {
   const m = a.length;
@@ -63,6 +62,7 @@ function findClosestKey(actual: string, validKeys: string[]): string | null {
  * Fails loudly on expired suppressions.
  */
 export function validateConfig(raw: unknown): RunnerConfig {
+  assertBoundedInput(raw);
   const result = RunnerConfigSchema.safeParse(raw);
   if (!result.success) {
     const formattedErrors = result.error.issues
@@ -118,7 +118,7 @@ export async function loadConfig(
 
   let rawContent: string;
   try {
-    rawContent = await fs.readFile(resolvedPath, 'utf8');
+    rawContent = await readBoundedFile(resolvedPath, 'config', CONFIG_FILE_BYTES);
   } catch (err: unknown) {
     const nodeErr = err as NodeJS.ErrnoException;
     if (nodeErr.code === 'ENOENT') {

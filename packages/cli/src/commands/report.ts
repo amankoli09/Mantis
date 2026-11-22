@@ -9,6 +9,9 @@ import {
   validateReport,
   filterFindingsByConfidence,
   BUILTIN_ORACLES,
+  readBoundedFile,
+  SESSION_FILE_BYTES,
+  InputBoundsError,
 } from '@mantis/core';
 import { loadSession, resolveSafeOutputPath, findLatestSession } from '@mantis/runner';
 import { formatSessionTerminal, formatTestTerminal } from '../ui/formatters.js';
@@ -62,7 +65,7 @@ export async function reportCommand(
 
   let rawContent: string;
   try {
-    rawContent = await fs.readFile(filePath, 'utf-8');
+    rawContent = await readBoundedFile(filePath, 'session or report', SESSION_FILE_BYTES);
   } catch (err) {
     console.error(`Error loading session file: ${(err as Error).message}`);
     return 2;
@@ -79,7 +82,14 @@ export async function reportCommand(
   const minConfidence = options.minConfidence ?? 'medium';
 
   // Check if target is a Report file (contains reportVersion)
-  const reportValidation = validateReport(parsed);
+  let reportValidation: ReturnType<typeof validateReport>;
+  try {
+    reportValidation = validateReport(parsed);
+  } catch (error) {
+    if (!(error instanceof InputBoundsError)) throw error;
+    console.error(`Error loading ${filePath}: ${error.message}`);
+    return 2;
+  }
   if (reportValidation.success && reportValidation.data) {
     const rawReport = reportValidation.data;
     const report: Report = {

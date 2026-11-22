@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { assertBoundedInput } from '../input-bounds.js';
 import { HttpMethodSchema } from './endpoint.js';
 import { ProvenanceSchema } from './provenance.js';
 import {
@@ -140,6 +141,7 @@ export function validateReport(data: unknown): {
   data?: Report;
   errors?: z.ZodIssue[];
 } {
+  assertBoundedInput(data);
   const result = ReportSchema.safeParse(data);
   if (result.success) {
     return { success: true, data: result.data };

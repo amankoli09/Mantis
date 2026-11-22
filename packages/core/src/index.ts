@@ -1,4 +1,7 @@
 export const PACKAGE_NAME = '@mantis/core';
+export * from './input-limits.js';
+export * from './input-bounds.js';
+export * from './bounded-file.js';
 
 // Provenance and Confidence
 export * from './schema/provenance.js';

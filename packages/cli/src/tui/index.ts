@@ -1,6 +1,6 @@
 import { TerminalSession, guardTuiOperation } from './terminal.js';
 import { VirtualRenderer } from './renderer.js';
-import { createInitialState, tuiReducer, type AppState } from './state.js';
+import { createInitialState, selectedRoute, tuiReducer, type AppState } from './state.js';
 import { parseKeySequence } from './keys.js';
 import { viewHome } from './views/home.js';
 import { viewExplorer } from './views/explorer.js';
@@ -180,7 +180,7 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       }
       renderCurrent();
       if (state.screen === 'explorer' && action.type !== 'SOURCE_LOADED') {
-        const route = state.data?.model?.endpoints.find((e) => e.id === state.selectedRouteId);
+        const route = selectedRoute(state);
         for (const mount of route?.mountChain ?? []) {
           const key = `${mount.filePath}:${mount.line}`;
           if (state.sourceLines[key] !== undefined) continue;

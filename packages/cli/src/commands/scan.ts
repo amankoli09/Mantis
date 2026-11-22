@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline, type Baseline } from '@mantis/core';
+import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline, readBoundedFile, BASELINE_FILE_BYTES, InputFileTooLargeError, InputBoundsError, type Baseline } from '@mantis/core';
 import { detectProjectFramework, loadProjectAdapter, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from '../framework.js';
 import type { ApiModel } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
@@ -84,12 +84,16 @@ export async function scanCommand(
       ? resolveSafeOutputPath(customPath)
       : path.join(resolvedPath, '.mantis', 'baseline.json');
     try {
-      const rawBaseline = await fs.readFile(baselineCandidate, 'utf8');
+      const rawBaseline = await readBoundedFile(baselineCandidate, 'baseline', BASELINE_FILE_BYTES);
       const baseline: Baseline = parseBaseline(rawBaseline);
       const filterResult = filterDiagnostics(model.diagnostics, baseline, [], resolvedPath);
       model.diagnostics = filterResult.activeDiagnostics;
       baselinedDiagnosticsCount = filterResult.baselinedDiagnostics.length;
-    } catch {
+    } catch (error) {
+      if (error instanceof InputFileTooLargeError || error instanceof InputBoundsError) {
+        console.error(`Error: ${error.message}`);
+        return 2;
+      }
       // Baseline does not exist or is unreadable; proceed with no baseline
     }
   }
