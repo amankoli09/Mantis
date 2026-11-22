@@ -1,0 +1,34 @@
+# Engine program
+
+Baseline: `origin/main` at `573e40a` on 2026-11-22. Tier assessments below
+are provisional: the requested oracle and other merge gates have not been verified.
+Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
+
+| Engine | Tier | Branch | Status | Fixtures | Oracle | Startup median | Tarball | Known limitations |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Express JS/TS | Existing | integration/all-engines | Existing implementation; new tier gates not verified | NOT VERIFIED | NOT VERIFIED | 128.84 ms baseline | 292.3 KB baseline | See README limitations |
+| Fastify | In progress | integration/all-engines | Direct routes and local plugins on main; imported plugins in PR #120 | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Full extraction, oracle and integration gates remain |
+| Hono, Koa, Next.js, NestJS | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
+| FastAPI, Flask, Spring Boot, Go, Django/DRF | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
+
+## Decision log
+
+- 2026-11-22: Created integration branch from current origin/main. The five
+  Step 0 changes are already merged: #121, #108, #109, #110 and #111.
+  No duplicate pull requests are needed. Existing uncommitted changes in the
+  original checkout are preserved.
+- No proposed API model, configuration, diagnostic, package or dependency
+  changes have been applied in this baseline.
+
+## Blockers
+
+- None established. The new oracle, architecture and engine gates remain to be
+  implemented and verified; pending work is not classified as a blocker.
+
+## Progress log
+
+- 2026-11-22: Baseline `pnpm build:packages` passed. `pnpm pack:smoke` passed:
+  `Tarball created: mantis-0.2.0-alpha.0.tgz (292.3 KB)` and
+  `Size budget check passed (292.3 KB < 350 KB)`. Twenty `--version` runs
+  measured a median of 128.84175000000005 ms, minimum 116.0205 ms, maximum
+  186.21325 ms. These are machine-specific observations.
