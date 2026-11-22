@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule, { type Binding, type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { CallExpression, File, Node, ObjectExpression } from '@babel/types';
-import { createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
+import { CONFIG_FILE_BYTES, readBoundedFile, createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
 
 type TraverseFn = (parent: Node | Node[], options?: TraverseOptions) => void;
 const traverse: TraverseFn = typeof traverseModule === 'function' ? traverseModule as unknown as TraverseFn : (traverseModule as unknown as { default: TraverseFn }).default;
@@ -271,14 +271,16 @@ export async function scanFastify(root: string): Promise<ApiModel> {
   const absoluteRoot = path.resolve(root);
   const rootDisplay = path.relative(process.cwd(), absoluteRoot).split(path.sep).join('/') || '.';
   let projectName = path.basename(absoluteRoot);
-  try { projectName = (JSON.parse(await fs.readFile(path.join(absoluteRoot, 'package.json'), 'utf8')) as { name?: string }).name || projectName; } catch { /* optional manifest */ }
+  try { projectName = (JSON.parse(await readBoundedFile(path.join(absoluteRoot, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as { name?: string }).name || projectName; } catch { /* optional manifest */ }
   const routes: Route[] = [];
   const diagnostics: Diagnostic[] = [];
   diagnostics.push(createDiagnostic('MT-R005', { feature: 'Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes' }, { file: rootDisplay }));
   const records: ParsedFile[] = [];
   for (const file of await filesIn(absoluteRoot)) {
-    const source = await fs.readFile(path.join(absoluteRoot, file), 'utf8');
     const display = path.join(rootDisplay, file).split(path.sep).join('/');
+    let source: string;
+    try { source = await readBoundedFile(path.join(absoluteRoot, file), 'source', CONFIG_FILE_BYTES); }
+    catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message })); continue; }
     let ast;
     try { ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'] }); }
     catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message })); continue; }
@@ -286,7 +288,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
   }
   let tsPaths: TsPaths | undefined;
   try {
-    const raw = await fs.readFile(path.join(absoluteRoot, 'tsconfig.json'), 'utf8');
+    const raw = await readBoundedFile(path.join(absoluteRoot, 'tsconfig.json'), 'tsconfig', CONFIG_FILE_BYTES);
     const cleaned = raw.replace(/("(?:[^"\\]|\\.)*")|\/\*[\s\S]*?\*\/|\/\/.*$/gm, (_match, quoted: string | undefined) => quoted ?? '').replace(/,\s*([}\]])/g, '$1');
     const config = JSON.parse(cleaned) as { extends?: unknown; compilerOptions?: { baseUrl?: unknown; paths?: unknown } };
     const options = config.compilerOptions;

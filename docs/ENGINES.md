@@ -48,3 +48,14 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
   the 'Billing & plans' section in your settings". `gh run view --log-failed`
   returned `log not found: 137270032356`. Oracle CI gates remain NOT VERIFIED;
   changing source code cannot establish a green hosted run while jobs do not start.
+- 2026-11-22: Owner changed the gate to local verification; hosted CI is no
+  longer a merge requirement. Hardening and final packaging checks are deferred.
+- 2026-11-22: Fastify work branch incorporates the imported-plugin change and
+  adds a private Fastify 5.12.8 runtime route-table oracle with a mutation
+  check. Its one synthetic app covers direct and imported routes, not the full
+  engine specification. Source reads are capped at 1 MiB with a diagnostic.
+  `pnpm build`, `pnpm typecheck`, `pnpm lint` and `pnpm test` passed: 107 test
+  files, 1022 tests. Existing fixture and Fastify snapshot diffs were empty.
+  Twenty version runs measured 38.264 ms median; npm pack dry-run measured
+  307979 bytes and listed no oracle files. Full Fastify scope and its oracle
+  coverage remain in progress; no engine tier or completion is claimed.

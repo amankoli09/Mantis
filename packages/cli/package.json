@@ -51,7 +51,8 @@
     "LICENSE",
     "CHANGELOG.md",
     "!dist/bin.cjs",
-    "!dist/bin.d.cts"
+    "!dist/bin.d.cts",
+    "!dist/*.tsbuildinfo"
   ],
   "scripts": {
     "build": "tsup",
