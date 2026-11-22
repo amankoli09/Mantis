@@ -1,0 +1,9 @@
+{
+  "name": "@mantis/oracle-fixtures",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "fastify": "5.12.8"
+  }
+}

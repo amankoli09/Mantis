@@ -19,6 +19,10 @@ async function scan(source: string) {
 }
 
 describe('Fastify direct routes', () => {
+  it('reports autoload registrations with a source-located incomplete-discovery diagnostic', async () => {
+    const model = await scan(`import Fastify from 'fastify';\nimport autoload from '@fastify/autoload';\nconst app = Fastify();\napp.register(autoload, { dir: './plugins' });`);
+    expect(model.diagnostics.some(d => d.line === 4 && d.message.includes('Autoload may register routes not included in this scan'))).toBe(true);
+  });
   it.each([
     ['arrow', 'const users = async api => { api.get("/users", () => {}); };'],
     ['function expression', 'const users = async function (api) { api.get("/users", () => {}); };'],
@@ -64,9 +68,9 @@ enabled && app.register(users, { prefix: '/api' });`);
     expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
   });
 
-  it('does not confirm an inline plugin registered through a logical condition', async () => {
+  it('marks an inline plugin registered through a logical condition uncertain', async () => {
     const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); enabled && app.register(async api => { api.get('/users', () => {}); }, { prefix: '/api' });`);
-    expect(model.endpoints.some(e => e.path === '/api/users')).toBe(false);
+    expect(model.endpoints.find(e => e.method === 'GET' && e.path === '/api/users')?.confidence).toBe('uncertain');
     expect(model.diagnostics.some(d => d.message.includes('plugin registration'))).toBe(true);
   });
 
@@ -97,6 +101,20 @@ const app = Fastify();
 app.register(async function (api) { api.get('/users', () => {}); }, { prefix: process.env.PREFIX });`);
     expect(model.endpoints.some(e => e.path === '/users')).toBe(false);
     expect(model.diagnostics.some(d => d.message.includes('plugin registration') && d.line === 3)).toBe(true);
+  });
+
+  it('marks routes under a dynamic inline prefix uncertain', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); app.register(async api => { api.get('/users', () => {}); }, { prefix: process.env.PREFIX });`);
+    const route = model.endpoints.find(e => e.method === 'GET' && e.path.endsWith('/users'));
+    expect(route?.confidence).toBe('uncertain');
+    expect(route?.confidenceReason).toBe('MT-R003');
+    expect(model.diagnostics.some(d => d.code === 'MT-R003')).toBe(true);
+  });
+
+  it('does not invent path parameters from a dynamic prefix expression', async () => {
+    const model = await scan(`import Fastify from 'fastify'; const app = Fastify(); app.register(async api => { api.get('/users', () => {}); }, { prefix: choose({key:value}) });`);
+    const route = model.endpoints.find(e => e.method === 'GET' && e.path.endsWith('/users'));
+    expect(route?.params).toEqual([]);
   });
 
   it('does not guess computed registration options', async () => {

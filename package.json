@@ -24,7 +24,8 @@
     "docs:generate": "node scripts/generate-docs.js",
     "docs:check": "node scripts/check-docs.js",
     "benchmark": "tsx scripts/run-benchmarks.ts",
-    "benchmark:ts": "tsx scripts/run-ts-benchmarks.ts"
+    "benchmark:ts": "tsx scripts/run-ts-benchmarks.ts",
+    "check:startup": "node scripts/measure-startup.mjs packages/cli/dist/bin.js 130"
   },
   "devDependencies": {
     "@apidevtools/swagger-parser": "^13.1.0",
