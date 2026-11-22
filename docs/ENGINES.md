@@ -4,12 +4,19 @@ Baseline: `origin/main` at `573e40a` on 2026-11-22. Tier assessments below
 are provisional: the requested oracle and other merge gates have not been verified.
 Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
 
-| Engine | Tier | Branch | Status | Fixtures | Oracle | Startup median | Tarball | Known limitations |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Express JS/TS | Existing | integration/all-engines | Existing implementation; new tier gates not verified | NOT VERIFIED | NOT VERIFIED | 128.84 ms baseline | 292.3 KB baseline | See README limitations |
-| Fastify | In progress | integration/all-engines | Direct routes and local plugins on main; imported plugins in PR #120 | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Full extraction, oracle and integration gates remain |
-| Hono, Koa, Next.js, NestJS | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
-| FastAPI, Flask, Spring Boot, Go, Django/DRF | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
+| Engine        | Tier         | Branch                  | Status                                               | Fixtures                      | Oracle                                                | Startup median     | Tarball           | Known limitations                                        |
+| ------------- | ------------ | ----------------------- | ---------------------------------------------------- | ----------------------------- | ----------------------------------------------------- | ------------------ | ----------------- | -------------------------------------------------------- |
+| Express JS/TS | Existing     | integration/all-engines | Existing implementation; new tier gates not verified | NOT VERIFIED                  | NOT VERIFIED                                          | 128.84 ms baseline | 292.3 KB baseline | See README limitations                                   |
+| Fastify       | In progress  | engines/fastify         | Direct, local and imported plugin work; incomplete   | 16 snapshot cases; more tests | One synthetic app passed locally; coverage incomplete | 38.26 ms           | 300.8 KB          | Hooks, schemas, broader scope and oracle coverage remain |
+| Hono          | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/hono.md)                               |
+| Koa           | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/koa.md)                                |
+| Next.js       | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/nextjs.md)                             |
+| NestJS        | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/nestjs.md)                             |
+| FastAPI       | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/fastapi.md)                            |
+| Flask         | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/flask.md)                              |
+| Spring Boot   | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/spring-boot.md)                        |
+| Go            | Not assessed | —                       | Planned                                              | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/go.md)                                 |
+| Django / DRF  | Not assessed | —                       | Planned; last in order                               | NOT VERIFIED                  | NOT VERIFIED                                          | NOT VERIFIED       | NOT VERIFIED      | [Charter](engines/django-drf.md)                         |
 
 ## Decision log
 
@@ -47,4 +54,8 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
   payments have failed or your spending limit needs to be increased. Please check
   the 'Billing & plans' section in your settings". `gh run view --log-failed`
   returned `log not found: 137270032356`. Oracle CI gates remain NOT VERIFIED;
-  changing source code cannot establish a green hosted run while jobs do not start.
+  changing source code cannot establish a green hosted run while jobs do not start. The owner subsequently replaced this with local gates.
+
+- 2026-11-22: Added [engine charter index](engines/README.md) and individual
+  plans for the remaining frameworks. These are documentation, not an engine
+  implementation, installed-version verification or a tier promotion.
