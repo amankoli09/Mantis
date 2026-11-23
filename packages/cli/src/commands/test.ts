@@ -2,7 +2,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 import { promises as fs } from 'node:fs';
-import { scanProject } from '@mantis/adapter-express';
+import { loadProjectAdapter } from '../framework.js';
 import {
   type RunnerConfig,
   type AllowedEffect,
@@ -242,7 +242,7 @@ export async function testCommand(
   // 5. Scan project to produce ApiModel
   let model;
   try {
-    model = await scanProject(resolvedTarget);
+    model = await (await loadProjectAdapter(resolvedTarget)).scan(resolvedTarget);
   } catch (err) {
     console.error(`Error scanning target: ${(err as Error).message}`);
     return 2;

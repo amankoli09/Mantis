@@ -94,6 +94,18 @@ describe('mantis test', () => {
       expect(parsed.testCases.length).toBeGreaterThan(0);
     });
 
+    it('plans Fastify routes and refuses mixed frameworks in dry-run mode', async () => {
+      await fs.writeFile(path.join(tempDir, 'package.json'), JSON.stringify({dependencies:{fastify:'*'}}));
+      await fs.writeFile(path.join(tempDir, 'app.js'), "import Fastify from 'fastify'; const app=Fastify(); app.get('/health',async()=>({ok:true}));");
+      expect(await testCommand(tempDir, {dryRun:true,json:true,baseUrl:'http://127.0.0.1:9999'})).toBe(0);
+      const plan = JSON.parse(stdoutChunks.join('\n'));
+      expect(plan.testCases.some((testCase: {endpointId:string}) => testCase.endpointId === 'GET /health')).toBe(true);
+      stdoutChunks = [];
+      await fs.writeFile(path.join(tempDir, 'package.json'), JSON.stringify({dependencies:{fastify:'*',express:'*'}}));
+      expect(await testCommand(tempDir, {dryRun:true,json:true,baseUrl:'http://127.0.0.1:9999'})).toBe(2);
+      expect(stderrChunks.join('\n')).toContain('Both Express and Fastify');
+    });
+
     it('rejects remote base URL without --allow-remote with exit code 2', async () => {
       const fixturePath = path.join(FIXTURES_DIR, 'simple');
       const exitCode = await runCli([
