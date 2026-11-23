@@ -583,7 +583,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (head === undefined && routeMethods.includes('GET')) warn('dynamic exposeHeadRoute option');
         if (resolved === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: raw }, { file: display, line, column }));
         if (special) warn('wildcard or regex path matching is not represented by the model');
-        const conditional = p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLoop());
+        const conditional = p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase() || parent.isTryStatement() || parent.isLoop());
         if (conditional) warn('conditional or loop route registration may not execute');
         const handler = obj ? property(obj, 'handler') : call.arguments[call.arguments.length - 1];
         let handlerNode: Node | undefined;
