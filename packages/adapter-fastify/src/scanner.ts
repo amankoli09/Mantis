@@ -5,7 +5,7 @@ import { extractRequestInputs } from './request-inputs.js';
 import { applyRouteSchema } from './schema-extractor.js';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { parse } from '@babel/parser';
+import { parseBounded } from './bounded-parser.js';
 import traverseModule, { type Binding, type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { CallExpression, File, Node, ObjectExpression } from '@babel/types';
 import { CONFIG_FILE_BYTES, MAX_INPUT_DEPTH, readBoundedFile, createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
@@ -327,7 +327,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
     try { source = await readBoundedFile(path.join(absoluteRoot, file), 'source', CONFIG_FILE_BYTES); }
     catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: 1, column: 0})); continue; }
     let ast;
-    try { ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'] }); }
+    try { ast = await parseBounded(source); }
     catch (error) { const location = (error as {loc?: {line?: number; column?: number}}).loc; diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: location?.line ?? 1, column: location?.column ?? 0})); continue; }
     records.push({ file, source, display, ast });
   }
