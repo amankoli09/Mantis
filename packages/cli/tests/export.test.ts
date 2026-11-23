@@ -112,8 +112,19 @@ describe('CLI mantis export command', () => {
     const code = await exportCommand(notExpressDir, { format: 'openapi' });
     expect(code).toBe(2);
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('No Express backend detected')
+      expect.stringContaining('No Express or Fastify project found')
     );
+  });
+
+  it('exports Fastify routes and refuses ambiguous mixed-framework projects', async () => {
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({dependencies:{fastify:'*'}}));
+    fs.writeFileSync(path.join(tempDir, 'app.js'), "import Fastify from 'fastify'; const app=Fastify(); app.get('/health',async()=>({ok:true}));");
+    expect(await exportCommand(tempDir, {format:'openapi'})).toBe(0);
+    const document = JSON.parse(logSpy.mock.calls.at(-1)![0] as string);
+    expect(document.paths['/health'].get).toBeDefined();
+    fs.writeFileSync(path.join(tempDir, 'package.json'), JSON.stringify({dependencies:{fastify:'*',express:'*'}}));
+    expect(await exportCommand(tempDir, {format:'openapi'})).toBe(2);
+    expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('Both Express and Fastify'));
   });
 
   it('makes zero network calls during export execution', async () => {

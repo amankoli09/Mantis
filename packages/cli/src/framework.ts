@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import type { FrameworkAdapter } from '@mantis/core';
+import { CONFIG_FILE_BYTES, readBoundedFile, type FrameworkAdapter } from '@mantis/core';
 
 export type ProjectFramework = 'express' | 'fastify';
 export type FrameworkDetection =
@@ -18,7 +18,7 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
   const entries = new Set<string>();
   let parsedEntry = false;
   try {
-    const pkg = JSON.parse(await fs.readFile(path.join(resolved, 'package.json'), 'utf8')) as {
+    const pkg = JSON.parse(await readBoundedFile(path.join(resolved, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as {
       dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; main?: string; module?: string;
     };
     for (const framework of ['express', 'fastify'] as const) {
@@ -36,7 +36,7 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
       if (relative.startsWith(`..${path.sep}`) || relative === '..' || path.isAbsolute(relative)) continue;
       const stat = await fs.stat(file);
       if (!stat.isFile() || stat.size > 1024 * 1024) continue;
-      const source = await fs.readFile(file, 'utf8');
+      const source = await readBoundedFile(file, 'source', CONFIG_FILE_BYTES);
       if (source.includes('\0')) continue;
       const { parse } = await import('@babel/parser');
       const ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'] });
