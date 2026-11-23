@@ -1,0 +1,127 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`declared Fastify JSON Schema > resolves const schemas and records required input and response constraints 1`] = `
+{
+  "auth": {
+    "type": "unknown",
+  },
+  "confidence": "confirmed",
+  "confidenceReason": null,
+  "description": "Handler: <fixture>/app.ts:2:251",
+  "effect": "unknown",
+  "id": "POST /users/:id",
+  "method": "POST",
+  "middleware": [],
+  "params": [
+    {
+      "in": "path",
+      "name": "id",
+      "provenance": {
+        "column": 30,
+        "filePath": "<fixture>/app.ts",
+        "kind": "declared",
+        "line": 2,
+      },
+      "required": true,
+      "schema": {
+        "type": "string",
+      },
+      "type": "string",
+    },
+    {
+      "in": "query",
+      "name": "limit",
+      "provenance": {
+        "column": 30,
+        "filePath": "<fixture>/app.ts",
+        "kind": "declared",
+        "line": 2,
+      },
+      "required": false,
+      "schema": {
+        "type": "integer",
+      },
+      "type": "integer",
+    },
+    {
+      "in": "body",
+      "name": "name",
+      "provenance": {
+        "column": 30,
+        "filePath": "<fixture>/app.ts",
+        "kind": "declared",
+        "line": 2,
+      },
+      "required": true,
+      "schema": {
+        "minLength": 2,
+        "type": "string",
+      },
+      "type": "string",
+    },
+    {
+      "in": "body",
+      "name": "age",
+      "provenance": {
+        "column": 30,
+        "filePath": "<fixture>/app.ts",
+        "kind": "declared",
+        "line": 2,
+      },
+      "required": false,
+      "schema": {
+        "minimum": 0,
+        "type": "integer",
+      },
+      "type": "integer",
+    },
+  ],
+  "path": "/users/:id",
+  "provenance": {
+    "column": 6,
+    "filePath": "<fixture>/app.ts",
+    "kind": "literal",
+    "line": 2,
+  },
+  "requestBody": {
+    "contentType": "application/json",
+    "provenance": {
+      "column": 30,
+      "filePath": "<fixture>/app.ts",
+      "kind": "declared",
+      "line": 2,
+    },
+    "required": false,
+    "schema": {
+      "properties": {
+        "age": {
+          "minimum": 0,
+          "type": "integer",
+        },
+        "name": {
+          "minLength": 2,
+          "type": "string",
+        },
+      },
+      "required": [
+        "name",
+      ],
+      "type": "object",
+    },
+  },
+  "responses": [
+    {
+      "contentType": "application/json",
+      "schema": {
+        "properties": {
+          "id": {
+            "type": "string",
+          },
+        },
+        "type": "object",
+      },
+      "statusCode": 201,
+    },
+  ],
+}
+`;

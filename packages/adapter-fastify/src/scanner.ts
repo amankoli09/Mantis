@@ -1,3 +1,6 @@
+import { applyHookEvidence } from './hook-evidence.js';
+import { extractRequestInputs } from './request-inputs.js';
+import { applyRouteSchema } from './schema-extractor.js';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parse } from '@babel/parser';
@@ -303,6 +306,8 @@ export async function scanFastify(root: string): Promise<ApiModel> {
     const instances = new Map<Binding, boolean | undefined>();
     const pluginContexts = new Map<Binding, { prefix: string; chain: Array<{ filePath: string; line: number }>; functionNode: Node; dynamicPrefix?: boolean; conditionalMount?: boolean }>();
     const repeatedContexts = new Map<Binding, ImportedPlugin[]>();
+    const hookParents = new Map<Binding, Binding>();
+    const hookRegistrationOrder = new Map<Binding, number>();
     traverse(ast, {
       ImportDeclaration(p) { if (p.node.source.value === 'fastify' && p.node.importKind !== 'type') for (const s of p.node.specifiers) if (s.type === 'ImportDefaultSpecifier' || s.type === 'ImportNamespaceSpecifier' || (s.type === 'ImportSpecifier' && s.importKind !== 'type' && s.imported.type === 'Identifier' && s.imported.name === 'fastify')) { const b = p.scope.getBinding(s.local.name); if (b) factories.add(b); } },
       VariableDeclarator(p) {
@@ -424,6 +429,8 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         const prefix = prefixNode ? resolveString(prefixNode, p.scope) : '';
         if (prefix === undefined || (prefix !== '' && !prefix.startsWith('/')) || p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase() || parent.isTryStatement() || parent.isLoop())) return;
         instances.set(child, instances.get(instance));
+        hookParents.set(child, instance);
+        hookRegistrationOrder.set(child, call.start ?? 0);
         pluginContexts.set(child, { prefix, chain: [{ filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: fn.node });
         resolvedNamedRegistrations.add(call);
       },
@@ -462,6 +469,8 @@ export async function scanFastify(root: string): Promise<ApiModel> {
             if (child?.constant) {
               const raw = source.slice(prefixNode.start ?? 0, prefixNode.end ?? 0).replace(/\s+/g, ' ').slice(0, 60);
               instances.set(child, instances.get(binding));
+              hookParents.set(child, binding);
+              hookRegistrationOrder.set(child, call.start ?? 0);
               pluginContexts.set(child, { prefix: `${parent?.prefix ?? ''}/<${raw}>`, chain: [...(parent?.chain ?? []), { filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: plugin.node, dynamicPrefix: true, conditionalMount: !!conditional || parent?.conditionalMount });
               diagnostics.push(createDiagnostic('MT-R003', { rawExpression: raw }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
               diagnostics.push(createDiagnostic('MT-R005', { feature: 'plugin registration contains a dynamic prefix; routes are uncertain' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
@@ -472,6 +481,8 @@ export async function scanFastify(root: string): Promise<ApiModel> {
             const child = plugin.scope.getBinding(plugin.node.params[0].name);
             if (child?.constant) {
               instances.set(child, instances.get(binding));
+              hookParents.set(child, binding);
+              hookRegistrationOrder.set(child, call.start ?? 0);
               pluginContexts.set(child, { prefix: `${parent?.prefix ?? ''}${prefix}`, chain: [...(parent?.chain ?? []), { filePath: display, line: call.loc?.start.line ?? 1 }], functionNode: plugin.node, dynamicPrefix: parent?.dynamicPrefix, conditionalMount: !!conditional || parent?.conditionalMount });
               if (conditional) diagnostics.push(createDiagnostic('MT-R005', { feature: 'conditional plugin registration; routes are uncertain' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
               return;
@@ -549,6 +560,9 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         const handlerLocation = handlerNode?.loc?.start;
         for (const routeMethod of routeMethods) for (const routePath of routePaths) {
           const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
+          applyRouteSchema(endpoint, options, p.scope, display, diagnostics);
+          extractRequestInputs(ast, handlerNode, endpoint, display);
+          applyHookEvidence(ast, binding, options, endpoint, display, diagnostics, hookParents, hookRegistrationOrder);
           routes.push({ endpoint, headEnabled: head === true });
           for (const repeat of repeats) {
             const repeatedPath = `${repeat.prefix}${localPath}`;
