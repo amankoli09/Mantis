@@ -1,3 +1,4 @@
+import zodRoutes from './zod.js';
 import basicRoutes from './basic.js';
 import bearerRoutes from './bearer.js';
 import { importedHandler } from './handlers.js';
@@ -33,3 +34,5 @@ app.post('/imported-handler', importedHandler);
 app.register(bearerRoutes);
 
 app.register(basicRoutes);
+
+app.register(zodRoutes);

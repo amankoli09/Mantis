@@ -48,6 +48,12 @@ describe('Fastify runtime oracle', () => {
       expect((await app.inject({url:'/basic/protected',headers:{authorization:'Basic '+Buffer.from('fixture-user:fixture-password').toString('base64')}})).statusCode).toBe(200);
       expect((await app.inject({url:'/basic/protected',headers:{authorization:'Basic '+Buffer.from('fixture-user:wrong').toString('base64')}})).statusCode).toBe(401);
       expect((await app.inject('/basic/open')).statusCode).toBe(200);
+      const zodRoute = authModel.endpoints.find(e => e.path === '/zod')!;
+      expect(zodRoute.params.find(p => p.name === 'name')).toMatchObject({required:true,type:'string',schema:{minLength:2}});
+      expect(zodRoute.params.find(p => p.name === 'age')).toMatchObject({required:false,type:'integer',schema:{minimum:0}});
+      expect((await app.inject({method:'POST',url:'/zod',payload:{name:'ok'}})).statusCode).toBe(200);
+      expect((await app.inject({method:'POST',url:'/zod',payload:{name:'x'}})).statusCode).toBe(400);
+      expect((await app.inject({method:'POST',url:'/zod',payload:{name:'ok',age:-1}})).statusCode).toBe(400);
       const typebox = await import('./fastify-app/typebox.js');
       const hookModel = await new FastifyAdapter().scan(root);
       expect(hookModel.endpoints.find(e => e.path === '/typebox')!.requestBody!.schema).toEqual(JSON.parse(JSON.stringify(typebox.body)));
