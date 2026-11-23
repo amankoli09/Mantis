@@ -1,3 +1,4 @@
+import basicRoutes from './basic.js';
 import bearerRoutes from './bearer.js';
 import { importedHandler } from './handlers.js';
 import jwtRoutes from './jwt.js';
@@ -30,3 +31,5 @@ app.register(jwtRoutes);
 app.post('/imported-handler', importedHandler);
 
 app.register(bearerRoutes);
+
+app.register(basicRoutes);

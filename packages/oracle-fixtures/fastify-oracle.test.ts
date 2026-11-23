@@ -42,6 +42,12 @@ describe('Fastify runtime oracle', () => {
       expect((await app.inject('/bearer/protected')).statusCode).toBe(401);
       expect((await app.inject({url:'/bearer/protected',headers:{authorization:'Bearer trusted-fixture-token'}})).statusCode).toBe(200);
       expect((await app.inject('/bearer/open')).statusCode).toBe(200);
+      expect(authModel.endpoints.find(e => e.path === '/basic/protected')!.auth.type).toBe('custom');
+      expect(authModel.endpoints.find(e => e.path === '/basic/open')!.auth.type).toBe('unknown');
+      expect((await app.inject('/basic/protected')).statusCode).toBe(401);
+      expect((await app.inject({url:'/basic/protected',headers:{authorization:'Basic '+Buffer.from('fixture-user:fixture-password').toString('base64')}})).statusCode).toBe(200);
+      expect((await app.inject({url:'/basic/protected',headers:{authorization:'Basic '+Buffer.from('fixture-user:wrong').toString('base64')}})).statusCode).toBe(401);
+      expect((await app.inject('/basic/open')).statusCode).toBe(200);
       const typebox = await import('./fastify-app/typebox.js');
       const hookModel = await new FastifyAdapter().scan(root);
       expect(hookModel.endpoints.find(e => e.path === '/typebox')!.requestBody!.schema).toEqual(JSON.parse(JSON.stringify(typebox.body)));
