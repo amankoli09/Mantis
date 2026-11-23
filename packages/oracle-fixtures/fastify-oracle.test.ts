@@ -37,6 +37,11 @@ describe('Fastify runtime oracle', () => {
       expect(authModel.endpoints.find(e => e.path === '/jwt/open')!.auth.type).toBe('unknown');
       expect((await app.inject('/jwt/protected')).statusCode).toBe(401);
       expect((await app.inject('/jwt/open')).statusCode).toBe(200);
+      expect(authModel.endpoints.find(e => e.path === '/bearer/protected')!.auth.type).toBe('bearer');
+      expect(authModel.endpoints.find(e => e.path === '/bearer/open')!.auth.type).toBe('unknown');
+      expect((await app.inject('/bearer/protected')).statusCode).toBe(401);
+      expect((await app.inject({url:'/bearer/protected',headers:{authorization:'Bearer trusted-fixture-token'}})).statusCode).toBe(200);
+      expect((await app.inject('/bearer/open')).statusCode).toBe(200);
       const typebox = await import('./fastify-app/typebox.js');
       const hookModel = await new FastifyAdapter().scan(root);
       expect(hookModel.endpoints.find(e => e.path === '/typebox')!.requestBody!.schema).toEqual(JSON.parse(JSON.stringify(typebox.body)));

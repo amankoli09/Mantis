@@ -14,23 +14,31 @@ export function applyHookEvidence(ast: File, binding: Binding, options: ObjectEx
   let cursor: Binding | undefined = binding;
   while (cursor && !seen.has(cursor)) { seen.add(cursor); ancestors.unshift(cursor); cursor = parents.get(cursor); }
   const jwtScopes = new Set<Binding>();
+  const bearerScopes = new Set<Binding>();
+  let overriddenBearer = false;
   let overriddenVerifier = false;
   const hooks: Array<{ stage: string; value: Node; scope: number; order: number[] }> = [];
   traverse(ast, {
     AssignmentExpression(p) {
       const left = p.node.left;
+      if (left.type === 'MemberExpression' && ((!left.computed && left.property.type === 'Identifier' && left.property.name === 'verifyBearerAuth') || (left.computed && left.property.type === 'StringLiteral' && left.property.value === 'verifyBearerAuth'))) overriddenBearer = true;
       if (left.type === 'MemberExpression' && ((!left.computed && left.property.type === 'Identifier' && left.property.name === 'jwtVerify') || (left.computed && left.property.type === 'StringLiteral' && left.property.value === 'jwtVerify'))) overriddenVerifier = true;
     },
     CallExpression(p) {
       const call = p.node;
       if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier') return;
       const receiverBinding = p.scope.getBinding(call.callee.object.name);
+      if (receiverBinding && ancestors.includes(receiverBinding) && call.callee.property.name === 'decorate' && call.arguments[0]?.type === 'StringLiteral' && call.arguments[0].value === 'verifyBearerAuth') overriddenBearer = true;
       if (receiverBinding && ancestors.includes(receiverBinding) && call.callee.property.name === 'decorateRequest' && call.arguments[0]?.type === 'StringLiteral' && call.arguments[0].value === 'jwtVerify') overriddenVerifier = true;
       if (receiverBinding && ancestors.includes(receiverBinding) && call.callee.property.name === 'register' && call.arguments[0]?.type === 'Identifier') {
         const plugin = p.scope.getBinding(call.arguments[0].name);
         const options = call.arguments[1];
         const simpleOptions = options?.type === 'ObjectExpression' && options.properties.every(item => item.type === 'ObjectProperty' && !item.computed && ((item.key.type === 'Identifier' && item.key.name === 'secret') || (item.key.type === 'StringLiteral' && item.key.value === 'secret')));
         const unconditional = !p.findParent(q => q.isIfStatement() || q.isLoop() || q.isConditionalExpression() || q.isLogicalExpression() || q.isTryStatement()) && (receiverBinding.kind === 'param' ? p.getFunctionParent()?.node === receiverBinding.scope.path.node : !p.getFunctionParent());
+        if (unconditional && p.parentPath.isAwaitExpression() && plugin?.constant && plugin.path.isImportDefaultSpecifier() && plugin.path.parentPath?.isImportDeclaration() && plugin.path.parentPath.node.importKind !== 'type' && plugin.path.parentPath.node.source.value === '@fastify/bearer-auth' && options?.type === 'ObjectExpression' && options.properties.length === 2 && options.properties.every(item => item.type === 'ObjectProperty' && !item.computed)) {
+          const keys = field(options, 'keys'); const addHook = field(options, 'addHook');
+          if (addHook?.type === 'BooleanLiteral' && !addHook.value && keys?.type === 'NewExpression' && keys.callee.type === 'Identifier' && keys.callee.name === 'Set' && !p.scope.getBinding('Set') && keys.arguments.length === 1 && keys.arguments[0]?.type === 'ArrayExpression' && keys.arguments[0].elements.length > 0 && keys.arguments[0].elements.every(item => item?.type === 'StringLiteral' && item.value.length > 0)) bearerScopes.add(receiverBinding);
+        }
         if (simpleOptions && unconditional && plugin?.constant && plugin.path.isImportDefaultSpecifier() && plugin.path.parentPath?.isImportDeclaration() && plugin.path.parentPath.node.importKind !== 'type' && plugin.path.parentPath.node.source.value === '@fastify/jwt') jwtScopes.add(receiverBinding);
       }
       if (call.callee.property.name !== 'addHook') return;
@@ -78,6 +86,9 @@ export function applyHookEvidence(ast: File, binding: Binding, options: ObjectEx
           return call.arguments.length === 0 && call.callee.type === 'MemberExpression' && !call.callee.computed && call.callee.object.type === 'Identifier' && call.callee.object.name === parameter && call.callee.property.type === 'Identifier' && call.callee.property.name === 'jwtVerify';
         });
         if (verifies) endpoint.auth = {type:'bearer', details:'Awaited Fastify JWT verification in a scoped hook', evidence:{filePath:file,line:value.loc?.start.line ?? 1,signal:'@fastify/jwt + awaited request.jwtVerify()'}};
+      }
+      if (!overriddenBearer && hook.scope === ancestors.length && value.type === 'MemberExpression' && !value.computed && value.object.type === 'Identifier' && value.property.type === 'Identifier' && value.property.name === 'verifyBearerAuth' && value.object.name === binding.identifier.name && bearerScopes.has(binding)) {
+        endpoint.auth = {type:'bearer',details:'Fastify bearer authentication route hook',evidence:{filePath:file,line:value.loc?.start.line ?? 1,signal:'@fastify/bearer-auth + verifyBearerAuth'}};
       }
       endpoint.middleware.push({name: `${hook.stage}:${name}`, provenance: {kind: 'declared', filePath: file, line: value.loc?.start.line ?? 1, column: value.loc?.start.column ?? 0}});
     }

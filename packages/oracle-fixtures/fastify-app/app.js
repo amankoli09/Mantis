@@ -1,3 +1,4 @@
+import bearerRoutes from './bearer.js';
 import { importedHandler } from './handlers.js';
 import jwtRoutes from './jwt.js';
 import typeboxRoutes from './typebox.js';
@@ -27,3 +28,5 @@ app.register(typeboxRoutes);
 app.register(jwtRoutes);
 
 app.post('/imported-handler', importedHandler);
+
+app.register(bearerRoutes);
