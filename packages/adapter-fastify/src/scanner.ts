@@ -1,3 +1,4 @@
+import { applyEffectEvidence } from './effect-evidence.js';
 import { applyHookEvidence } from './hook-evidence.js';
 import { extractRequestInputs } from './request-inputs.js';
 import { applyRouteSchema } from './schema-extractor.js';
@@ -562,6 +563,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
           applyRouteSchema(endpoint, options, p.scope, display, diagnostics);
           extractRequestInputs(ast, handlerNode, endpoint, display);
+          applyEffectEvidence(ast, handlerNode, endpoint, display);
           applyHookEvidence(ast, binding, options, endpoint, display, diagnostics, hookParents, hookRegistrationOrder);
           routes.push({ endpoint, headEnabled: head === true });
           for (const repeat of repeats) {
