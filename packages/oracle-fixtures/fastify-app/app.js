@@ -1,3 +1,4 @@
+import { importedHandler } from './handlers.js';
 import jwtRoutes from './jwt.js';
 import typeboxRoutes from './typebox.js';
 import Fastify from 'fastify';
@@ -24,3 +25,5 @@ app.addHook('onRequest', async function lateHook() { hookEvents.push('onRequest:
 app.register(typeboxRoutes);
 
 app.register(jwtRoutes);
+
+app.post('/imported-handler', importedHandler);

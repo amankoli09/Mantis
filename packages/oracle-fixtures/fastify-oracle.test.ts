@@ -25,6 +25,14 @@ describe('Fastify runtime oracle', () => {
       expect(accepted.json()).toEqual({ name: 'ok' });
 
       const authModel = await new FastifyAdapter().scan(root);
+      const imported = authModel.endpoints.find(e => e.path === '/imported-handler')!;
+      expect(imported.description).toContain('handlers.js:1:');
+      expect(imported.params).toEqual(expect.arrayContaining([
+        expect.objectContaining({name:'name',in:'body'}),
+        expect.objectContaining({name:'limit',in:'query'}),
+      ]));
+      const importedResponse = await app.inject({method:'POST',url:'/imported-handler?limit=3',payload:{name:'fixture'}});
+      expect(importedResponse.json()).toEqual({name:'fixture',query:'3'});
       expect(authModel.endpoints.find(e => e.path === '/jwt/protected')!.auth.type).toBe('bearer');
       expect(authModel.endpoints.find(e => e.path === '/jwt/open')!.auth.type).toBe('unknown');
       expect((await app.inject('/jwt/protected')).statusCode).toBe(401);
