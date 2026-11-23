@@ -148,3 +148,61 @@ Pack smoke test PASSED successfully!
 Only documentation and the private research project are added. Root/package
 manifests, workspace lockfile, production code, API Model/config/report/session
 schemas, diagnostic codes and Express goldens remain unchanged.
+
+## Implementation status (2026-11-23)
+
+The catalogue above records the original research decisions, not a claim that
+all entries are implemented. The adapter currently scans static route calls,
+literal route objects, resolvable plugin and prefix chains, selected request
+inputs and declared schemas. Unresolved discovery is reported; scanning never
+executes the target application. The parser runs in a worker with a ten-second
+limit per file. Existing diagnostic codes are reused: no new codes are added.
+
+The tracked golden and real-framework route-table oracle covers the following
+fixtures (each name links to an independently stored expected model):
+
+| Pattern | Fixtures |
+| --- | --- |
+| Methods and route objects | [get](../../fixtures/fastify/get), [post](../../fixtures/fastify/post), [put](../../fixtures/fastify/put), [patch](../../fixtures/fastify/patch), [delete](../../fixtures/fastify/delete), [options](../../fixtures/fastify/options), [explicit-head](../../fixtures/fastify/explicit-head), [all-methods](../../fixtures/fastify/all-methods), [method-array](../../fixtures/fastify/method-array), [route-object](../../fixtures/fastify/route-object) |
+| Paths and uncertainty | [path-param](../../fixtures/fastify/path-param), [regex-param](../../fixtures/fastify/regex-param), [wildcard](../../fixtures/fastify/wildcard), [concat-path](../../fixtures/fastify/concat-path), [template-path](../../fixtures/fastify/template-path), [const-path](../../fixtures/fastify/const-path), [dynamic-path](../../fixtures/fastify/dynamic-path), [conditional-route](../../fixtures/fastify/conditional-route), [root-no-slash](../../fixtures/fastify/root-no-slash) |
+| Plugins and hooks | [inline-plugin](../../fixtures/fastify/inline-plugin), [named-plugin](../../fixtures/fastify/named-plugin), [const-plugin](../../fixtures/fastify/const-plugin), [nested-plugin](../../fixtures/fastify/nested-plugin), [route-hook](../../fixtures/fastify/route-hook), [scoped-hooks](../../fixtures/fastify/scoped-hooks) |
+| Inputs, schemas and effects | [body-input](../../fixtures/fastify/body-input), [query-input](../../fixtures/fastify/query-input), [destructured-input](../../fixtures/fastify/destructured-input), [json-schema](../../fixtures/fastify/json-schema), [effect-write](../../fixtures/fastify/effect-write) |
+| Execution guard | [canary](../../fixtures/fastify/canary) |
+
+The oracle uses Fastify **5.12.8**, installed only as a development dependency
+of the private oracle workspace. It observes the framework route table for each
+trusted fixture; the dynamic-path case instead checks that the runtime route is
+not treated as statically confirmed. `all()` also registers QUERY and TRACE,
+which the current model cannot represent; the adapter reports this limitation.
+The mutation check verifies a changed route differs from the observed table.
+The canary is removed only from the trusted temporary runtime copy: the scanner
+processes the original without executing it. Separate research tests above use
+`inject()` to demonstrate example hook and JWT behavior; they do not establish
+that every auth or middleware scope claim has oracle coverage.
+
+Dependencies: the adapter uses the existing Babel parser, traversal and type
+packages to inspect JavaScript and TypeScript syntax without evaluating target
+code, and `@mantis/core` for the existing model and input limits. Fastify and its
+related plugins, TypeBox and Zod are development-only dependencies in the private
+oracle workspace; these are needed to compare trusted fixture behavior with the
+actual frameworks and schema providers, and are not runtime dependencies of the
+adapter. No additional dependency was introduced for the worker timeout.
+
+### Known limitations
+
+- This is not a complete Fastify implementation. Autoload, arbitrary computed
+  registrations and unresolved imports cannot be expanded reliably; diagnostics
+  must be read as incomplete discovery, not as evidence that routes are absent.
+- Hook and authentication recognition covers selected static patterns. Complex
+  decorator indirection, plugin composition and cross-file scope are not fully
+  proven against runtime requests. Absence of evidence means **no auth evidence
+  found**. A proxy or gateway may still protect it.
+- Effects recognition is narrower than the Express adapter, notably for database
+  operations. Unsupported effects remain unknown rather than being guessed.
+- The API model does not represent QUERY and TRACE methods or all Fastify router
+  matching options. Schema constructors, compiler scopes, TypeScript types and
+  regex and wildcard matching have additional restrictions described above.
+- Route-table equality is not asserted for the dynamic-path fixture, and runtime
+  auth and middleware assertions are not yet comprehensive across the fixtures.
+  Per-file parsing has a timeout; the remaining AST analysis is not separately
+  time-limited. These gaps mean the requested definition of done is not yet met.
