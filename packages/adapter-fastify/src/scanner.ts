@@ -271,6 +271,26 @@ function resolveString(node: Node | null | undefined, scope: NodePath['scope'], 
   return undefined;
 }
 
+function importedHandler(binding: Binding, file: string, records: ParsedFile[], tsPaths?: TsPaths): { node: Node; record: ParsedFile } | undefined {
+  if (!binding.constant || !(binding.path.isImportSpecifier() || binding.path.isImportDefaultSpecifier()) || !binding.path.parentPath?.isImportDeclaration()) return;
+  const declaration = binding.path.parentPath.node;
+  if (declaration.importKind === 'type' || (binding.path.isImportSpecifier() && binding.path.node.importKind === 'type')) return;
+  const imported = binding.path.isImportDefaultSpecifier() ? 'default' : binding.path.node.imported.type === 'Identifier' ? binding.path.node.imported.name : binding.path.node.imported.value;
+  const files = new Set(records.map(record => record.file.split(path.sep).join('/')));
+  const target = relativeImportTarget(file.split(path.sep).join('/'), declaration.source.value, files, tsPaths);
+  const record = records.find(item => item.file.split(path.sep).join('/') === target);
+  if (!record) return;
+  for (const statement of record.ast.program.body) {
+    if (imported === 'default' && statement.type === 'ExportDefaultDeclaration' && (statement.declaration.type === 'FunctionDeclaration' || statement.declaration.type === 'FunctionExpression' || statement.declaration.type === 'ArrowFunctionExpression')) return {node: statement.declaration, record};
+    if (statement.type !== 'ExportNamedDeclaration' || !statement.declaration) continue;
+    if (statement.declaration.type === 'FunctionDeclaration' && statement.declaration.id?.name === imported) return {node: statement.declaration, record};
+    if (statement.declaration.type === 'VariableDeclaration' && statement.declaration.kind === 'const') for (const item of statement.declaration.declarations) {
+      if (item.id.type === 'Identifier' && item.id.name === imported && (item.init?.type === 'ArrowFunctionExpression' || item.init?.type === 'FunctionExpression')) return {node: item.init, record};
+    }
+  }
+  return undefined;
+}
+
 export async function scanFastify(root: string): Promise<ApiModel> {
   const absoluteRoot = path.resolve(root);
   const rootDisplay = path.relative(process.cwd(), absoluteRoot).split(path.sep).join('/') || '.';
@@ -546,11 +566,17 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (conditional) warn('conditional or loop route registration may not execute');
         const handler = obj ? property(obj, 'handler') : call.arguments[call.arguments.length - 1];
         let handlerNode: Node | undefined;
+        let handlerAst = ast;
+        let handlerFile = display;
         if (handler?.type === 'FunctionExpression' || handler?.type === 'ArrowFunctionExpression') handlerNode = handler;
         else if (handler?.type === 'Identifier') {
           const handlerBinding = p.scope.getBinding(handler.name);
           if (handlerBinding?.path.isFunctionDeclaration()) handlerNode = handlerBinding.path.node;
-          else if (handlerBinding?.constant && handlerBinding.path.isVariableDeclarator()) {
+          else if (handlerBinding) {
+            const imported = importedHandler(handlerBinding, file, records, tsPaths);
+            if (imported) { handlerNode = imported.node; handlerAst = imported.record.ast; handlerFile = imported.record.display; }
+          }
+          if (!handlerNode && handlerBinding?.constant && handlerBinding.path.isVariableDeclarator()) {
             const init = handlerBinding.path.node.init;
             if (init?.type === 'FunctionExpression' || init?.type === 'ArrowFunctionExpression') handlerNode = init;
           }
@@ -560,10 +586,10 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         }
         const handlerLocation = handlerNode?.loc?.start;
         for (const routeMethod of routeMethods) for (const routePath of routePaths) {
-          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
+          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${handlerFile}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
           applyRouteSchema(endpoint, options, p.scope, display, diagnostics);
-          extractRequestInputs(ast, handlerNode, endpoint, display);
-          applyEffectEvidence(ast, handlerNode, endpoint, display);
+          extractRequestInputs(handlerAst, handlerNode, endpoint, handlerFile);
+          applyEffectEvidence(handlerAst, handlerNode, endpoint, handlerFile);
           applyHookEvidence(ast, binding, options, endpoint, display, diagnostics, hookParents, hookRegistrationOrder);
           routes.push({ endpoint, headEnabled: head === true });
           for (const repeat of repeats) {
