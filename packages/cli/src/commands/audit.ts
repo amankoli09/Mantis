@@ -7,7 +7,7 @@ import {
   formatAuditTerminal,
   type RunnerConfig,
 } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
+import { loadProjectAdapter, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from '../framework.js';
 import { loadConfig, resolveSafeOutputPath } from '@mantis/runner';
 
 export interface AuditCliOptions {
@@ -44,7 +44,7 @@ export async function auditCommand(
 
   const resolvedPath = path.resolve(targetDir);
 
-  // 1. Verify directory exists and Express framework is detected
+  // 1. Verify directory exists and select the framework adapter
   try {
     const stat = await fs.stat(resolvedPath);
     if (!stat.isDirectory()) {
@@ -56,12 +56,17 @@ export async function auditCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedPath);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetDir}". Mantis Phase 1 supports Node.js + Express apps.`,
-    );
-    return 2;
+  let adapter;
+  try {
+    adapter = await loadProjectAdapter(resolvedPath);
+  } catch (err) {
+    const message = (err as Error).message;
+    if (message === MIXED_FRAMEWORK_MESSAGE || message === NO_FRAMEWORK_MESSAGE) {
+      console.error('Error: ' + message);
+      return 2;
+    }
+    console.error('Scan Error: ' + message);
+    return 3;
   }
 
   // 2. Load runner configuration if available
@@ -95,7 +100,7 @@ export async function auditCommand(
   // 3. Statically scan application code (zero network traffic)
   let model;
   try {
-    model = await scanProject(resolvedPath);
+    model = await adapter.scan(resolvedPath);
   } catch (err) {
     console.error(`Scan Error: ${(err as Error).message}`);
     return 3;

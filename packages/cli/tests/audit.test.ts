@@ -80,6 +80,16 @@ describe('M3-05 mantis audit CLI integration tests', () => {
     expect(jsonString.toLowerCase()).not.toContain('unprotected');
   });
 
+  it('audits Fastify routes without claiming unknown routes are protected', async () => {
+    await fs.writeFile(path.join(tempDir, 'package.json'), JSON.stringify({dependencies:{fastify:'*'}}));
+    await fs.writeFile(path.join(tempDir, 'app.js'), "import Fastify from 'fastify'; import jwt from '@fastify/jwt'; const app=Fastify(); app.register(jwt,{secret:'fixture'}); app.get('/private',{onRequest:async req=>{await req.jwtVerify();}},async()=>{}); app.get('/unknown',async()=>{});");
+    expect(await auditCommand(tempDir, {json:true})).toBe(0);
+    const report = JSON.parse(stdoutChunks.join('\n'));
+    expect(report.summary.total).toBe(4);
+    expect(report.summary.withAuthEvidence).toBe(2);
+    expect(report.summary.otherNoEvidence).toBe(2);
+  });
+
   it('outputs GitHub-flavored Markdown with --markdown and file:line links', async () => {
     const exitCode = await auditCommand(FIXTURE_PATH, { markdown: true });
     expect(exitCode).toBe(0);
