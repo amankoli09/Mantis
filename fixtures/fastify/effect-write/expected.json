@@ -1,0 +1,71 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-effect-write",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /write",
+      "method": "GET",
+      "path": "/write",
+      "description": "Handler: <fixture>/app.js:6:17",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "effectEvidence": {
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "signal": "node:fs/promises.writeFile"
+      }
+    },
+    {
+      "id": "HEAD /write",
+      "method": "HEAD",
+      "path": "/write",
+      "description": "Handler: <fixture>/app.js:6:17",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "effectEvidence": {
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "signal": "node:fs/promises.writeFile"
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

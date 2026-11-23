@@ -30,7 +30,8 @@
   "scripts": {
     "build": "tsup",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "eslint src tests"
   },
   "devDependencies": {
     "@types/babel__traverse": "^7.28.0"

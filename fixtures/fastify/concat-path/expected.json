@@ -1,0 +1,61 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-concat-path",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/items",
+      "method": "GET",
+      "path": "/api/items",
+      "description": "Handler: <fixture>/app.js:5:45",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "resolved",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 21
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /api/items",
+      "method": "HEAD",
+      "path": "/api/items",
+      "description": "Handler: <fixture>/app.js:5:45",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 21
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

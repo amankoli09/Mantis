@@ -1,0 +1,173 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-scoped-hooks",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /nested",
+      "method": "GET",
+      "path": "/nested",
+      "mountChain": [
+        {
+          "filePath": "<fixture>/app.js",
+          "line": 5
+        }
+      ],
+      "description": "Handler: <fixture>/app.js:5:153",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "onRequest:parent",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 24
+          }
+        },
+        {
+          "name": "preHandler:nested",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 106
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 133
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /nested",
+      "method": "HEAD",
+      "path": "/nested",
+      "mountChain": [
+        {
+          "filePath": "<fixture>/app.js",
+          "line": 5
+        }
+      ],
+      "description": "Handler: <fixture>/app.js:5:153",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "onRequest:parent",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 24
+          }
+        },
+        {
+          "name": "preHandler:nested",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 106
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 133
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "GET /sibling",
+      "method": "GET",
+      "path": "/sibling",
+      "description": "Handler: <fixture>/app.js:5:191",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "onRequest:parent",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 24
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 172
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /sibling",
+      "method": "HEAD",
+      "path": "/sibling",
+      "description": "Handler: <fixture>/app.js:5:191",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "onRequest:parent",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 24
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 172
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

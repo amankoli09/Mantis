@@ -1,0 +1,174 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-all-methods",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /all",
+      "method": "GET",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "POST /all",
+      "method": "POST",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "PUT /all",
+      "method": "PUT",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "PATCH /all",
+      "method": "PATCH",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "DELETE /all",
+      "method": "DELETE",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "OPTIONS /all",
+      "method": "OPTIONS",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /all",
+      "method": "HEAD",
+      "path": "/all",
+      "description": "Handler: <fixture>/app.js:5:16",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    },
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: all() also registers QUERY and TRACE, which the model cannot represent",
+      "file": "<fixture>/app.js",
+      "line": 5,
+      "column": 0
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-json-schema",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /schema",
+      "method": "POST",
+      "path": "/schema",
+      "description": "Handler: <fixture>/app.js:5:115",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "name",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "schema": {
+            "type": "string",
+            "minLength": 2
+          },
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 20
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null,
+      "requestBody": {
+        "contentType": "application/json",
+        "required": false,
+        "schema": {
+          "type": "object",
+          "required": [
+            "name"
+          ],
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 2
+            }
+          }
+        },
+        "provenance": {
+          "kind": "declared",
+          "filePath": "<fixture>/app.js",
+          "line": 5,
+          "column": 20
+        }
+      }
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

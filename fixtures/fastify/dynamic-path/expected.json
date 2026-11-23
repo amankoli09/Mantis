@@ -1,0 +1,69 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-dynamic-path",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /<runtimePath>",
+      "method": "GET",
+      "path": "/<runtimePath>",
+      "description": "Handler: <fixture>/app.js:6:20",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "unresolved",
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    },
+    {
+      "id": "HEAD /<runtimePath>",
+      "method": "HEAD",
+      "path": "/<runtimePath>",
+      "description": "Handler: <fixture>/app.js:6:20",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    },
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: runtimePath",
+      "file": "<fixture>/app.js",
+      "line": 6,
+      "column": 0
+    }
+  ]
+}

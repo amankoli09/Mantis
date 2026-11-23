@@ -1,0 +1,61 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-canary-fixture",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /canary",
+      "method": "GET",
+      "path": "/canary",
+      "description": "Handler: <fixture>/app.js:8:19",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 8,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /canary",
+      "method": "HEAD",
+      "path": "/canary",
+      "description": "Handler: <fixture>/app.js:8:19",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 8,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

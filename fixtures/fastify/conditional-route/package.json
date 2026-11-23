@@ -1,0 +1,8 @@
+{
+  "name": "fastify-conditional-route",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fastify": "5.12.8"
+  }
+}

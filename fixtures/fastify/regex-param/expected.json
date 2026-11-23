@@ -1,0 +1,93 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-regex-param",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /numbers/:id(\\d+)",
+      "method": "GET",
+      "path": "/numbers/:id(\\d+)",
+      "description": "Handler: <fixture>/app.js:5:29",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "HEAD /numbers/:id(\\d+)",
+      "method": "HEAD",
+      "path": "/numbers/:id(\\d+)",
+      "description": "Handler: <fixture>/app.js:5:29",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    },
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: wildcard or regex path matching is not represented by the model",
+      "file": "<fixture>/app.js",
+      "line": 5,
+      "column": 0
+    }
+  ]
+}

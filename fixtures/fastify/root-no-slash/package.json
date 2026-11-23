@@ -1,0 +1,8 @@
+{
+  "name": "fastify-root-no-slash",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fastify": "5.12.8"
+  }
+}

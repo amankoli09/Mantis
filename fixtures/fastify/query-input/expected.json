@@ -1,0 +1,85 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-query-input",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /query",
+      "method": "GET",
+      "path": "/query",
+      "description": "Handler: <fixture>/app.js:5:17",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 36
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "HEAD /query",
+      "method": "HEAD",
+      "path": "/query",
+      "description": "Handler: <fixture>/app.js:5:17",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "limit",
+          "in": "query",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 36
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

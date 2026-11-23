@@ -1,0 +1,69 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-conditional-route",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /conditional",
+      "method": "GET",
+      "path": "/conditional",
+      "description": "Handler: <fixture>/app.js:5:42",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 19
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "HEAD /conditional",
+      "method": "HEAD",
+      "path": "/conditional",
+      "description": "Handler: <fixture>/app.js:5:42",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "inferred",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 19
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    },
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: conditional or loop route registration may not execute",
+      "file": "<fixture>/app.js",
+      "line": 5,
+      "column": 19
+    }
+  ]
+}

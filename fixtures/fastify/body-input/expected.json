@@ -1,0 +1,52 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastify-body-input",
+    "framework": "fastify",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /body",
+      "method": "POST",
+      "path": "/body",
+      "description": "Handler: <fixture>/app.js:5:17",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "name",
+          "in": "body",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.js",
+            "line": 5,
+            "column": 35
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.js",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

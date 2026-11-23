@@ -1,0 +1,8 @@
+{
+  "name": "fastify-patch",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "fastify": "5.12.8"
+  }
+}
