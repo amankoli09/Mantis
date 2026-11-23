@@ -8,7 +8,7 @@ import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule, { type Binding, type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { CallExpression, File, Node, ObjectExpression } from '@babel/types';
-import { CONFIG_FILE_BYTES, readBoundedFile, createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
+import { CONFIG_FILE_BYTES, MAX_INPUT_DEPTH, readBoundedFile, createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
 
 type TraverseFn = (parent: Node | Node[], options?: TraverseOptions) => void;
 const traverse: TraverseFn = typeof traverseModule === 'function' ? traverseModule as unknown as TraverseFn : (traverseModule as unknown as { default: TraverseFn }).default;
@@ -230,11 +230,26 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
   return registrations;
 }
 
-async function filesIn(root: string, dir = ''): Promise<string[]> {
+async function filesIn(root: string, rootDisplay: string, diagnostics: Diagnostic[], dir = '', depth = 0): Promise<string[]> {
   const result: string[] = [];
-  for (const entry of (await fs.readdir(path.join(root, dir), { withFileTypes: true })).sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  if (depth > MAX_INPUT_DEPTH) {
+    const display = path.join(rootDisplay, dir).split(path.sep).join('/');
+    diagnostics.push(createDiagnostic('MT-P001', {file: display, reason: 'directory depth exceeds scan limit'}, {file: display, line: 1, column: 0}));
+    return result;
+  }
+  let entries;
+  try { entries = await fs.readdir(path.join(root, dir), { withFileTypes: true }); }
+  catch (error) {
+    const display = path.join(rootDisplay, dir).split(path.sep).join('/');
+    diagnostics.push(createDiagnostic('MT-P001', {file: display, reason: (error as Error).message}, {file: display, line: 1, column: 0}));
+    return result;
+  }
+  for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const relative = path.join(dir, entry.name);
-    if (entry.isDirectory() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) result.push(...await filesIn(root, relative));
+    if (entry.isDirectory() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) {
+      const children = await filesIn(root, rootDisplay, diagnostics, relative, depth + 1);
+      for (const child of children) result.push(child);
+    }
     else if (entry.isFile() && /\.(?:[cm]?js|[cm]?ts)$/.test(entry.name) && !/\.d\.[cm]?ts$/.test(entry.name)) result.push(relative);
   }
   return result;
@@ -301,14 +316,14 @@ export async function scanFastify(root: string): Promise<ApiModel> {
   const diagnostics: Diagnostic[] = [];
   diagnostics.push(createDiagnostic('MT-R005', { feature: 'Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes' }, { file: rootDisplay }));
   const records: ParsedFile[] = [];
-  for (const file of await filesIn(absoluteRoot)) {
+  for (const file of await filesIn(absoluteRoot, rootDisplay, diagnostics)) {
     const display = path.join(rootDisplay, file).split(path.sep).join('/');
     let source: string;
     try { source = await readBoundedFile(path.join(absoluteRoot, file), 'source', CONFIG_FILE_BYTES); }
-    catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message })); continue; }
+    catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: 1, column: 0})); continue; }
     let ast;
     try { ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'] }); }
-    catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message })); continue; }
+    catch (error) { const location = (error as {loc?: {line?: number; column?: number}}).loc; diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: location?.line ?? 1, column: location?.column ?? 0})); continue; }
     records.push({ file, source, display, ast });
   }
   let tsPaths: TsPaths | undefined;
