@@ -246,6 +246,11 @@ async function filesIn(root: string, rootDisplay: string, diagnostics: Diagnosti
   }
   for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
     const relative = path.join(dir, entry.name);
+    if (entry.isSymbolicLink() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) {
+      const display = path.join(rootDisplay, relative).split(path.sep).join('/');
+      diagnostics.push(createDiagnostic('MT-R005', {feature: 'symbolic link was not followed; route discovery may be incomplete'}, {file: display, line: 1, column: 0}));
+      continue;
+    }
     if (entry.isDirectory() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) {
       const children = await filesIn(root, rootDisplay, diagnostics, relative, depth + 1);
       for (const child of children) result.push(child);

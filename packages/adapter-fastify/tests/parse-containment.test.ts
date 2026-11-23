@@ -48,3 +48,16 @@ it('reports source discovery exceeding the directory depth bound', async () => {
     expect(model.diagnostics.some(d => d.code === 'MT-P001' && d.message.includes('depth'))).toBe(true);
   } finally { await rm(root, {recursive:true,force:true}); }
 });
+
+it('reports symbolic links without following their targets', async () => {
+  const { symlink } = await import('node:fs/promises');
+  const root = await mkdtemp(path.join(os.tmpdir(), 'mantis-fastify-link-'));
+  const outside = await mkdtemp(path.join(os.tmpdir(), 'mantis-fastify-outside-'));
+  try {
+    await writeFile(path.join(outside, 'hidden.js'), "import Fastify from 'fastify'; const app=Fastify(); app.get('/hidden',()=>{});");
+    await symlink(outside, path.join(root, 'linked'), 'dir');
+    const model = await new FastifyAdapter().scan(root);
+    expect(model.endpoints).toEqual([]);
+    expect(model.diagnostics.some(d => d.code === 'MT-R005' && d.message.includes('symbolic link') && d.file?.endsWith('/linked'))).toBe(true);
+  } finally { await rm(root,{recursive:true,force:true}); await rm(outside,{recursive:true,force:true}); }
+});
