@@ -19,3 +19,8 @@ describe('bounded Fastify parser', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 });
+
+it('rejects oversized ASTs with a deterministic source location', async () => {
+  const source = Array.from({length: 200}, (_, index) => `const v${index} = ${index};`).join('\n');
+  await expect(parseBounded(source, {maxNodes: 50})).rejects.toMatchObject({name: 'ParserBudgetError', loc: {line: expect.any(Number), column: expect.any(Number)}});
+});
