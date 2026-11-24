@@ -1,0 +1,14 @@
+{
+  "name": "@mantis/adapter-koa",
+  "version": "0.2.0-alpha.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } } },
+  "files": ["dist"],
+  "dependencies": { "@babel/parser": "^7.29.9", "@babel/traverse": "^7.29.8", "@babel/types": "^7.29.8", "@mantis/core": "workspace:*" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run" },
+  "devDependencies": { "@types/babel__traverse": "^7.28.0" }
+}
