@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-after",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/auth-after"
+  },
+  "endpoints": [
+    {
+      "id": "GET /a",
+      "method": "GET",
+      "path": "/a",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/auth-after/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/a', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

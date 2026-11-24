@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "koa-joi",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/koa-joi"
+  },
+  "endpoints": [
+    {
+      "id": "POST /validated",
+      "method": "POST",
+      "path": "/validated",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/koa-joi/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.post('/validated', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

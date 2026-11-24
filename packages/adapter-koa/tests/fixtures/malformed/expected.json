@@ -1,0 +1,20 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "malformed",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/malformed"
+  },
+  "endpoints": [],
+  "diagnostics": [
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"tests/fixtures/malformed/app.js\": Unexpected token (3:22)",
+      "file": "tests/fixtures/malformed/app.js",
+      "line": 1,
+      "column": 0
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 - [x] AUTH — ordered app/router/route middleware; koa-jwt/unless, passport, session, basic auth, bearer token, custom 401 and role middleware; dynamic wiring uncertainty.
 - [x] EFFECTS — conservative handler-effect detection matching the Express and Fastify adapters, with source evidence.
 - [x] DETECTION — require `koa` plus a supported companion package; diagnose unsupported Koa router packages found in source.
-- [ ] FIXTURES — at least 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden plus a deterministic quick test.
+- [x] FIXTURES — at least 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden plus a deterministic quick test.
 - [ ] QUALITY — package build, typecheck, lint, fixture tests, documented limitations, and local commit for every completed checklist item.
 
 ## Scope decisions

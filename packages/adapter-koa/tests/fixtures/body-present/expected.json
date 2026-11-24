@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "body-present",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/body-present"
+  },
+  "endpoints": [
+    {
+      "id": "POST /p",
+      "method": "POST",
+      "path": "/p",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [
+        {
+          "name": "name",
+          "in": "body",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/body-present/app.js",
+            "line": 5,
+            "column": 38,
+            "snippet": "ctx.request.body.name"
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/body-present/app.js",
+        "line": 5,
+        "column": 0,
+        "snippet": "router.post('/p', ctx => { ctx.body = ctx.request.body.name; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

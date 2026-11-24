@@ -1,0 +1,39 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "custom-401",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/custom-401"
+  },
+  "endpoints": [
+    {
+      "id": "GET /guarded",
+      "method": "GET",
+      "path": "/guarded",
+      "auth": {
+        "type": "custom",
+        "details": "authentication evidence: ctx.throw(401",
+        "evidence": {
+          "filePath": "tests/fixtures/custom-401/app.js",
+          "line": 3,
+          "signal": "ctx.throw(401"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/custom-401/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/guarded', async ctx => { if (!ctx.state.user) ctx.throw(401); ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
