@@ -234,3 +234,14 @@ app.get('/spread', { ...options }, () => {});`);
     expect(model.endpoints.some(e => e.path === '/unknown')).toBe(false);
   });
 });
+
+describe('shadowed CommonJS factory', () => {
+  it('does not treat a local require function as Node module loading', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'mantis-shadowed-require-'));
+    try {
+      await writeFile(path.join(root, 'app.js'), `function require() { return () => ({get(){}}); } const app = require('fastify')(); app.get('/fake', () => {});`);
+      const model = await new FastifyAdapter().scan(root);
+      expect(model.endpoints).toHaveLength(0);
+    } finally { await rm(root, {recursive:true,force:true}); }
+  });
+});

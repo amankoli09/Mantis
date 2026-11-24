@@ -355,7 +355,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
       VariableDeclarator(p) {
         if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'CallExpression') return;
         const init = p.node.init;
-        if (init.callee.type === 'Identifier' && init.callee.name === 'require' && init.arguments[0]?.type === 'StringLiteral' && init.arguments[0].value === 'fastify') { const b = p.scope.getBinding(p.node.id.name); if (b) factories.add(b); }
+        if (init.callee.type === 'Identifier' && init.callee.name === 'require' && !p.scope.getBinding('require') && init.arguments[0]?.type === 'StringLiteral' && init.arguments[0].value === 'fastify') { const b = p.scope.getBinding(p.node.id.name); if (b) factories.add(b); }
       },
     });
     traverse(ast, {
@@ -363,7 +363,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'CallExpression') return;
         const call = p.node.init;
         const factory = call.callee.type === 'Identifier' ? p.scope.getBinding(call.callee.name) : undefined;
-        const directRequire = call.callee.type === 'CallExpression' && call.callee.callee.type === 'Identifier' && call.callee.callee.name === 'require' && call.callee.arguments[0]?.type === 'StringLiteral' && call.callee.arguments[0].value === 'fastify';
+        const directRequire = call.callee.type === 'CallExpression' && call.callee.callee.type === 'Identifier' && call.callee.callee.name === 'require' && !p.scope.getBinding('require') && call.callee.arguments[0]?.type === 'StringLiteral' && call.callee.arguments[0].value === 'fastify';
         if ((!factory || !factories.has(factory)) && !directRequire) return;
         const binding = p.scope.getBinding(p.node.id.name);
         const options = call.arguments[0];
