@@ -1,0 +1,1 @@
+import { Hono } from 'hono'; import { zValidator } from '@hono/zod-validator'; const app = new Hono(); declare const schema: never; app.get('/search', zValidator('query', schema), c => c.json({})); export default app;

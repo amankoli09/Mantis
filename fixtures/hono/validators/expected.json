@@ -1,0 +1,7 @@
+{
+  "modelVersion": "1.2.0", "project": { "name": "hono-validators-fixture", "framework": "hono", "language": "javascript", "root": "<fixture>" },
+  "endpoints": [{ "id": "POST /validator", "method": "POST", "path": "/validator", "auth": { "type": "unknown" }, "effect": "unknown", "params": [
+    { "name": "json", "in": "body", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "<fixture>/app.ts", "line": 7, "column": 144 } }, { "name": "json", "in": "body", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "<fixture>/app.ts", "line": 7, "column": 23 } }, { "name": "query", "in": "query", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "<fixture>/app.ts", "line": 7, "column": 54 } }, { "name": "param", "in": "path", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "<fixture>/app.ts", "line": 7, "column": 79 } }, { "name": "header", "in": "header", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "<fixture>/app.ts", "line": 7, "column": 104 } }
+  ], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 7, "column": 0 }, "confidence": "confirmed", "confidenceReason": null }],
+  "diagnostics": [{ "code": "MT-R003", "severity": "info", "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes", "file": "<fixture>" }]
+}
