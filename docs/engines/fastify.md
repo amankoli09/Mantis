@@ -206,3 +206,13 @@ adapter. No additional dependency was introduced for the worker timeout.
   auth and middleware assertions are not yet comprehensive across the fixtures.
   Per-file parsing has a timeout; the remaining AST analysis is not separately
   time-limited. These gaps mean the requested definition of done is not yet met.
+
+### Additional verified coverage (2026-11-24)
+
+Real Fastify `inject()` requests now verify parent and child hook order, sibling
+isolation, and rejection of missing credentials for the recognized JWT, Basic,
+and bearer patterns. Basic and bearer tests also verify accepted credentials and
+that an unguarded sibling remains reachable. The adapter records Prisma write
+and delete effects for directly constructed, statically identified clients;
+other database effect patterns remain unknown. The local root build, typecheck,
+lint and 1,115 tests passed; the 20-run version startup median was 32.95 ms.
