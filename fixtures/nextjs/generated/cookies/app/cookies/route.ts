@@ -1,0 +1,1 @@
+export async function GET(request){request.cookies.get('session');return new Response();}

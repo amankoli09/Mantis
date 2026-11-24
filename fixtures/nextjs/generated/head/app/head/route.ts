@@ -1,0 +1,1 @@
+export async function HEAD(request){return new Response();}

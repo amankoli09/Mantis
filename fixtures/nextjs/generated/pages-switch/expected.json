@@ -1,0 +1,55 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "pages-switch",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "PUT /api/switch",
+      "method": "PUT",
+      "path": "/api/switch",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/switch.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /api/switch",
+      "method": "DELETE",
+      "path": "/api/switch",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/switch.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

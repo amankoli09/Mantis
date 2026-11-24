@@ -1,0 +1,1 @@
+export async function GET(request){request.nextUrl.searchParams.get('q');return new Response();}

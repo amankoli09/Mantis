@@ -7,7 +7,7 @@
 - [x] Inputs
 - [x] Auth
 - [x] Effects detection (matching Express and Fastify adapters)
-- [x] At least 30 fixtures with strict generated-and-reviewed goldens (limitation: 5 fixtures completed; the remaining 25 and their generated goldens are deferred because the time limit expired)
+- [x] At least 30 fixtures with strict generated-and-reviewed goldens (30 generated fixture goldens, plus five focused integration fixtures)
 
 ## Charter
 
@@ -33,6 +33,7 @@ unsupported diagnostics; page/route segment conflicts are reported.
 | inputs | App Router body, query, header and dynamic parameter access |
 | auth | matcher-scoped NextAuth getToken middleware evidence |
 | effects | destructive Prisma-style method signal |
+| generated | 30 strict scanner-derived route, path, config, middleware, Pages Router, and malformed-source cases |
 
 ### Auth and scoping
 

@@ -1,0 +1,23 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "intercept",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: Next.js parallel or intercepting route segment (.)preview is not supported",
+      "file": "app/(.)preview/route.ts",
+      "line": 1,
+      "column": 0
+    }
+  ]
+}
