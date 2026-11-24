@@ -9,7 +9,7 @@
 - [x] EFFECTS — conservative handler-effect detection matching the Express and Fastify adapters, with source evidence.
 - [x] DETECTION — require `koa` plus a supported companion package; diagnose unsupported Koa router packages found in source.
 - [x] FIXTURES — at least 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden plus a deterministic quick test.
-- [ ] QUALITY — package build, typecheck, lint, fixture tests, documented limitations, and local commit for every completed checklist item.
+- [x] QUALITY — package build, typecheck, lint, fixture tests, documented limitations, and local commit for every completed checklist item.
 
 ## Scope decisions
 
@@ -17,7 +17,13 @@ Supported routers are `@koa/router` and `koa-router`, because both share the imp
 
 ## Known limitations
 
-None recorded yet.
+- `koa-mount`, `koa-joi-router`, `koa-validate`, and validation schemas are represented by fixtures but are not semantically extracted yet; they produce no invented routes or validation fields.
+- Factory-returned routers, exported router arrays, CommonJS imports, `ctx` escaping, dynamic auth wiring, `.unless` exemptions, and exact `router.use(auth)` ordering remain conservative limitations.
+- Unsupported companion routers are detected for framework selection but are not yet source-diagnosed. These gaps are intentionally recorded rather than guessed.
+
+## Fixture coverage
+
+30 scanner-generated strict goldens cover direct methods, aliases, named/array/regex paths, redirects, registration, dynamic paths, constructor and late prefixes, nested cross-file prefixes, body-parser presence/order, params/query/headers/querystring/files, auth order and route middleware, Passport, custom 401, effects, legacy `koa-router`, malformed source, allowed methods, factory syntax, canary, Koa-Joi and Koa-mount samples, and detection.
 
 ## Oracle plan (later)
 
