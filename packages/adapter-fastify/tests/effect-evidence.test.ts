@@ -22,3 +22,17 @@ describe('Fastify filesystem effect evidence',()=>{
     expect((await scan(`import fs from 'node:fs'; const app=Fastify(); app.get('/x',()=>{ function later(){ fs.unlinkSync('x'); } return later; });`)).effect).toBe('unknown');
   });
 });
+
+describe('Fastify database effect evidence', () => {
+  it('recognizes write and destructive calls on a directly constructed Prisma client', async () => {
+    const written = await scan(`import {PrismaClient} from '@prisma/client'; const db=new PrismaClient(); const app=Fastify(); app.get('/x',async()=>{ await db.user.create({data:{}}); });`);
+    expect(written.effect).toBe('write');
+    expect(written.effectEvidence?.signal).toBe('@prisma/client.user.create');
+    const deleted = await scan(`import {PrismaClient as Client} from '@prisma/client'; const db=new Client(); const app=Fastify(); app.get('/x',async()=>{ await db.user.deleteMany(); });`);
+    expect(deleted.effect).toBe('destructive');
+  });
+  it('keeps lookalike and reassigned clients unknown', async () => {
+    expect((await scan(`const db={user:{create(){}}}; const app=Fastify(); app.get('/x',()=>db.user.create());`)).effect).toBe('unknown');
+    expect((await scan(`import {PrismaClient} from '@prisma/client'; let db=new PrismaClient(); db=other; const app=Fastify(); app.get('/x',()=>db.user.create());`)).effect).toBe('unknown');
+  });
+});

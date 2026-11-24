@@ -15,6 +15,19 @@ export function applyEffectEvidence(ast: File, handler: Node | undefined, endpoi
         Function(q) { q.skip(); },
         CallExpression(q) {
           const callee = q.node.callee;
+          // Only trust a directly constructed client from an unmodified named import.
+          if (callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier' && callee.object.type === 'MemberExpression' && !callee.object.computed && callee.object.object.type === 'Identifier' && callee.object.property.type === 'Identifier') {
+            const client = q.scope.getBinding(callee.object.object.name);
+            const init = client?.constant && client.path.isVariableDeclarator() ? client.path.node.init : undefined;
+            const constructor = init?.type === 'NewExpression' && init.callee.type === 'Identifier' ? q.scope.getBinding(init.callee.name) : undefined;
+            const imported = constructor?.constant && constructor.path.isImportSpecifier() && constructor.path.node.imported.type === 'Identifier' && constructor.path.node.imported.name === 'PrismaClient' && constructor.path.node.importKind !== 'type' && constructor.path.parentPath?.isImportDeclaration() && constructor.path.parentPath.node.importKind !== 'type' && constructor.path.parentPath.node.source.value === '@prisma/client';
+            const method = callee.property.name;
+            const effect = ['delete','deleteMany'].includes(method) ? 'destructive' : ['create','createMany','createManyAndReturn','update','updateMany','upsert'].includes(method) ? 'write' : undefined;
+            if (imported && effect && !(endpoint.effect === 'destructive' && effect === 'write')) {
+              endpoint.effect = effect;
+              endpoint.effectEvidence = {filePath:file,line:q.node.loc?.start.line ?? 1,signal:`@prisma/client.${callee.object.property.name}.${method}`};
+            }
+          }
           let method: string | undefined;
           let moduleName: string | undefined;
           if (callee.type === 'Identifier') {
