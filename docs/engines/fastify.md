@@ -8,7 +8,7 @@
 - [x] 6. Effects, including outbound clients, filesystem, databases, queues and email.
 - [x] 7. Deterministic per-file and project budgets with wall-clock safety net.
 - [x] 8. At least 30 tracked fixtures with strict goldens (32).
-- [ ] 9. Runtime oracle and mutation check across every fixture and auth claim.
+- [x] 9. Runtime oracle and mutation check across every fixture and auth claim.
 - [ ] 10. Charter complete with current limitations.
 - [ ] 11. Root checks and unchanged existing goldens.
 
