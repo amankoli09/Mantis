@@ -351,11 +351,11 @@ export async function scanFastify(root: string): Promise<ApiModel> {
     const hookParents = new Map<Binding, Binding>();
     const hookRegistrationOrder = new Map<Binding, number>();
     traverse(ast, {
-      ImportDeclaration(p) { if (p.node.source.value === 'fastify' && p.node.importKind !== 'type') for (const s of p.node.specifiers) if (s.type === 'ImportDefaultSpecifier' || s.type === 'ImportNamespaceSpecifier' || (s.type === 'ImportSpecifier' && s.importKind !== 'type' && s.imported.type === 'Identifier' && s.imported.name === 'fastify')) { const b = p.scope.getBinding(s.local.name); if (b) factories.add(b); } },
+      ImportDeclaration(p) { if (p.node.source.value === 'fastify' && p.node.importKind !== 'type') for (const s of p.node.specifiers) if (s.type === 'ImportDefaultSpecifier' || s.type === 'ImportNamespaceSpecifier' || (s.type === 'ImportSpecifier' && s.importKind !== 'type' && s.imported.type === 'Identifier' && s.imported.name === 'fastify')) { const b = p.scope.getBinding(s.local.name); if (b?.constant) factories.add(b); } },
       VariableDeclarator(p) {
         if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'CallExpression') return;
         const init = p.node.init;
-        if (init.callee.type === 'Identifier' && init.callee.name === 'require' && !p.scope.getBinding('require') && init.arguments[0]?.type === 'StringLiteral' && init.arguments[0].value === 'fastify') { const b = p.scope.getBinding(p.node.id.name); if (b) factories.add(b); }
+        if (init.callee.type === 'Identifier' && init.callee.name === 'require' && !p.scope.getBinding('require') && init.arguments[0]?.type === 'StringLiteral' && init.arguments[0].value === 'fastify') { const b = p.scope.getBinding(p.node.id.name); if (b?.constant) factories.add(b); }
       },
     });
     traverse(ast, {
@@ -370,7 +370,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         const value = options?.type === 'ObjectExpression' ? property(options, 'exposeHeadRoutes') : undefined;
         const hasSpread = options?.type === 'ObjectExpression' && options.properties.some(item => item.type === 'SpreadElement');
         const enabled = !options || (options.type === 'ObjectExpression' && !value && !hasSpread) ? true : value?.type === 'BooleanLiteral' && !hasSpread ? value.value : undefined;
-        if (binding) instances.set(binding, enabled);
+        if (binding?.constant) instances.set(binding, enabled);
       },
     });
     const imports = importedPlugins.get(file.split(path.sep).join('/'));

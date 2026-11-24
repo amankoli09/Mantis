@@ -245,3 +245,12 @@ describe('shadowed CommonJS factory', () => {
     } finally { await rm(root, {recursive:true,force:true}); }
   });
 });
+
+describe('reassigned Fastify bindings', () => {
+  it('does not confirm routes from a reassigned factory or application', async () => {
+    const factory = await scan(`import Fastify from 'fastify'; Fastify = fake; const app = Fastify(); app.get('/fake', () => {});`);
+    expect(factory.endpoints).toHaveLength(0);
+    const instance = await scan(`import Fastify from 'fastify'; let app = Fastify(); app = fake; app.get('/fake', () => {});`);
+    expect(instance.endpoints).toHaveLength(0);
+  });
+});
