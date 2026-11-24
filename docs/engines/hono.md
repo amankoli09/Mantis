@@ -5,7 +5,7 @@
 - [x] Routes: shorthand verbs, `all`, `on` method/path arrays, chained definitions, and multiple handlers.
 - [x] Routes: nested `route()`, `basePath`, generic Hono instances, and foreign `mount()` uncertainty.
 - [x] Routes: named, optional, regex, wildcard, strict trailing-slash, and multi-parameter paths preserve source evidence or uncertainty.
-- [ ] Routes: cross-file sub-app exports/imports, factory-built apps, and `hono/factory` APIs.
+- [x] Routes: cross-file sub-app exports/imports, factory-built apps, and `hono/factory` APIs.
 - [x] Routes: RPC `AppType` exports do not hide statically declared chains; dynamic registration is uncertain.
 - [ ] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
 - [ ] Inputs: all `c.req` reads and `valid()` locations.

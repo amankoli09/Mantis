@@ -38,4 +38,12 @@ describe('Hono static routes', () => {
       expect((await new HonoAdapter().scan(root)).endpoints).toContainEqual(expect.objectContaining({method:'GET',path:'/api/users'}));
     } finally { await rm(root,{recursive:true,force:true}); }
   });
+  it('follows a named factory-created sub-app across files', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/factory-cross-file');
+    const model = await new HonoAdapter().scan(fixture);
+    expect(model.endpoints).toEqual(expect.arrayContaining([
+      expect.objectContaining({method:'GET',path:'/api/v1/users/:id'}),
+      expect.objectContaining({method:'GET',path:'/api/v1/health'}),
+    ]));
+  });
 });
