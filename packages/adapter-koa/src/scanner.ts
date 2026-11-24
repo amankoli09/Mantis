@@ -7,96 +7,50 @@ import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFil
 
 type Traverse = (tree: Node | Node[], options: TraverseOptions) => void;
 const traverse = (typeof traverseModule === 'function' ? traverseModule : (traverseModule as unknown as { default: Traverse }).default) as Traverse;
-const METHOD_MAP: Record<string, HttpMethod[]> = { get: ['GET'], post: ['POST'], put: ['PUT'], patch: ['PATCH'], delete: ['DELETE'], del: ['DELETE'], head: ['HEAD'], options: ['OPTIONS'], all: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'] };
-
+const METHODS: Record<string, HttpMethod[]> = { get: ['GET'], post: ['POST'], put: ['PUT'], patch: ['PATCH'], delete: ['DELETE'], del: ['DELETE'], head: ['HEAD'], options: ['OPTIONS'], all: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'] };
+const SOURCE_EXTENSIONS = ['.js', '.mjs', '.cjs', '.ts', '.mts', '.cts'];
 type RecordFile = { relative: string; display: string; source: string; ast: File };
+type Router = { key: string; name: string; record: RecordFile; prefix: string; mounts: Mount[] };
+type Mount = { child: string; prefix: string; filePath: string; line: number; uncertain: boolean };
+type Route = { router: string; record: RecordFile; call: CallExpression; method: HttpMethod; routePath: string; handler?: Node; uncertain: boolean };
 
 async function walk(root: string, dir = ''): Promise<string[]> {
-  const entries = await fs.readdir(path.join(root, dir), { withFileTypes: true });
-  const result: string[] = [];
-  for (const entry of entries.sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) {
+  const entries = await fs.readdir(path.join(root, dir), { withFileTypes: true }); const result: string[] = [];
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
     const rel = path.join(dir, entry.name);
     if (entry.isDirectory() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) result.push(...await walk(root, rel));
     else if (entry.isFile() && /\.(?:[cm]?js|[cm]?ts)$/.test(entry.name) && !/\.d\.[cm]?ts$/.test(entry.name)) result.push(rel);
   }
   return result;
 }
-
-function stringValue(node: Node | null | undefined): string | undefined {
-  if (!node) return undefined;
-  if (node.type === 'StringLiteral') return node.value;
-  if (node.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis.map(q => q.value.cooked ?? q.value.raw).join('');
-  if (node.type === 'RegExpLiteral') return `/${node.pattern}/${node.flags}`;
-  return undefined;
+function text(record: RecordFile, node: Node): string { return record.source.slice(node.start ?? 0, node.end ?? 0).replace(/\s+/g, ' ').slice(0, 100); }
+function string(node: Node | null | undefined): string | undefined { if (!node) return undefined; if (node.type === 'StringLiteral') return node.value; if (node.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis.map(q => q.value.cooked ?? q.value.raw).join(''); if (node.type === 'RegExpLiteral') return `/${node.pattern}/${node.flags}`; return undefined; }
+function paths(node: Node | null | undefined): string[] | undefined { if (node?.type === 'ArrayExpression') { const result = node.elements.map(n => string(n as Node)); return result.every((v): v is string => v !== undefined) ? result : undefined; } const value = string(node); return value === undefined ? undefined : [value]; }
+function join(prefix: string, route: string): string { if (!prefix || prefix === '/') return route.startsWith('/') ? route : `/${route}`; return `${prefix.replace(/\/+$/, '')}/${route.replace(/^\/+/, '')}`.replace(/\/+/g, '/'); }
+function key(record: RecordFile, name: string): string { return `${record.relative.split(path.sep).join('/')}:${name}`; }
+function effect(method: HttpMethod, handler: Node | undefined, display: string): Pick<Endpoint, 'effect' | 'effectEvidence'> {
+  let value: Effect = method === 'DELETE' ? 'destructive' : ['POST', 'PUT', 'PATCH'].includes(method) ? 'write' : 'read'; let evidence: Endpoint['effectEvidence']; const rank: Record<Effect, number> = { unknown: 0, read: 1, write: 2, destructive: 3 };
+  const visit = (v: unknown): void => { if (!v || typeof v !== 'object') return; const n = v as { type?: string; callee?: Node; loc?: { start?: { line?: number } } }; if (n.type === 'CallExpression' && n.callee) { const c = n.callee; const name = c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && !c.computed && c.property.type === 'Identifier' ? c.property.name : ''; const next: Effect | undefined = ['delete', 'deleteMany', 'destroy', 'truncate', 'unlink', 'rm', 'drop', 'remove'].includes(name) ? 'destructive' : ['create', 'createMany', 'update', 'updateMany', 'save', 'insert', 'writeFile', 'appendFile'].includes(name) ? 'write' : undefined; if (next && rank[next] > rank[value]) { value = next; evidence = { filePath: display, line: n.loc?.start?.line ?? 1, signal: `call:${name}` }; } } for (const child of Object.values(v as Record<string, unknown>)) { if (Array.isArray(child)) child.forEach(visit); else visit(child); } };
+  if (handler && ['ArrowFunctionExpression', 'FunctionExpression', 'FunctionDeclaration'].includes(handler.type)) visit((handler as { body: Node }).body); return evidence ? { effect: value, effectEvidence: evidence } : { effect: value };
 }
-function pathsValue(node: Node | null | undefined): string[] | undefined {
-  if (node?.type === 'ArrayExpression') {
-    const values = node.elements.map(item => item && (item.type === 'StringLiteral' || item.type === 'RegExpLiteral' || item.type === 'TemplateLiteral') ? stringValue(item) : undefined);
-    return values.every((value): value is string => value !== undefined) ? values : undefined;
-  }
-  const value = stringValue(node); return value === undefined ? undefined : [value];
-}
-function sourceText(record: RecordFile, node: Node): string { return record.source.slice(node.start ?? 0, node.end ?? 0).replace(/\s+/g, ' ').slice(0, 100); }
-function effectFor(method: HttpMethod, handler: Node | null | undefined, display: string): { effect: Effect; effectEvidence?: Endpoint['effectEvidence'] } {
-  let effect: Effect = method === 'DELETE' ? 'destructive' : ['POST', 'PUT', 'PATCH'].includes(method) ? 'write' : 'read';
-  let evidence: Endpoint['effectEvidence'];
-  const rank: Record<Effect, number> = { unknown: 0, read: 1, write: 2, destructive: 3 };
-  const visit = (value: unknown): void => {
-    if (!value || typeof value !== 'object') return;
-    const node = value as { type?: string; callee?: Node; loc?: { start?: { line?: number } } };
-    if (node.type === 'CallExpression' && node.callee) {
-      const c = node.callee; const name = c.type === 'Identifier' ? c.name : c.type === 'MemberExpression' && !c.computed && c.property.type === 'Identifier' ? c.property.name : '';
-      const target: Effect | undefined = ['delete', 'deleteMany', 'destroy', 'truncate', 'unlink', 'rm', 'drop'].includes(name) ? 'destructive' : ['create', 'createMany', 'update', 'updateMany', 'save', 'insert', 'writeFile', 'appendFile'].includes(name) ? 'write' : undefined;
-      if (target && rank[target] > rank[effect]) { effect = target; evidence = { filePath: display, line: node.loc?.start?.line ?? 1, signal: `call:${name}` }; }
-    }
-    for (const child of Object.values(value as Record<string, unknown>)) { if (Array.isArray(child)) child.forEach(visit); else visit(child); }
-  };
-  if (handler && (handler.type === 'ArrowFunctionExpression' || handler.type === 'FunctionExpression' || handler.type === 'FunctionDeclaration')) visit(handler.body);
-  return evidence ? { effect, effectEvidence: evidence } : { effect };
-}
-
-function routeEndpoint(record: RecordFile, call: CallExpression, method: HttpMethod, routePath: string, handler: Node | null | undefined, uncertain = false): Endpoint {
-  const loc = call.loc?.start;
-  const inferred = effectFor(method, handler, record.display);
-  return { id: generateEndpointId(method, routePath), method, path: routePath, auth: { type: 'none', details: 'no auth evidence found. A proxy or gateway may still protect it.' }, ...inferred, params: [], responses: [], middleware: [], mountChain: [], provenance: { kind: routePath.startsWith('/<') ? 'unresolved' : 'literal', filePath: record.display, line: loc?.line ?? 1, column: loc?.column ?? 0, snippet: sourceText(record, call) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) };
-}
+function resolveImport(record: RecordFile, specifier: string, files: Set<string>): string | undefined { if (!specifier.startsWith('.')) return undefined; const base = path.posix.normalize(path.posix.join(path.posix.dirname(record.relative.split(path.sep).join('/')), specifier)); const candidates = [base, ...SOURCE_EXTENSIONS.map(ext => base + ext), ...SOURCE_EXTENSIONS.map(ext => `${base}/index${ext}`)]; return candidates.find(candidate => files.has(candidate)); }
+function endpoint(route: Route, routePath: string, mountChain: Endpoint['mountChain'], uncertain: boolean): Endpoint { const loc = route.call.loc?.start; return { id: generateEndpointId(route.method, routePath), method: route.method, path: routePath, auth: { type: 'none', details: 'no auth evidence found. A proxy or gateway may still protect it.' }, ...effect(route.method, route.handler, route.record.display), params: [], responses: [], middleware: [], mountChain, provenance: { kind: routePath.includes('/<') ? 'unresolved' : 'literal', filePath: route.record.display, line: loc?.line ?? 1, column: loc?.column ?? 0, snippet: text(route.record, route.call) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) }; }
 
 export async function scanKoa(projectRoot: string): Promise<ApiModel> {
-  const root = path.resolve(projectRoot); const displayRoot = path.relative(process.cwd(), root).split(path.sep).join('/') || '.';
-  const diagnostics: Diagnostic[] = []; const records: RecordFile[] = [];
-  for (const relative of await walk(root)) {
-    const full = path.join(root, relative); const display = displayRoot === '.' ? relative : `${displayRoot}/${relative.split(path.sep).join('/')}`;
-    try {
-      const source = await readBoundedFile(full, 'source', CONFIG_FILE_BYTES);
-      const ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'], errorRecovery: true });
-      records.push({ relative, display, source, ast });
-      for (const error of ast.errors ?? []) diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: error.message }, { file: display, line: error.loc?.line ?? 1, column: error.loc?.column ?? 0 }));
-    } catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: error instanceof Error ? error.message : String(error) }, { file: display, line: 1, column: 0 })); }
-  }
-  const endpoints: Endpoint[] = [];
-  for (const record of records) {
-    const routers = new Set<string>();
-    traverse(record.ast, { VariableDeclarator(p) { if (p.node.id.type === 'Identifier' && p.node.init?.type === 'NewExpression' && p.node.init.callee.type === 'Identifier' && /router/i.test(p.node.init.callee.name)) routers.add(p.node.id.name); }});
-    traverse(record.ast, { CallExpression(p: NodePath<CallExpression>) {
-      const call = p.node; if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || !routers.has(call.callee.object.name) || call.callee.property.type !== 'Identifier') return;
-      const name = call.callee.property.name; const args = call.arguments;
-      if (name === 'redirect' && args[0]?.type === 'StringLiteral' && args[1]?.type === 'StringLiteral') { endpoints.push(routeEndpoint(record, call, 'GET', args[0].value, null)); return; }
-      if (name === 'register') {
-        const paths = pathsValue(args[0] as Node); const methods = args[1]?.type === 'ArrayExpression' ? args[1].elements.map(item => item?.type === 'StringLiteral' ? item.value.toUpperCase() : undefined) : [];
-        if (paths && methods.length && methods.every((m): m is HttpMethod => !!m && ['GET','POST','PUT','PATCH','DELETE','OPTIONS','HEAD'].includes(m))) for (const routePath of paths) for (const method of methods) endpoints.push(routeEndpoint(record, call, method, routePath, args[2] as Node));
-        else diagnostics.push(createDiagnostic('MT-R003', { rawExpression: sourceText(record, call) }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 }));
-        return;
-      }
-      const methods = METHOD_MAP[name]; if (!methods || name === 'param') return;
-      const named = args[0]?.type === 'StringLiteral' && args[1]?.type === 'StringLiteral' && args.length >= 3; const pathArg = (named ? args[1] : args[0]) as Node | undefined; const routePaths = pathsValue(pathArg);
-      if (!routePaths) { const raw = pathArg ? sourceText(record, pathArg) : '<missing path>'; diagnostics.push(createDiagnostic('MT-R003', { rawExpression: raw }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); for (const method of methods) endpoints.push(routeEndpoint(record, call, method, `/<${raw}>`, null, true)); return; }
-      const dynamicRegistration = !!p.findParent(parent => parent.isLoop() || parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase());
-      if (dynamicRegistration) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: sourceText(record, call) }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 }));
-      const handler = args[args.length - 1] as Node | undefined; for (const routePath of routePaths) for (const method of methods) endpoints.push(routeEndpoint(record, call, method, routePath, handler, dynamicRegistration));
-    }});
-  }
-  diagnostics.sort((a, b) => `${a.file}:${a.line}:${a.code}`.localeCompare(`${b.file}:${b.line}:${b.code}`));
-  const model: ApiModel = { modelVersion: '1.2.0', project: { name: path.basename(root), framework: 'koa', language: 'javascript', root: displayRoot }, endpoints: sortEndpoints(endpoints), diagnostics };
-  const checked = validateModel(model); if (!checked.success) throw new Error(checked.errors.map((e: { path: string; message: string }) => `${e.path}: ${e.message}`).join('\n'));
-  return model;
+  const root = path.resolve(projectRoot); const displayRoot = path.relative(process.cwd(), root).split(path.sep).join('/') || '.'; const diagnostics: Diagnostic[] = []; const records: RecordFile[] = [];
+  for (const relative of await walk(root)) { const full = path.join(root, relative); const display = displayRoot === '.' ? relative : `${displayRoot}/${relative.split(path.sep).join('/')}`; try { const source = await readBoundedFile(full, 'source', CONFIG_FILE_BYTES); const ast = parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx'], errorRecovery: true }); records.push({ relative, display, source, ast }); for (const error of ast.errors ?? []) diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: error.message }, { file: display, line: error.loc?.line ?? 1, column: error.loc?.column ?? 0 })); } catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: error instanceof Error ? error.message : String(error) }, { file: display, line: 1, column: 0 })); } }
+  const files = new Set(records.map(r => r.relative.split(path.sep).join('/'))); const routers = new Map<string, Router>(); const imports = new Map<string, Map<string, string>>();
+  for (const record of records) { const localImports = new Map<string, string>(); traverse(record.ast, { ImportDeclaration(p) { const target = resolveImport(record, p.node.source.value, files); if (target) for (const s of p.node.specifiers) localImports.set(s.local.name, target); }, VariableDeclarator(p) { if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'NewExpression' || p.node.init.callee.type !== 'Identifier' || !/router/i.test(p.node.init.callee.name)) return; let prefix = ''; const option = p.node.init.arguments[0]; if (option?.type === 'ObjectExpression') for (const prop of option.properties) if (prop.type === 'ObjectProperty' && !prop.computed && ((prop.key.type === 'Identifier' && prop.key.name === 'prefix') || (prop.key.type === 'StringLiteral' && prop.key.value === 'prefix'))) prefix = string(prop.value) ?? ''; routers.set(key(record, p.node.id.name), { key: key(record, p.node.id.name), name: p.node.id.name, record, prefix, mounts: [] }); } }); imports.set(record.relative, localImports); }
+  const routes: Route[] = [];
+  for (const record of records) traverse(record.ast, { CallExpression(p: NodePath<CallExpression>) { const call = p.node; if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier') return; const router = routers.get(key(record, call.callee.object.name)); if (!router) return; const name = call.callee.property.name; const args = call.arguments;
+    if (name === 'prefix') { const prefix = string(args[0] as Node); if (prefix === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: args[0] ? text(record, args[0] as Node) : '<missing>' }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); else router.prefix = join(router.prefix, prefix); return; }
+    if (name === 'use' && args.length >= 2) { const prefix = string(args[0] as Node); const nested = args.slice(1).find((a): a is CallExpression => a.type === 'CallExpression' && a.callee.type === 'MemberExpression' && !a.callee.computed && a.callee.property.type === 'Identifier' && a.callee.property.name === 'routes' && a.callee.object.type === 'Identifier'); if (nested) { const childName = (nested.callee as { object: { name: string } }).object.name; const local = routers.get(key(record, childName)); const importedFile = imports.get(record.relative)?.get(childName); const child = local?.key ?? (importedFile ? `${importedFile}:${childName}` : undefined); if (child) router.mounts.push({ child, prefix: prefix ?? `/<${text(record, args[0] as Node)}>`, filePath: record.display, line: call.loc?.start.line ?? 1, uncertain: prefix === undefined }); else diagnostics.push(createDiagnostic('MT-R002', { mountPath: prefix ?? '<dynamic>', routerIdentifier: childName }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); } return; }
+    if (name === 'redirect') { const source = string(args[0] as Node); if (source) routes.push({ router: router.key, record, call, method: 'GET', routePath: source, uncertain: false }); return; }
+    if (name === 'register') { const routePaths = paths(args[0] as Node); const methodList = args[1]?.type === 'ArrayExpression' ? args[1].elements.map(item => item?.type === 'StringLiteral' ? item.value.toUpperCase() : undefined) : []; if (routePaths && methodList.length && methodList.every((m): m is HttpMethod => !!m && ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD'].includes(m))) for (const routePath of routePaths) for (const method of methodList) routes.push({ router: router.key, record, call, method, routePath, handler: args[2] as Node, uncertain: false }); else diagnostics.push(createDiagnostic('MT-R003', { rawExpression: text(record, call) }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); return; }
+    const methodSet = METHODS[name]; if (!methodSet || name === 'param') return; const named = args[0]?.type === 'StringLiteral' && args[1]?.type === 'StringLiteral' && args.length >= 3; const pathArg = (named ? args[1] : args[0]) as Node | undefined; const routePaths = paths(pathArg); const conditional = !!p.findParent(parent => parent.isLoop() || parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase()); if (!routePaths) { const raw = pathArg ? text(record, pathArg) : '<missing path>'; diagnostics.push(createDiagnostic('MT-R003', { rawExpression: raw }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); for (const method of methodSet) routes.push({ router: router.key, record, call, method, routePath: `/<${raw}>`, uncertain: true }); return; } if (conditional) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: text(record, call) }, { file: record.display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column ?? 0 })); for (const routePath of routePaths) for (const method of methodSet) routes.push({ router: router.key, record, call, method, routePath, handler: args[args.length - 1] as Node, uncertain: conditional });
+  }});
+  const result: Endpoint[] = [];
+  const ancestors = (routerKey: string, seen = new Set<string>()): Array<{ prefix: string; mountChain: NonNullable<Endpoint['mountChain']>; uncertain: boolean }> => { const router = routers.get(routerKey); if (!router || seen.has(routerKey)) return [{ prefix: '', mountChain: [], uncertain: !!router }]; const parents = [...routers.values()].flatMap(parent => parent.mounts.filter(m => m.child === routerKey).map(m => ({ parent, mount: m }))); if (!parents.length) return [{ prefix: router.prefix, mountChain: [], uncertain: false }]; const output: Array<{ prefix: string; mountChain: NonNullable<Endpoint['mountChain']>; uncertain: boolean }> = []; for (const { parent, mount } of parents) for (const inherited of ancestors(parent.key, new Set([...seen, routerKey]))) output.push({ prefix: join(inherited.prefix, join(mount.prefix, router.prefix)), mountChain: [...inherited.mountChain, { filePath: mount.filePath, line: mount.line }], uncertain: inherited.uncertain || mount.uncertain }); return output; };
+  for (const route of routes) for (const ancestor of ancestors(route.router)) result.push(endpoint(route, join(ancestor.prefix, route.routePath), ancestor.mountChain, route.uncertain || ancestor.uncertain));
+  diagnostics.sort((a, b) => `${a.file}:${a.line}:${a.code}`.localeCompare(`${b.file}:${b.line}:${b.code}`)); const model: ApiModel = { modelVersion: '1.2.0', project: { name: path.basename(root), framework: 'koa', language: 'javascript', root: displayRoot }, endpoints: sortEndpoints(result), diagnostics }; const checked = validateModel(model); if (!checked.success) throw new Error(checked.errors.map(e => `${e.path}: ${e.message}`).join('\n')); return model;
 }
