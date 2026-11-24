@@ -5,6 +5,7 @@ import { NextjsAdapter } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-basic/app');
 const pagesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/pages-router/app');
+const inputsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/inputs/app');
 
 describe('Next.js App Router', () => {
   it('discovers route handlers and filesystem dynamic segments deterministically', async () => {
@@ -21,6 +22,12 @@ describe('Next.js App Router', () => {
     ]);
     expect(model.endpoints.every(endpoint => endpoint.auth.details === 'no auth evidence found. A proxy or gateway may still protect it.')).toBe(true);
   });
+});
+
+it('infers App Router request bodies, query strings, and headers', async () => {
+  const endpoint = (await new NextjsAdapter().scan(inputsRoot)).endpoints[0]!;
+  expect(endpoint.requestBody?.contentType).toBe('application/json');
+  expect(endpoint.params.map(param => [param.name, param.in]).sort()).toEqual([['*', 'header'], ['q', 'query'], ['x-token', 'header']]);
 });
 
 describe('Next.js Pages Router API routes', () => {

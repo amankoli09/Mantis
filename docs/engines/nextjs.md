@@ -4,7 +4,7 @@
 
 - [x] App Router routes
 - [x] Pages Router routes
-- [ ] Inputs
+- [x] Inputs
 - [ ] Auth
 - [ ] Effects detection (matching Express and Fastify adapters)
 - [ ] At least 30 fixtures with strict generated-and-reviewed goldens
@@ -30,6 +30,7 @@ unsupported diagnostics; page/route segment conflicts are reported.
 | --- | --- |
 | app-router-basic | static GET, private exclusion |
 | pages-router | methods, dynamic segment, unknown method coverage |
+| inputs | App Router body, query, header and dynamic parameter access |
 
 ### Auth and scoping
 
