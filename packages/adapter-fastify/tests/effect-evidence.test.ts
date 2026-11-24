@@ -36,3 +36,17 @@ describe('Fastify database effect evidence', () => {
     expect((await scan(`import {PrismaClient} from '@prisma/client'; let db=new PrismaClient(); db=other; const app=Fastify(); app.get('/x',()=>db.user.create());`)).effect).toBe('unknown');
   });
 });
+
+describe('Fastify outbound fetch effects', () => {
+  it('records literal outbound write and destructive methods', async () => {
+    expect((await scan(`const app=Fastify(); app.get('/x',()=>fetch('https://example.test',{method:'POST'}));`)).effect).toBe('write');
+    const deleted = await scan(`const app=Fastify(); app.get('/x',()=>fetch('https://example.test',{method:'DELETE'}));`);
+    expect(deleted.effect).toBe('destructive');
+    expect(deleted.effectEvidence?.signal).toBe('fetch:DELETE');
+  });
+  it('does not infer from shadowed fetch or dynamic options', async () => {
+    expect((await scan(`const fetch=()=>{}; const app=Fastify(); app.get('/x',()=>fetch('/x',{method:'DELETE'}));`)).effect).toBe('unknown');
+    expect((await scan(`const app=Fastify(); app.get('/x',()=>fetch('/x',{method:verb}));`)).effect).toBe('unknown');
+    expect((await scan(`const app=Fastify(); app.get('/x',()=>fetch('/x',{method:'DELETE',...options}));`)).effect).toBe('unknown');
+  });
+});

@@ -15,6 +15,18 @@ export function applyEffectEvidence(ast: File, handler: Node | undefined, endpoi
         Function(q) { q.skip(); },
         CallExpression(q) {
           const callee = q.node.callee;
+          if (callee.type === 'Identifier' && callee.name === 'fetch' && !q.scope.getBinding('fetch')) {
+            const options = q.node.arguments[1];
+            if (options?.type === 'ObjectExpression' && options.properties.every(p => p.type === 'ObjectProperty' && !p.computed)) {
+              const methods = options.properties.filter(p => p.type === 'ObjectProperty' && (p.key.type === 'Identifier' && p.key.name === 'method' || p.key.type === 'StringLiteral' && p.key.value === 'method'));
+              const method = methods.length === 1 && methods[0]?.type === 'ObjectProperty' && methods[0].value.type === 'StringLiteral' ? methods[0].value.value.toUpperCase() : undefined;
+              const effect = method === 'DELETE' ? 'destructive' : method && ['POST','PUT','PATCH'].includes(method) ? 'write' : undefined;
+              if (effect && !(endpoint.effect === 'destructive' && effect === 'write')) {
+                endpoint.effect = effect;
+                endpoint.effectEvidence = {filePath:file,line:q.node.loc?.start.line ?? 1,signal:`fetch:${method}`};
+              }
+            }
+          }
           // Only trust a directly constructed client from an unmodified named import.
           if (callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier' && callee.object.type === 'MemberExpression' && !callee.object.computed && callee.object.object.type === 'Identifier' && callee.object.property.type === 'Identifier') {
             const client = q.scope.getBinding(callee.object.object.name);
