@@ -7,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const pagesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/pages-router/app');
 const inputsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/inputs/app');
 const authRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/auth/app');
+const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/effects/app');
 
 describe('Next.js App Router', () => {
   it('discovers route handlers and filesystem dynamic segments deterministically', async () => {
@@ -35,6 +36,12 @@ it('scopes middleware auth evidence to matcher-covered endpoints', async () => {
   const endpoints = (await new NextjsAdapter().scan(authRoot)).endpoints;
   expect(endpoints.find(endpoint => endpoint.path === '/api/secure')?.auth.type).toBe('bearer');
   expect(endpoints.find(endpoint => endpoint.path === '/open')?.auth.type).toBe('none');
+});
+
+it('raises effect severity from static persistence signals', async () => {
+  const endpoint = (await new NextjsAdapter().scan(effectsRoot)).endpoints[0]!;
+  expect(endpoint.effect).toBe('destructive');
+  expect(endpoint.effectEvidence?.signal).toBe('delete');
 });
 
 describe('Next.js Pages Router API routes', () => {

@@ -6,7 +6,7 @@
 - [x] Pages Router routes
 - [x] Inputs
 - [x] Auth
-- [ ] Effects detection (matching Express and Fastify adapters)
+- [x] Effects detection (matching Express and Fastify adapters)
 - [ ] At least 30 fixtures with strict generated-and-reviewed goldens
 
 ## Charter
@@ -32,6 +32,7 @@ unsupported diagnostics; page/route segment conflicts are reported.
 | pages-router | methods, dynamic segment, unknown method coverage |
 | inputs | App Router body, query, header and dynamic parameter access |
 | auth | matcher-scoped NextAuth getToken middleware evidence |
+| effects | destructive Prisma-style method signal |
 
 ### Auth and scoping
 
