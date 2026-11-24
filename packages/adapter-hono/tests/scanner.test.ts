@@ -78,4 +78,12 @@ describe('Hono static routes', () => {
     const endpoint = (await new HonoAdapter().scan(fixture)).endpoints[0]!;
     expect(endpoint.params).toEqual(expect.arrayContaining([expect.objectContaining({name:'json',in:'body',type:'CreateUser'})]));
   });
+  it('applies only earlier matching Hono middleware, including scoped sub-app middleware', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/auth-scope');
+    const endpoints = (await new HonoAdapter().scan(fixture)).endpoints;
+    expect(endpoints.find(e => e.path === '/public')).toMatchObject({auth:{type:'bearer',evidence:{signal:'jwt'}}});
+    expect(endpoints.find(e => e.path === '/tokens/:id')).toMatchObject({auth:{type:'bearer',evidence:{signal:'jwt'}},middleware:[{name:'jwt'},{name:'bearerAuth'}]});
+    expect(endpoints.find(e => e.path === '/late')).toMatchObject({middleware:[{name:'jwt'}]});
+    expect(endpoints.find(e => e.path === '/admin/reports/daily')).toMatchObject({auth:{type:'bearer',evidence:{signal:'jwt'}},middleware:[{name:'jwt'},{name:'bearerAuth'}]});
+  });
 });
