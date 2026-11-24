@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "headers",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/headers"
+  },
+  "endpoints": [
+    {
+      "id": "GET /h",
+      "method": "GET",
+      "path": "/h",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "host",
+          "in": "header",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/headers/app.js",
+            "line": 3,
+            "column": 39,
+            "snippet": "ctx.headers.host"
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/headers/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/h', ctx => { const host = ctx.headers.host; ctx.body = host; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

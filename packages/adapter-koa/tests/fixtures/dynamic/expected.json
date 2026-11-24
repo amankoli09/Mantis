@@ -1,0 +1,44 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "dynamic",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/dynamic"
+  },
+  "endpoints": [
+    {
+      "id": "GET /<path>",
+      "method": "GET",
+      "path": "/<path>",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "unresolved",
+        "filePath": "tests/fixtures/dynamic/app.js",
+        "line": 3,
+        "column": 26,
+        "snippet": "router.get(path, ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: path",
+      "file": "tests/fixtures/dynamic/app.js",
+      "line": 3,
+      "column": 26
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "del",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/del"
+  },
+  "endpoints": [
+    {
+      "id": "DELETE /gone",
+      "method": "DELETE",
+      "path": "/gone",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/del/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.del('/gone', ctx => { ctx.body = 'gone'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

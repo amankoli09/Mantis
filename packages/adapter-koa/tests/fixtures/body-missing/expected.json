@@ -1,0 +1,43 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "body-missing",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/body-missing"
+  },
+  "endpoints": [
+    {
+      "id": "POST /p",
+      "method": "POST",
+      "path": "/p",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/body-missing/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.post('/p', ctx => { ctx.body = ctx.body.name; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-I002",
+      "severity": "info",
+      "message": "Middleware could not be statically resolved: body parser (body parser not found before route)",
+      "file": "tests/fixtures/body-missing/app.js",
+      "line": 3,
+      "column": 0
+    }
+  ]
+}

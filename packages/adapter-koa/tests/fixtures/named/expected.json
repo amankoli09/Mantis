@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "named",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/named"
+  },
+  "endpoints": [
+    {
+      "id": "GET /profile",
+      "method": "GET",
+      "path": "/profile",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/named/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('profile', '/profile', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

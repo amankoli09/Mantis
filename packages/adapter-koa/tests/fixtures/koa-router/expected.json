@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "koa-router",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/koa-router"
+  },
+  "endpoints": [
+    {
+      "id": "GET /legacy",
+      "method": "GET",
+      "path": "/legacy",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/koa-router/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/legacy', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

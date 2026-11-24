@@ -1,0 +1,56 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "register",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/register"
+  },
+  "endpoints": [
+    {
+      "id": "GET /batch",
+      "method": "GET",
+      "path": "/batch",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/register/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.register('/batch', ['GET', 'POST'], [ctx => { ctx.body = 'ok'; }])"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /batch",
+      "method": "POST",
+      "path": "/batch",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/register/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.register('/batch', ['GET', 'POST'], [ctx => { ctx.body = 'ok'; }])"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

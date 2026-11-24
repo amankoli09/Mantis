@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "prefix-after",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/prefix-after"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/status",
+      "method": "GET",
+      "path": "/api/status",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/prefix-after/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/status', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

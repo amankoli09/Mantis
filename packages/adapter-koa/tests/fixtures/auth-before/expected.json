@@ -1,0 +1,39 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-before",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/auth-before"
+  },
+  "endpoints": [
+    {
+      "id": "GET /a",
+      "method": "GET",
+      "path": "/a",
+      "auth": {
+        "type": "custom",
+        "details": "authentication evidence: auth",
+        "evidence": {
+          "filePath": "tests/fixtures/auth-before/app.js",
+          "line": 5,
+          "signal": "auth"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/auth-before/app.js",
+        "line": 5,
+        "column": 0,
+        "snippet": "router.get('/a', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

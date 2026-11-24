@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "allowed-methods",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/allowed-methods"
+  },
+  "endpoints": [
+    {
+      "id": "GET /a",
+      "method": "GET",
+      "path": "/a",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/allowed-methods/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/a', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
