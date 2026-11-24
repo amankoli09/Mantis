@@ -9,7 +9,7 @@
 - [x] 7. Deterministic per-file and project budgets with wall-clock safety net.
 - [x] 8. At least 30 tracked fixtures with strict goldens (32).
 - [x] 9. Runtime oracle and mutation check across every fixture and auth claim.
-- [ ] 10. Charter complete with current limitations.
+- [x] 10. Charter complete with current limitations.
 - [ ] 11. Root checks and unchanged existing goldens.
 
 # Fastify routing catalogue — proposed support decisions
@@ -211,15 +211,17 @@ adapter. No additional dependency was introduced for the worker timeout.
   decorator indirection, plugin composition and cross-file scope are not fully
   proven against runtime requests. Absence of evidence means **no auth evidence
   found**. A proxy or gateway may still protect it.
-- Effects recognition is narrower than the Express adapter, notably for database
-  operations. Unsupported effects remain unknown rather than being guessed.
+- Effects recognition accepts only statically proven imports and constructors for
+  fetch-compatible clients, Axios, Got, Undici, Node HTTP, filesystem writes,
+  selected Prisma/Postgres clients, BullMQ queues and Nodemailer. Unsupported
+  effects remain unknown rather than being guessed.
 - The API model does not represent QUERY and TRACE methods or all Fastify router
   matching options. Schema constructors, compiler scopes, TypeScript types and
   regex and wildcard matching have additional restrictions described above.
 - Route-table equality is not asserted for the dynamic-path fixture, and runtime
-  auth and middleware assertions are not yet comprehensive across the fixtures.
-  Per-file parsing has a timeout; the remaining AST analysis is not separately
-  time-limited. These gaps mean the requested definition of done is not yet met.
+  auth and middleware assertions cover only the recognized JWT, Basic and bearer
+  patterns. Per-file parsing and AST size are bounded, as is the project-wide
+  source/file budget and a 30-second wall-clock scan deadline.
 
 ### Additional verified coverage (2026-11-24)
 
