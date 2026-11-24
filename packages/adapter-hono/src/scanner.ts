@@ -29,7 +29,8 @@ function requestInputs(handler: Node | undefined, endpoint: Endpoint, file:strin
     if (req.type === 'MemberExpression' && !req.computed && req.property.type === 'Identifier' && req.property.name === 'req') {
     const kind: globalThis.Record<string,'path'|'query'|'header'|'body'> = {param:'path',query:'query',queries:'query',header:'header',json:'body',parseBody:'body',formData:'body',valid:'body'};
     if (kind[method]) { const first=candidate.arguments?.[0]; const validLocation=first?.type === 'StringLiteral' ? ({param:'path',query:'query',queries:'query',header:'header'} as const)[first.value] : undefined; const name=first?.type === 'StringLiteral' ? first.value : method;
-    endpoint.params.push({name,in:method === 'valid' && validLocation ? validLocation : kind[method],required:'unknown',provenance:{kind:'inferred',...locations(file,candidate)}}); }
+    const generic=(candidate as Node & {typeParameters?:{params?:Node[]}}).typeParameters?.params?.[0]; const type=method === 'json' && generic?.type === 'TSTypeReference' && generic.typeName.type === 'Identifier' ? generic.typeName.name : undefined;
+    endpoint.params.push({name,in:method === 'valid' && validLocation ? validLocation : kind[method],required:'unknown',...(type?{type}:{}),provenance:{kind:'inferred',...locations(file,candidate)}}); }
     }
     }}
     for(const [key,value] of Object.entries(candidate)) if(key !== 'loc' && key !== 'comments' && key !== 'tokens' && value && typeof value === 'object') stack.push(value);

@@ -73,4 +73,9 @@ describe('Hono static routes', () => {
       expect.objectContaining({name:'param',in:'path'}), expect.objectContaining({name:'header',in:'header'}),
     ]));
   });
+  it('retains declared c.req.json generic body types', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/typed-json');
+    const endpoint = (await new HonoAdapter().scan(fixture)).endpoints[0]!;
+    expect(endpoint.params).toEqual(expect.arrayContaining([expect.objectContaining({name:'json',in:'body',type:'CreateUser'})]));
+  });
 });

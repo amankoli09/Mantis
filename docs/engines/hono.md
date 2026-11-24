@@ -10,7 +10,7 @@
 - [x] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
 - [x] Inputs: all `c.req` reads and `valid()` locations.
 - [x] Inputs: `validator`, Zod, Valibot, standard-schema and TypeBox validators.
-- [ ] Inputs: declared `c.req.json<T>()` request-body types.
+- [x] Inputs: declared `c.req.json<T>()` request-body types.
 - [ ] Auth: ordered `app.use`, wildcard/parameter pattern coverage, and scoped sub-app middleware.
 - [ ] Auth: JWT, JWK, Basic, Bearer, Clerk, OAuth, Firebase, and custom 401/HTTPException evidence.
 - [ ] Auth: evidence-backed `except`/`unless` exemptions and uncertain dynamic patterns.
