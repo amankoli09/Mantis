@@ -29,4 +29,13 @@ describe('Hono static routes', () => {
     expect(route?.method).toBe('GET');
     expect(route?.mountChain).toEqual([expect.objectContaining({line:1})]);
   });
+  it('follows a statically imported default sub-app', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'mantis-hono-import-'));
+    try {
+      await writeFile(path.join(root, 'package.json'), JSON.stringify({dependencies:{hono:'^4'}}));
+      await writeFile(path.join(root, 'users.ts'), "import { Hono } from 'hono'; const users=new Hono(); users.get('/users', c=>c.json({})); export default users;");
+      await writeFile(path.join(root, 'app.ts'), "import { Hono } from 'hono'; import users from './users'; const app=new Hono(); app.route('/api', users);");
+      expect((await new HonoAdapter().scan(root)).endpoints).toContainEqual(expect.objectContaining({method:'GET',path:'/api/users'}));
+    } finally { await rm(root,{recursive:true,force:true}); }
+  });
 });
