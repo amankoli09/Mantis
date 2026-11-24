@@ -1,3 +1,17 @@
+# Completion checklist
+
+- [ ] 1. Route forms: shorthand, route(), method arrays, all(), regex and wildcard paths, automatic HEAD, trailing-slash options (model limitations apply).
+- [ ] 2. Plugin and prefix chains, wrappers, autoload and dynamic registration.
+- [ ] 3. Inputs, TypeScript generics and escaping requests.
+- [ ] 4. Schemas, references, providers and disagreements.
+- [ ] 5. Scoped hooks, authentication and dynamic hooks.
+- [ ] 6. Effects, including outbound clients, filesystem, databases, queues and email.
+- [ ] 7. Deterministic per-file and project budgets with wall-clock safety net.
+- [x] 8. At least 30 tracked fixtures with strict goldens (31).
+- [ ] 9. Runtime oracle and mutation check across every fixture and auth claim.
+- [ ] 10. Charter complete with current limitations.
+- [ ] 11. Root checks and unchanged existing goldens.
+
 # Fastify routing catalogue — proposed support decisions
 
 Research for E2-01 / #92. Status: **decision table approved by the owner in the development conversation on 2026-11-10**.
