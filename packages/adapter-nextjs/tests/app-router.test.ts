@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { NextjsAdapter } from '../src/index.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-basic/app');
+const pagesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/pages-router/app');
 
 describe('Next.js App Router', () => {
   it('discovers route handlers and filesystem dynamic segments deterministically', async () => {
@@ -19,5 +20,14 @@ describe('Next.js App Router', () => {
       ['GET', '/users/:id'],
     ]);
     expect(model.endpoints.every(endpoint => endpoint.auth.details === 'no auth evidence found. A proxy or gateway may still protect it.')).toBe(true);
+  });
+});
+
+describe('Next.js Pages Router API routes', () => {
+  it('derives methods from req.method and marks methodless handlers uncertain', async () => {
+    const model = await new NextjsAdapter().scan(pagesRoot);
+    expect(model.endpoints.filter(endpoint => endpoint.path === '/api/health').map(endpoint => endpoint.method)).toEqual(['GET', 'POST']);
+    expect(model.endpoints.filter(endpoint => endpoint.path === '/api/users/:id').map(endpoint => endpoint.method).sort()).toEqual(['DELETE', 'PATCH']);
+    expect(model.endpoints.filter(endpoint => endpoint.path === '/api/unknown').every(endpoint => endpoint.confidence === 'uncertain')).toBe(true);
   });
 });

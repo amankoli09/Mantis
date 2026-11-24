@@ -3,7 +3,7 @@
 ## Completion checklist
 
 - [x] App Router routes
-- [ ] Pages Router routes
+- [x] Pages Router routes
 - [ ] Inputs
 - [ ] Auth
 - [ ] Effects detection (matching Express and Fastify adapters)
@@ -29,6 +29,7 @@ unsupported diagnostics; page/route segment conflicts are reported.
 | Fixture | Coverage |
 | --- | --- |
 | app-router-basic | static GET, private exclusion |
+| pages-router | methods, dynamic segment, unknown method coverage |
 
 ### Auth and scoping
 

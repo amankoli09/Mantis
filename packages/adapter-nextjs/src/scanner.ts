@@ -11,7 +11,7 @@ const pos = (n: any, file: string, kind: any = 'literal') => ({ kind, filePath: 
 const nme = (n: any) => n?.type === 'Identifier' ? n.name : n?.type === 'StringLiteral' ? n.value : undefined;
 const val = (n: any) => n?.type === 'StringLiteral' ? n.value : undefined;
 const callee = (n: any) => n?.callee?.type === 'Identifier' ? n.callee.name : n?.callee?.type === 'MemberExpression' ? nme(n.callee.property) : undefined;
-function each(n: any, f: (x: any) => void): void { if (!n || typeof n !== 'object') return; f(n); for (const [k, v] of Object.entries(n)) { if (k === 'loc' || k === 'start' || k === 'end' || k === 'errors') continue; if (Array.isArray(v)) for (const x of v) if (x && typeof x === 'object' && 'type' in x) each(x, f); else if (v && typeof v === 'object' && 'type' in v) each(v, f); } }
+function each(n: any, f: (x: any) => void): void { if (!n || typeof n !== 'object') return; f(n); for (const [k, v] of Object.entries(n)) { if (k === 'loc' || k === 'start' || k === 'end' || k === 'errors') continue; if (Array.isArray(v)) { for (const x of v) if (x && typeof x === 'object' && 'type' in x) each(x, f); } else if (v && typeof v === 'object' && 'type' in v) each(v, f); } }
 async function load(root: string, diagnostics: Diagnostic[]): Promise<Rec[]> {
   const files: string[] = [];
   async function visit(dir: string): Promise<void> { let entries: import('node:fs').Dirent[]; try { entries = await fs.readdir(dir, { withFileTypes: true }); } catch { return; } for (const e of entries.sort((a,b) => a.name.localeCompare(b.name))) { if (['node_modules','.git','.next','dist','build','coverage'].includes(e.name)) continue; const p = path.join(dir,e.name); if (e.isDirectory()) await visit(p); else if (e.isFile() && EXT.test(e.name)) files.push(p); } }
@@ -25,7 +25,7 @@ function filePath(file: string, app: boolean): { path?: string; unsupported?: st
   if (app && base !== 'route') return {}; if (!app && base !== 'index') parts.push(base);
   const clean: string[] = [];
   for (const p of parts) { if (p.startsWith('@') || /^\(\.{1,3}\)/.test(p)) return {unsupported:p}; if (p.startsWith('_')) return {}; if (/^\(.+\)$/.test(p)) continue; if (/^\[\[\.\.\.[^\]]+\]\]$/.test(p)) clean.push(':'+p.slice(5,-2)+'*?'); else if (/^\[\.\.\.[^\]]+\]$/.test(p)) clean.push(':'+p.slice(4,-1)+'*'); else if (/^\[[^\]]+\]$/.test(p)) clean.push(':'+p.slice(1,-1)); else clean.push(p); }
-  return {path:('/'+clean.join('/')).replace(/\/$/,'') || '/'};
+  return {path:(app ? '/' : '/api/')+clean.join('/').replace(/\/$/,'') || '/'};
 }
 function appMethods(r: Rec): Array<{ method: HttpMethod; node: any; wrapper?: string }> {
   const out: Array<{method:HttpMethod;node:any;wrapper?:string}> = [];
