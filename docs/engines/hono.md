@@ -1,5 +1,23 @@
 # Hono engine charter
 
+## Completion checklist
+
+- [x] Routes: shorthand verbs, `all`, `on` method/path arrays, chained definitions, and multiple handlers.
+- [ ] Routes: nested `route()`, `basePath`, generic Hono instances, and foreign `mount()` uncertainty.
+- [x] Routes: named, optional, regex, wildcard, strict trailing-slash, and multi-parameter paths preserve source evidence or uncertainty.
+- [ ] Routes: cross-file sub-app exports/imports, factory-built apps, and `hono/factory` APIs.
+- [x] Routes: RPC `AppType` exports do not hide statically declared chains; dynamic registration is uncertain.
+- [ ] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
+- [ ] Inputs: all `c.req` reads and `valid()` locations.
+- [ ] Inputs: `validator`, Zod, Valibot, standard-schema and TypeBox validators.
+- [ ] Inputs: declared `c.req.json<T>()` request-body types.
+- [ ] Auth: ordered `app.use`, wildcard/parameter pattern coverage, and scoped sub-app middleware.
+- [ ] Auth: JWT, JWK, Basic, Bearer, Clerk, OAuth, Firebase, and custom 401/HTTPException evidence.
+- [ ] Auth: evidence-backed `except`/`unless` exemptions and uncertain dynamic patterns.
+- [ ] Effects detection: outbound clients, filesystem, databases, queues, and email.
+- [ ] At least 30 fixtures with strict goldens.
+- [x] Oracle plan (later) documented; no runtime oracle is built in this phase.
+
 Verified framework source shape: Hono 4.x (static syntax only; applications are never imported or executed).
 
 ## Supported

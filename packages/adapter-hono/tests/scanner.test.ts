@@ -23,4 +23,10 @@ describe('Hono static routes', () => {
     expect(model.endpoints.some(e=>e.confidence === 'uncertain')).toBe(true);
     expect(model.diagnostics.some(d=>d.code === 'MT-R003')).toBe(true);
   });
+  it('composes a statically registered sub-app prefix and keeps its mount chain', async () => {
+    const model = await scan(`import { Hono } from 'hono'; const app=new Hono(); const users=new Hono(); app.route('/api', users); users.get('/users', c=>c.json({}));`);
+    const route = model.endpoints.find(e => e.path === '/api/users');
+    expect(route?.method).toBe('GET');
+    expect(route?.mountChain).toEqual([expect.objectContaining({line:1})]);
+  });
 });
