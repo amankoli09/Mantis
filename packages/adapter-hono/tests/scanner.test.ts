@@ -86,4 +86,12 @@ describe('Hono static routes', () => {
     expect(endpoints.find(e => e.path === '/late')).toMatchObject({middleware:[{name:'jwt'}]});
     expect(endpoints.find(e => e.path === '/admin/reports/daily')).toMatchObject({auth:{type:'bearer',evidence:{signal:'jwt'}},middleware:[{name:'jwt'},{name:'bearerAuth'}]});
   });
+  it('classifies built-in and custom rejecting Hono auth middleware', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/auth-providers');
+    const endpoints = (await new HonoAdapter().scan(fixture)).endpoints;
+    expect(endpoints.find(e => e.path === '/jwk/me')?.auth.type).toBe('bearer');
+    expect(endpoints.find(e => e.path === '/basic/me')?.auth.type).toBe('custom');
+    expect(endpoints.find(e => e.path === '/bearer/me')?.auth.type).toBe('bearer');
+    expect(endpoints.find(e => e.path === '/custom/me')).toMatchObject({auth:{type:'custom',evidence:{signal:'http:401'}}});
+  });
 });
