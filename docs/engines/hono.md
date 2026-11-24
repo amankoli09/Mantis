@@ -14,7 +14,7 @@
 - [x] Auth: ordered `app.use`, wildcard/parameter pattern coverage, and scoped sub-app middleware.
 - [x] Auth: JWT, JWK, Basic, Bearer, Clerk, OAuth, Firebase, and custom 401/HTTPException evidence.
 - [x] Auth: evidence-backed `except`/`unless` exemptions and uncertain dynamic patterns.
-- [ ] Effects detection: outbound clients, filesystem, databases, queues, and email.
+- [x] Effects detection: outbound clients, filesystem, databases, queues, and email.
 - [ ] At least 30 fixtures with strict goldens.
 - [x] Oracle plan (later) documented; no runtime oracle is built in this phase.
 
@@ -34,9 +34,7 @@ foreign mounts, and wildcard/regex route semantics are retained as uncertain evi
 
 ## Known limitations
 
-- Cross-file `route()` sub-apps, factory-created apps, `createHandlers`, validators,
-  generic request body types, effects, and Hono middleware/auth scope are not yet
-  extracted. Their absence is not evidence of no authentication; a proxy or gateway
+- `createHandlers` is not extracted. Their absence is not evidence of no authentication; a proxy or gateway
   may still protect the route.
 - Hono regex, wildcard and strict trailing-slash behavior is represented as uncertain.
 - The model has no separate representation for Hono's `notFound`, `onError`, or

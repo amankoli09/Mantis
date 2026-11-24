@@ -101,4 +101,14 @@ describe('Hono static routes', () => {
     expect(model.endpoints.find(e => e.path === '/health')?.auth.type).toBe('unknown');
     expect(model.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({code:'MT-R003'})]));
   });
+  it('refines Hono handler effects from outbound, filesystem, database, queue, and email calls', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/effects');
+    const endpoints = (await new HonoAdapter().scan(fixture)).endpoints;
+    expect(endpoints.find(e => e.path === '/sync')).toMatchObject({effect:'write',effectEvidence:{signal:'fetch:POST'}});
+    expect(endpoints.find(e => e.path === '/files')).toMatchObject({effect:'write',effectEvidence:{signal:'fs:writeFile'}});
+    expect(endpoints.find(e => e.path === '/db')).toMatchObject({effect:'write',effectEvidence:{signal:'db:create'}});
+    expect(endpoints.find(e => e.path === '/records/:id')).toMatchObject({effect:'destructive',effectEvidence:{signal:'fs:unlink'}});
+    expect(endpoints.find(e => e.path === '/jobs')).toMatchObject({effect:'write',effectEvidence:{signal:'queue:add'}});
+    expect(endpoints.find(e => e.path === '/mail')).toMatchObject({effect:'write',effectEvidence:{signal:'email:sendMail'}});
+  });
 });

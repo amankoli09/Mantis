@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule, { type Binding, type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { File, Node } from '@babel/types';
-import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type AuthDefinition, type Diagnostic, type Endpoint, type HttpMethod, type MiddlewareEntry } from '@mantis/core';
+import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type AuthDefinition, type Diagnostic, type Effect, type EffectEvidence, type Endpoint, type HttpMethod, type MiddlewareEntry } from '@mantis/core';
 
 type Traverse = (node: Node | Node[], options: TraverseOptions) => void;
 const traverse = (typeof traverseModule === 'function' ? traverseModule : traverseModule.default) as unknown as Traverse;
@@ -11,6 +11,7 @@ const directMethods = new Set(['GET','POST','PUT','PATCH','DELETE','OPTIONS','AL
 type SourceRecord = { file:string; display:string; source:string; ast:File };
 type RegisteredMiddleware = MiddlewareEntry & { pattern:string; auth?:AuthDefinition };
 type Context = { prefix:string; chain:Array<{filePath:string;line:number}>; app:Binding; middleware:RegisteredMiddleware[]; uncertainPrefix?:boolean };
+type EffectSignal = { effect:Extract<Effect,'write'|'destructive'>; signal:string; line:number };
 
 function middlewareName(node: Node): string | undefined {
   if (node.type === 'Identifier') return node.name;
@@ -48,6 +49,41 @@ function text(node: Node | null | undefined, scope: NodePath['scope'], seen=new 
   return undefined;
 }
 function locations(file:string, node:Node) { return {filePath:file,line:node.loc?.start.line ?? 1,column:node.loc?.start.column ?? 0}; }
+function memberParts(node:Node):string[] {
+  if(node.type === 'Identifier') return [node.name];
+  if(node.type !== 'MemberExpression' || node.computed) return [];
+  const property=node.property.type === 'Identifier' ? node.property.name : node.property.type === 'StringLiteral' ? node.property.value : undefined;
+  return property ? [...memberParts(node.object as Node),property] : [];
+}
+function effectSignal(node:Node):EffectSignal|undefined {
+  if(node.type !== 'CallExpression') return;
+  const line=node.loc?.start.line??1, callee=node.callee;
+  if(callee.type === 'Identifier') {
+    if(callee.name === 'fetch') { const options=node.arguments[1]; if(options?.type === 'ObjectExpression') for(const property of options.properties) if(property.type === 'ObjectProperty' && (property.key.type === 'Identifier' ? property.key.name : property.key.type === 'StringLiteral' ? property.key.value : '') === 'method' && property.value.type === 'StringLiteral') { const method=property.value.value.toUpperCase(); if(method === 'DELETE') return {effect:'destructive',signal:'fetch:DELETE',line}; if(['POST','PUT','PATCH'].includes(method)) return {effect:'write',signal:`fetch:${method}`,line}; } }
+    if(['unlink','unlinkSync','rm','rmSync','rmdir','rmdirSync'].includes(callee.name)) return {effect:'destructive',signal:`fs:${callee.name}`,line};
+    if(['writeFile','writeFileSync','appendFile','appendFileSync','copyFile','copyFileSync'].includes(callee.name)) return {effect:'write',signal:`fs:${callee.name}`,line};
+    return;
+  }
+  if(callee.type !== 'MemberExpression') return;
+  const property=callee.property.type === 'Identifier' ? callee.property.name : callee.property.type === 'StringLiteral' ? callee.property.value : undefined;
+  if(!property) return;
+  const chain=memberParts(callee.object as Node), root=(chain[0]??'').toLowerCase(), full=chain.join('.').toLowerCase();
+  if(['fs','fspromises','promises'].includes(root)||chain.includes('fs')) { if(['unlink','unlinkSync','rm','rmSync','rmdir','rmdirSync'].includes(property)) return {effect:'destructive',signal:`fs:${property}`,line}; if(['writeFile','writeFileSync','appendFile','appendFileSync','copyFile','copyFileSync'].includes(property)) return {effect:'write',signal:`fs:${property}`,line}; }
+  if(root.includes('axios')||chain.includes('axios')) { const method=property.toLowerCase(); if(method === 'delete') return {effect:'destructive',signal:'axios:delete',line}; if(['post','put','patch'].includes(method)) return {effect:'write',signal:`axios:${method}`,line}; }
+  if(['delete','deleteMany','deleteOne','destroy','truncate','del','remove'].includes(property)) return {effect:'destructive',signal:`${full.includes('prisma')?'prisma':'db'}:${property}`,line};
+  if(['create','createMany','insert','insertMany','update','updateMany','upsert','save','bulkCreate'].includes(property)) return {effect:'write',signal:`${full.includes('prisma')?'prisma':'db'}:${property}`,line};
+  if((/queue|job|worker|producer|bull/.test(root)||/queue|job|worker|producer|bull/.test(full)) && ['add','publish','enqueue','send'].includes(property)) return {effect:'write',signal:`queue:${property}`,line};
+  if((/mail|email|smtp|transport/.test(root)||/mail|email|smtp|transport/.test(full)) && ['sendMail','send','sendMessage'].includes(property)) return {effect:'write',signal:`email:${property}`,line};
+  return undefined;
+}
+function inferEffect(handler:Node|undefined, file:string):{effect:Effect;effectEvidence?:EffectEvidence} {
+  if(!handler) return {effect:'unknown'};
+  const signals:EffectSignal[]=[]; const stack:unknown[]=[handler];
+  while(stack.length) { const current=stack.pop(); if(!current||typeof current !== 'object') continue; if(Array.isArray(current)) { stack.push(...current); continue; } const node=current as Node; const signal=effectSignal(node); if(signal) signals.push(signal); for(const [key,value] of Object.entries(node)) if(key !== 'loc' && key !== 'comments' && key !== 'tokens' && value&&typeof value === 'object') stack.push(value); }
+  if(!signals.length) return {effect:'unknown'};
+  signals.sort((a,b)=>(a.effect===b.effect?a.line-b.line:a.effect==='destructive'?-1:1)); const best=signals[0]!;
+  return {effect:best.effect,effectEvidence:{filePath:file,line:best.line,signal:best.signal}};
+}
 function requestInputs(handler: Node | undefined, endpoint: Endpoint, file:string): void {
   if (!handler) return;
   const stack: unknown[]=[handler];
@@ -110,7 +146,7 @@ export async function scanHono(root:string):Promise<ApiModel> {
       if(method === 'mount') { diagnostics.push(createDiagnostic('MT-R003',{rawExpression:'foreign Hono mount may register routes not included in this scan'},{...locations(record.display,call)})); return; }
       if(method === 'notFound' || method === 'onError') return;
       if(method === 'use') { const first=call.arguments[0] as Node|undefined; const pattern=text(first,p.scope); const dynamicPattern=pattern === undefined && call.arguments.length > 1; const handlers=(pattern === undefined ? (dynamicPattern ? call.arguments.slice(1) : call.arguments) : call.arguments.slice(1)) as Node[]; if(dynamicPattern) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:record.source.slice(first?.start??0,first?.end??0)},{...locations(record.display,call)})); const localPattern=pattern ?? (dynamicPattern ? undefined : '*'); for(const handler of handlers) { const name=middlewareName(handler) ?? (rejectsUnauthorized(handler) ? '401-middleware' : undefined); if(!name || localPattern === undefined) continue; context.middleware.push({name,pattern:localPattern === '*' ? '*' : `${context.prefix}${localPattern}`,provenance:{kind:'literal',...locations(record.display,call)},auth:authForMiddleware(middlewareName(handler),record.display,handler)}); } return; }
-      const add=(rawMethod:string, rawPath:Node|undefined, handler:Node|undefined) => { const resolved=text(rawPath,p.scope), local=resolved ?? `/<${record.source.slice(rawPath?.start??0,rawPath?.end??0).replace(/\s+/g,' ').slice(0,60)}>`; const paths=rawPath?.type === 'ArrayExpression' ? rawPath.elements.map(n=>text(n as Node,p.scope)).filter((v):v is string=>!!v) : [local]; const methods=rawMethod==='ALL'?['GET','POST','PUT','PATCH','DELETE','OPTIONS']:rawMethod.split(','); const conditional=!!p.findParent(x=>x.isIfStatement()||x.isLoop()||x.isConditionalExpression()||x.isLogicalExpression()); if(resolved===undefined) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:record.source.slice(rawPath?.start??0,rawPath?.end??0)},{...locations(record.display,call)})); if(conditional) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:'conditional or loop Hono route registration may not execute'},{...locations(record.display,call)})); for(const m of methods) for(const localPath of paths) { const routePath=`${context.prefix}${localPath}`||'/'; const special=/\*|\{.+\}/.test(routePath); if(special) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:'wildcard or regex Hono path matching is not represented by the model'},{...locations(record.display,call)})); const uncertain=resolved===undefined||conditional||special||context.uncertainPrefix; const applied=appliedMiddleware(context,routePath); const endpoint:Endpoint={id:generateEndpointId(m,routePath),method:m as HttpMethod,path:routePath,...(context.chain.length?{mountChain:context.chain}:{}),auth:applied.find(entry=>entry.auth)?.auth ?? {type:'unknown'},effect:'unknown',params:[...routePath.matchAll(/:([A-Za-z0-9_]+)/g)].map(x=>({name:x[1]!,in:'path',required:!routePath.includes(`${x[0]}?`),provenance:{kind:'literal',...locations(record.display,call)}})),responses:[],middleware:applied.map(({name,provenance})=>({name,provenance})),provenance:{kind:resolved===undefined?'unresolved':'literal',...locations(record.display,call)},confidence:uncertain?'uncertain':'confirmed',confidenceReason:uncertain?'MT-R003':null}; requestInputs(handler,endpoint,record.display); validatorInputs(call.arguments as Node[],endpoint,record.display); endpoints.push(endpoint); endpointContexts.set(endpoint,context); } };
+      const add=(rawMethod:string, rawPath:Node|undefined, handler:Node|undefined) => { const resolved=text(rawPath,p.scope), local=resolved ?? `/<${record.source.slice(rawPath?.start??0,rawPath?.end??0).replace(/\s+/g,' ').slice(0,60)}>`; const paths=rawPath?.type === 'ArrayExpression' ? rawPath.elements.map(n=>text(n as Node,p.scope)).filter((v):v is string=>!!v) : [local]; const methods=rawMethod==='ALL'?['GET','POST','PUT','PATCH','DELETE','OPTIONS']:rawMethod.split(','); const conditional=!!p.findParent(x=>x.isIfStatement()||x.isLoop()||x.isConditionalExpression()||x.isLogicalExpression()); if(resolved===undefined) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:record.source.slice(rawPath?.start??0,rawPath?.end??0)},{...locations(record.display,call)})); if(conditional) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:'conditional or loop Hono route registration may not execute'},{...locations(record.display,call)})); for(const m of methods) for(const localPath of paths) { const routePath=`${context.prefix}${localPath}`||'/'; const special=/\*|\{.+\}/.test(routePath); if(special) diagnostics.push(createDiagnostic('MT-R003',{rawExpression:'wildcard or regex Hono path matching is not represented by the model'},{...locations(record.display,call)})); const uncertain=resolved===undefined||conditional||special||context.uncertainPrefix; const applied=appliedMiddleware(context,routePath), inferred=inferEffect(handler,record.display); const endpoint:Endpoint={id:generateEndpointId(m,routePath),method:m as HttpMethod,path:routePath,...(context.chain.length?{mountChain:context.chain}:{}),auth:applied.find(entry=>entry.auth)?.auth ?? {type:'unknown'},effect:inferred.effect,...(inferred.effectEvidence?{effectEvidence:inferred.effectEvidence}:{}),params:[...routePath.matchAll(/:([A-Za-z0-9_]+)/g)].map(x=>({name:x[1]!,in:'path',required:!routePath.includes(`${x[0]}?`),provenance:{kind:'literal',...locations(record.display,call)}})),responses:[],middleware:applied.map(({name,provenance})=>({name,provenance})),provenance:{kind:resolved===undefined?'unresolved':'literal',...locations(record.display,call)},confidence:uncertain?'uncertain':'confirmed',confidenceReason:uncertain?'MT-R003':null}; requestInputs(handler,endpoint,record.display); validatorInputs(call.arguments as Node[],endpoint,record.display); endpoints.push(endpoint); endpointContexts.set(endpoint,context); } };
       if(directMethods.has(method.toUpperCase())) add(method.toUpperCase(),call.arguments[0] as Node,call.arguments[call.arguments.length-1] as Node);
       else if(method === 'on') { const raw=call.arguments[0], paths=call.arguments[1]; const ms=raw?.type==='ArrayExpression'?raw.elements.map(n=>text(n as Node,p.scope)).filter((v):v is string=>!!v):[text(raw as Node,p.scope)].filter((v):v is string=>!!v); if(paths?.type==='ArrayExpression') for(const m of ms) for(const route of paths.elements) add(m,route as Node,call.arguments[call.arguments.length-1] as Node); else for(const m of ms) add(m,paths as Node,call.arguments[call.arguments.length-1] as Node); }
     }});
