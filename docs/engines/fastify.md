@@ -3,7 +3,7 @@
 - [x] 1. Route forms: shorthand, route(), method arrays, all(), regex and wildcard paths, automatic HEAD, trailing-slash options (model limitations apply).
 - [x] 2. Plugin and prefix chains, wrappers, autoload and dynamic registration.
 - [x] 3. Inputs, TypeScript generics and escaping requests.
-- [ ] 4. Schemas, references, providers and disagreements.
+- [x] 4. Schemas, references, providers and disagreements.
 - [ ] 5. Scoped hooks, authentication and dynamic hooks.
 - [ ] 6. Effects, including outbound clients, filesystem, databases, queues and email.
 - [ ] 7. Deterministic per-file and project budgets with wall-clock safety net.
