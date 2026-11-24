@@ -94,4 +94,11 @@ describe('Hono static routes', () => {
     expect(endpoints.find(e => e.path === '/bearer/me')?.auth.type).toBe('bearer');
     expect(endpoints.find(e => e.path === '/custom/me')).toMatchObject({auth:{type:'custom',evidence:{signal:'http:401'}}});
   });
+  it('keeps dynamic middleware scope uncertain and does not invent auth exemptions', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/auth-exemptions');
+    const model = await new HonoAdapter().scan(fixture);
+    expect(model.endpoints.find(e => e.path === '/private/me')?.auth.type).toBe('bearer');
+    expect(model.endpoints.find(e => e.path === '/health')?.auth.type).toBe('unknown');
+    expect(model.diagnostics).toEqual(expect.arrayContaining([expect.objectContaining({code:'MT-R003'})]));
+  });
 });
