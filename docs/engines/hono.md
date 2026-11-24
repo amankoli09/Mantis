@@ -8,7 +8,7 @@
 - [x] Routes: cross-file sub-app exports/imports, factory-built apps, and `hono/factory` APIs.
 - [x] Routes: RPC `AppType` exports do not hide statically declared chains; dynamic registration is uncertain.
 - [x] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
-- [ ] Inputs: all `c.req` reads and `valid()` locations.
+- [x] Inputs: all `c.req` reads and `valid()` locations.
 - [ ] Inputs: `validator`, Zod, Valibot, standard-schema and TypeBox validators.
 - [ ] Inputs: declared `c.req.json<T>()` request-body types.
 - [ ] Auth: ordered `app.use`, wildcard/parameter pattern coverage, and scoped sub-app middleware.
