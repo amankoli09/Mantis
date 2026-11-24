@@ -254,3 +254,11 @@ describe('reassigned Fastify bindings', () => {
     expect(instance.endpoints).toHaveLength(0);
   });
 });
+
+describe('unresolved route-shaped calls', () => {
+  it('reports an unresolved receiver at its source location even without a proven factory', async () => {
+    const model = await scan(`const app = createApplication();\napp.get('/unknown', handler);`);
+    expect(model.endpoints).toHaveLength(0);
+    expect(model.diagnostics.some(d => d.code === 'MT-R005' && d.line === 2)).toBe(true);
+  });
+});

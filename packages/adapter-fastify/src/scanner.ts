@@ -535,7 +535,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
         }
         if (!methods.has(method) && method !== 'ROUTE' && method !== 'ALL') return;
         if (!binding || !instances.has(binding)) {
-          if (factories.size > 0) diagnostics.push(createDiagnostic('MT-R005', { feature: 'route receiver cannot be resolved; routes may be missing' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
+          diagnostics.push(createDiagnostic('MT-R005', { feature: 'route receiver cannot be resolved; routes may be missing' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
           return;
         }
         const line = call.loc?.start.line ?? 1;
