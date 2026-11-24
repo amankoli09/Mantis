@@ -65,4 +65,12 @@ describe('Hono static routes', () => {
       expect.objectContaining({name:'header',in:'header',provenance:expect.objectContaining({line:6})}),
     ]));
   });
+  it('records Hono validator middleware input locations', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/validators');
+    const endpoint = (await new HonoAdapter().scan(fixture)).endpoints[0]!;
+    expect(endpoint.params).toEqual(expect.arrayContaining([
+      expect.objectContaining({name:'json',in:'body'}), expect.objectContaining({name:'query',in:'query'}),
+      expect.objectContaining({name:'param',in:'path'}), expect.objectContaining({name:'header',in:'header'}),
+    ]));
+  });
 });
