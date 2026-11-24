@@ -1,0 +1,12 @@
+{
+  "modelVersion": "1.2.0",
+  "project": { "name": "hono-prefix-provenance-fixture", "framework": "hono", "language": "javascript", "root": "<fixture>" },
+  "endpoints": [
+    { "id": "GET /api/v2/team/users/private/profile", "method": "GET", "path": "/api/v2/team/users/private/profile", "mountChain": [{ "filePath": "<fixture>/app.ts", "line": 3 }, { "filePath": "<fixture>/app.ts", "line": 3 }, { "filePath": "<fixture>/app.ts", "line": 5 }, { "filePath": "<fixture>/app.ts", "line": 6 }], "auth": { "type": "unknown" }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 7, "column": 0 }, "confidence": "confirmed", "confidenceReason": null },
+    { "id": "GET /status", "method": "GET", "path": "/status", "auth": { "type": "unknown" }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 11, "column": 0 }, "confidence": "uncertain", "confidenceReason": "MT-R003" }
+  ],
+  "diagnostics": [
+    { "code": "MT-R003", "severity": "info", "message": "Route path uses dynamic runtime expression: process.env.API_PREFIX!", "line": 10, "column": 0 },
+    { "code": "MT-R003", "severity": "info", "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes", "file": "<fixture>" }
+  ]
+}

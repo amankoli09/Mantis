@@ -46,4 +46,12 @@ describe('Hono static routes', () => {
       expect.objectContaining({method:'GET',path:'/api/v1/health'}),
     ]));
   });
+  it('composes chained prefixes with provenance and marks computed prefixes uncertain', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/hono/prefix-provenance');
+    const model = await new HonoAdapter().scan(fixture);
+    expect(model.endpoints).toEqual(expect.arrayContaining([
+      expect.objectContaining({method:'GET',path:'/api/v2/team/users/private/profile',confidence:'confirmed',mountChain:expect.arrayContaining([expect.objectContaining({line:3}),expect.objectContaining({line:5}),expect.objectContaining({line:6})])}),
+      expect.objectContaining({method:'GET',path:'/status',confidence:'uncertain',confidenceReason:'MT-R003'}),
+    ]));
+  });
 });

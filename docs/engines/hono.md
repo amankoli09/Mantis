@@ -7,7 +7,7 @@
 - [x] Routes: named, optional, regex, wildcard, strict trailing-slash, and multi-parameter paths preserve source evidence or uncertainty.
 - [x] Routes: cross-file sub-app exports/imports, factory-built apps, and `hono/factory` APIs.
 - [x] Routes: RPC `AppType` exports do not hide statically declared chains; dynamic registration is uncertain.
-- [ ] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
+- [x] Prefixes: nested `route()` and `basePath()` chains retain mount provenance; computed prefixes are uncertain.
 - [ ] Inputs: all `c.req` reads and `valid()` locations.
 - [ ] Inputs: `validator`, Zod, Valibot, standard-schema and TypeBox validators.
 - [ ] Inputs: declared `c.req.json<T>()` request-body types.
