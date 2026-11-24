@@ -1,0 +1,88 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "effects",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/effects"
+  },
+  "endpoints": [
+    {
+      "id": "POST /create",
+      "method": "POST",
+      "path": "/create",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/effects/app.js",
+        "line": 5,
+        "column": 0,
+        "snippet": "router.post('/create', async ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /remove",
+      "method": "GET",
+      "path": "/remove",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "effectEvidence": {
+        "filePath": "tests/fixtures/effects/app.js",
+        "line": 4,
+        "signal": "call:unlink"
+      },
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/effects/app.js",
+        "line": 4,
+        "column": 0,
+        "snippet": "router.get('/remove', async ctx => { await fs.unlink('temp'); ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /write",
+      "method": "GET",
+      "path": "/write",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "effectEvidence": {
+        "filePath": "tests/fixtures/effects/app.js",
+        "line": 3,
+        "signal": "call:create"
+      },
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/effects/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/write', async ctx => { await db.create({ value: 1 }); ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
