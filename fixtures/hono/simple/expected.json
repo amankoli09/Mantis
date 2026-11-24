@@ -1,0 +1,94 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "hono-simple-fixture",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /api/users",
+      "method": "POST",
+      "path": "/api/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "json",
+          "in": "body",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.ts",
+            "line": 4,
+            "column": 43
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "GET /api/users/:id",
+      "method": "GET",
+      "path": "/api/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.ts",
+            "line": 3,
+            "column": 0
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.ts",
+            "line": 3,
+            "column": 40
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

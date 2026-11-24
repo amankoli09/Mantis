@@ -1,0 +1,26 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { HonoAdapter } from '../src/index.js';
+
+async function scan(source: string) {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'mantis-hono-'));
+  try {
+    await writeFile(path.join(root, 'package.json'), JSON.stringify({name:'hono-fixture',dependencies:{hono:'^4'}}));
+    await writeFile(path.join(root, 'app.ts'), source);
+    return await new HonoAdapter().scan(root);
+  } finally { await rm(root,{recursive:true,force:true}); }
+}
+describe('Hono static routes', () => {
+  it('extracts shorthand, chained, on arrays, params, and inferred request inputs', async () => {
+    const model = await scan(`import { Hono } from 'hono'; const app = new Hono().basePath('/api'); app.get('/users/:id?', async c => { await c.req.json(); return c.json(c.req.query('q')); }).post('/users', c => c.text('ok')); app.on(['PUT','PATCH'], ['/items','/things'], c => c.json(c.req.param()));`);
+    expect(model.endpoints.map(e => `${e.method} ${e.path}`).sort()).toEqual(['GET /api/users/:id?','PATCH /api/items','PATCH /api/things','POST /api/users','PUT /api/items','PUT /api/things']);
+    expect(model.endpoints.find(e=>e.path === '/api/users/:id?')?.params).toEqual(expect.arrayContaining([expect.objectContaining({name:'id',in:'path'}),expect.objectContaining({name:'q',in:'query'})]));
+  });
+  it('marks dynamic paths and foreign mounts uncertain rather than inventing routes', async () => {
+    const model = await scan(`import { Hono } from 'hono'; const app = new Hono(); if (enabled) app.get(path, c=>c.text('x')); app.mount('/foreign', handler);`);
+    expect(model.endpoints.some(e=>e.confidence === 'uncertain')).toBe(true);
+    expect(model.diagnostics.some(d=>d.code === 'MT-R003')).toBe(true);
+  });
+});
