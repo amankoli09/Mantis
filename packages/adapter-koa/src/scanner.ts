@@ -64,8 +64,17 @@ function inferInputs(route: Route, bodyParser: boolean): { params: Endpoint['par
   };
   visit(fn.body); return { params: [...found.values()].sort((a, b) => `${a.in}:${a.name}`.localeCompare(`${b.in}:${b.name}`)), bodyMissing };
 }
+function authFor(route: Route): Endpoint['auth'] {
+  const routerName = route.router.slice(route.router.lastIndexOf(':') + 1); const mountedAt = route.record.source.indexOf(`app.use(${routerName}.routes()`); const routeAt = route.call.start ?? 0;
+  const before = mountedAt >= 0 ? (routeAt < mountedAt ? route.record.source.slice(0, mountedAt) : '') : route.record.source.slice(0, routeAt); const args = text(route.record, route.call);
+  const pattern = /(koaJwt|\bjwt\s*\(|passport\.authenticate|basicAuth|\b(auth|authenticate|requireAuth|isLoggedIn|requireRole)\b|ctx\.throw\(401|ctx\.status\s*=\s*401)/i;
+  const hit = pattern.exec(args) ?? pattern.exec(before);
+  if (!hit) return { type: 'none', details: 'no auth evidence found. A proxy or gateway may still protect it.' };
+  const signal = hit[0]; const type = /jwt|passport/i.test(signal) ? 'bearer' : /basicAuth/i.test(signal) ? 'apiKey' : 'custom';
+  return { type, details: `authentication evidence: ${signal.trim()}`, evidence: { filePath: route.record.display, line: route.call.loc?.start.line ?? 1, signal: signal.trim() } };
+}
 function resolveImport(record: RecordFile, specifier: string, files: Set<string>): string | undefined { if (!specifier.startsWith('.')) return undefined; const base = path.posix.normalize(path.posix.join(path.posix.dirname(record.relative.split(path.sep).join('/')), specifier)); const candidates = [base, ...SOURCE_EXTENSIONS.map(ext => base + ext), ...SOURCE_EXTENSIONS.map(ext => `${base}/index${ext}`)]; return candidates.find(candidate => files.has(candidate)); }
-function endpoint(route: Route, routePath: string, mountChain: Endpoint['mountChain'], uncertain: boolean, bodyParser: boolean): Endpoint { const loc = route.call.loc?.start; return { id: generateEndpointId(route.method, routePath), method: route.method, path: routePath, auth: { type: 'none', details: 'no auth evidence found. A proxy or gateway may still protect it.' }, ...effect(route.method, route.handler, route.record.display), params: inferInputs(route, bodyParser).params, responses: [], middleware: [], mountChain, provenance: { kind: routePath.includes('/<') ? 'unresolved' : 'literal', filePath: route.record.display, line: loc?.line ?? 1, column: loc?.column ?? 0, snippet: text(route.record, route.call) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) }; }
+function endpoint(route: Route, routePath: string, mountChain: Endpoint['mountChain'], uncertain: boolean, bodyParser: boolean): Endpoint { const loc = route.call.loc?.start; return { id: generateEndpointId(route.method, routePath), method: route.method, path: routePath, auth: authFor(route), ...effect(route.method, route.handler, route.record.display), params: inferInputs(route, bodyParser).params, responses: [], middleware: [], mountChain, provenance: { kind: routePath.includes('/<') ? 'unresolved' : 'literal', filePath: route.record.display, line: loc?.line ?? 1, column: loc?.column ?? 0, snippet: text(route.record, route.call) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) }; }
 
 export async function scanKoa(projectRoot: string): Promise<ApiModel> {
   const root = path.resolve(projectRoot); const displayRoot = path.relative(process.cwd(), root).split(path.sep).join('/') || '.'; const diagnostics: Diagnostic[] = []; const records: RecordFile[] = [];

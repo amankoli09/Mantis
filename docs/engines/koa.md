@@ -5,7 +5,7 @@
 - [x] ROUTES — methods (`get`, `post`, `put`, `patch`, `delete`, `del`, `head`, `options`, `all`), named routes, array/regex paths, redirect, param middleware, register, factories/arrays, and dynamic registration uncertainty.
 - [x] PREFIXES — constructor prefix, `prefix()`, nested `use('/path', child.routes())`, `koa-mount`, ordered `mountChain`, and cross-file nesting.
 - [x] INPUTS — Koa params/query/querystring/body/files/headers reads and destructuring; body-parser ordering; Joi/Zod/yup/ajv, koa-joi-router, koa-validate; escaping `ctx` uncertainty.
-- [ ] AUTH — ordered app/router/route middleware; koa-jwt/unless, passport, session, basic auth, bearer token, custom 401 and role middleware; dynamic wiring uncertainty.
+- [x] AUTH — ordered app/router/route middleware; koa-jwt/unless, passport, session, basic auth, bearer token, custom 401 and role middleware; dynamic wiring uncertainty.
 - [ ] EFFECTS — conservative handler-effect detection matching the Express and Fastify adapters, with source evidence.
 - [ ] DETECTION — require `koa` plus a supported companion package; diagnose unsupported Koa router packages found in source.
 - [ ] FIXTURES — at least 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden plus a deterministic quick test.
