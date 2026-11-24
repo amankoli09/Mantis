@@ -50,3 +50,37 @@ describe('Fastify outbound fetch effects', () => {
     expect((await scan(`const app=Fastify(); app.get('/x',()=>fetch('/x',{method:'DELETE',...options}));`)).effect).toBe('unknown');
   });
 });
+
+describe('Fastify trusted client effect evidence', () => {
+  it('recognizes outbound clients only through unmodified package imports', async () => {
+    const cases = [
+      ["import axios from 'axios'; const app=Fastify(); app.get('/x',()=>axios.post('https://example.test',{}));", 'write', 'axios:post'],
+      ["import got from 'got'; const app=Fastify(); app.get('/x',()=>got.delete('https://example.test'));", 'destructive', 'got:delete'],
+      ["import {request} from 'undici'; const app=Fastify(); app.get('/x',()=>request('https://example.test',{method:'PATCH'}));", 'write', 'undici:PATCH'],
+      ["import * as http from 'node:http'; const app=Fastify(); app.get('/x',()=>http.request('https://example.test',{method:'DELETE'}));", 'destructive', 'node:http:DELETE'],
+    ] as const;
+    for (const [source, effect, signal] of cases) {
+      const route = await scan(source);
+      expect(route.effect).toBe(effect);
+      expect(route.effectEvidence?.signal).toBe(signal);
+    }
+  });
+
+  it('recognizes static database, queue, and email client writes', async () => {
+    const cases = [
+      ["import {Pool} from 'pg'; const db=new Pool(); const app=Fastify(); app.get('/x',()=>db.query('UPDATE users SET name = x'));", 'write', 'pg:query:update'],
+      ["import {Queue} from 'bullmq'; const queue=new Queue('jobs'); const app=Fastify(); app.get('/x',()=>queue.add('job',{}));", 'write', 'bullmq:Queue.add'],
+      ["import nodemailer from 'nodemailer'; const mailer=nodemailer.createTransport({}); const app=Fastify(); app.get('/x',()=>mailer.sendMail({to:'a@example.test'}));", 'write', 'nodemailer.sendMail'],
+    ] as const;
+    for (const [source, effect, signal] of cases) {
+      const route = await scan(source);
+      expect(route.effect).toBe(effect);
+      expect(route.effectEvidence?.signal).toBe(signal);
+    }
+  });
+
+  it('does not trust client lookalikes or dynamic HTTP methods', async () => {
+    expect((await scan("const axios={post(){}}; const app=Fastify(); app.get('/x',()=>axios.post('/x')); ")).effect).toBe('unknown');
+    expect((await scan("import {request} from 'undici'; const app=Fastify(); app.get('/x',()=>request('/x',{method:verb})); ")).effect).toBe('unknown');
+  });
+});
