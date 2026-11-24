@@ -6,7 +6,7 @@
 - [x] 4. Schemas, references, providers and disagreements.
 - [x] 5. Scoped hooks, authentication and dynamic hooks.
 - [x] 6. Effects, including outbound clients, filesystem, databases, queues and email.
-- [ ] 7. Deterministic per-file and project budgets with wall-clock safety net.
+- [x] 7. Deterministic per-file and project budgets with wall-clock safety net.
 - [x] 8. At least 30 tracked fixtures with strict goldens (31).
 - [ ] 9. Runtime oracle and mutation check across every fixture and auth claim.
 - [ ] 10. Charter complete with current limitations.

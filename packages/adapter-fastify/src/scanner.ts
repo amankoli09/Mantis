@@ -17,6 +17,10 @@ type Route = { endpoint: Endpoint; headEnabled: boolean };
 type ParsedFile = { file: string; source: string; display: string; ast: File };
 type ImportedPlugin = { target: string; exportName: string; prefix: string; headEnabled: boolean | undefined; mounts: Array<{ filePath: string; line: number }>; ancestors: string[]; dynamicPrefix?: boolean; conditionalMount?: boolean };
 type TsPaths = { baseUrl: string; paths: Record<string, string[]> };
+export type FastifyScanBudget = { maxFiles?: number; maxSourceBytes?: number; deadlineMs?: number; now?: () => number };
+const DEFAULT_PROJECT_FILE_BUDGET = 2_000;
+const DEFAULT_PROJECT_SOURCE_BUDGET = 20 * 1024 * 1024;
+const DEFAULT_PROJECT_DEADLINE_MS = 30_000;
 
 // Restrict resolution to discovered files inside the project. Ambiguous or
 // unsupported imports remain subject to the existing incomplete-scan warning.
@@ -312,7 +316,7 @@ function importedHandler(binding: Binding, file: string, records: ParsedFile[], 
   return undefined;
 }
 
-export async function scanFastify(root: string): Promise<ApiModel> {
+export async function scanFastify(root: string, budget: FastifyScanBudget = {}): Promise<ApiModel> {
   const absoluteRoot = path.resolve(root);
   const rootDisplay = path.relative(process.cwd(), absoluteRoot).split(path.sep).join('/') || '.';
   let projectName = path.basename(absoluteRoot);
@@ -321,11 +325,32 @@ export async function scanFastify(root: string): Promise<ApiModel> {
   const diagnostics: Diagnostic[] = [];
   diagnostics.push(createDiagnostic('MT-R005', { feature: 'Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes' }, { file: rootDisplay }));
   const records: ParsedFile[] = [];
-  for (const file of await filesIn(absoluteRoot, rootDisplay, diagnostics)) {
+  const maxFiles = budget.maxFiles ?? DEFAULT_PROJECT_FILE_BUDGET;
+  const maxSourceBytes = budget.maxSourceBytes ?? DEFAULT_PROJECT_SOURCE_BUDGET;
+  const deadlineMs = budget.deadlineMs ?? DEFAULT_PROJECT_DEADLINE_MS;
+  const now = budget.now ?? Date.now;
+  const startedAt = now();
+  let sourceBytes = 0;
+  const discoveredFiles = await filesIn(absoluteRoot, rootDisplay, diagnostics);
+  for (let index = 0; index < discoveredFiles.length; index++) {
+    const file = discoveredFiles[index]!;
+    if (index >= maxFiles) {
+      diagnostics.push(createDiagnostic('MT-P001', { file: rootDisplay, reason: `project file budget exceeded (${maxFiles})` }, {file: rootDisplay, line: 1, column: 0}));
+      break;
+    }
+    if (now() - startedAt > deadlineMs) {
+      diagnostics.push(createDiagnostic('MT-P001', { file: rootDisplay, reason: `project wall-clock deadline exceeded (${deadlineMs} ms)` }, {file: rootDisplay, line: 1, column: 0}));
+      break;
+    }
     const display = path.join(rootDisplay, file).split(path.sep).join('/');
     let source: string;
     try { source = await readBoundedFile(path.join(absoluteRoot, file), 'source', CONFIG_FILE_BYTES); }
     catch (error) { diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: 1, column: 0})); continue; }
+    sourceBytes += Buffer.byteLength(source);
+    if (sourceBytes > maxSourceBytes) {
+      diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: `project source budget exceeded (${maxSourceBytes} bytes)` }, {file: display, line: 1, column: 0}));
+      break;
+    }
     let ast;
     try { ast = await parseBounded(source); }
     catch (error) { const location = (error as {loc?: {line?: number; column?: number}}).loc; diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: (error as Error).message }, {file: display, line: location?.line ?? 1, column: location?.column ?? 0})); continue; }
