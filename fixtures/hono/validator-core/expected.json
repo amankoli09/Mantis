@@ -1,0 +1,51 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "validator-core",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /users",
+      "method": "POST",
+      "path": "/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "json",
+          "in": "body",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.ts",
+            "line": 1,
+            "column": 116
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 1,
+        "column": 97
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

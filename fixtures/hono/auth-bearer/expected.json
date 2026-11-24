@@ -1,0 +1,55 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-bearer",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /tokens/me",
+      "method": "GET",
+      "path": "/tokens/me",
+      "auth": {
+        "type": "bearer",
+        "evidence": {
+          "filePath": "<fixture>/app.ts",
+          "line": 1,
+          "column": 121,
+          "signal": "bearerAuth"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "bearerAuth",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.ts",
+            "line": 1,
+            "column": 100
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 1,
+        "column": 150
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

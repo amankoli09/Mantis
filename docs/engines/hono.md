@@ -15,7 +15,7 @@
 - [x] Auth: JWT, JWK, Basic, Bearer, Clerk, OAuth, Firebase, and custom 401/HTTPException evidence.
 - [x] Auth: evidence-backed `except`/`unless` exemptions and uncertain dynamic patterns.
 - [x] Effects detection: outbound clients, filesystem, databases, queues, and email.
-- [ ] At least 30 fixtures with strict goldens.
+- [x] At least 30 fixtures with strict goldens.
 - [x] Oracle plan (later) documented; no runtime oracle is built in this phase.
 
 Verified framework source shape: Hono 4.x (static syntax only; applications are never imported or executed).
