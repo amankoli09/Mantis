@@ -10,7 +10,7 @@
 - [x] 8. At least 30 tracked fixtures with strict goldens (32).
 - [x] 9. Runtime oracle and mutation check across every fixture and auth claim.
 - [x] 10. Charter complete with current limitations.
-- [ ] 11. Root checks and unchanged existing goldens.
+- [x] 11. Root checks and unchanged existing goldens.
 
 # Fastify routing catalogue — proposed support decisions
 
