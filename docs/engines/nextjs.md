@@ -1,6 +1,6 @@
 # Completion checklist
 
-- [ ] DETECTION: dependency and recognised routing roots
+- [x] DETECTION: dependency and recognised routing roots
 - [ ] APP ROUTER ROUTES: handler exports, methods, re-exports, wrappers, and metadata
 - [ ] PREFIXES AND PATH RULES: segments, groups, private folders, parallel/intercepting diagnostics, conflicts, and next.config
 - [ ] PAGES ROUTER API ROUTES: filesystem paths, method forms, bodyParser config, and unknown methods
