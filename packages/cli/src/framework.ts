@@ -8,7 +8,7 @@ export type FrameworkDetection =
   | { status: 'ambiguous' }
   | { status: 'not-found' };
 
-export const NO_FRAMEWORK_MESSAGE = 'No Express or Fastify project found here. Try: mantis scan <path-to-your-backend>';
+export const NO_FRAMEWORK_MESSAGE = 'No Express, Fastify, or FastAPI project found here. Try: mantis scan <path-to-your-backend>';
 export const MIXED_FRAMEWORK_MESSAGE = 'Multiple frameworks were detected. Scan a framework-specific app subfolder; automatic selection would be ambiguous.';
 
 /** Lightweight selection; framework scanner modules are imported only after selection. */
