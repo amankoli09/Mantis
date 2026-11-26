@@ -71,6 +71,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@mantis/adapter-nestjs": "workspace:*",
     "@mantis/adapter-fastify": "workspace:*",
     "@mantis/adapter-express": "workspace:*",
     "@mantis/core": "workspace:*",

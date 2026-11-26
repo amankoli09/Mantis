@@ -63,4 +63,14 @@ describe('framework selection', () => {
     expect(model.endpoints.some(endpoint => endpoint.id === 'GET /health')).toBe(true);
     expect(model.diagnostics.some(diagnostic => diagnostic.code === 'MT-R005')).toBe(true);
   });
+  it('detects and loads NestJS adapter from package dependencies', async () => {
+    const root = await fixture({ '@nestjs/core': '*', '@nestjs/common': '*' });
+    const adapter = await loadProjectAdapter(root);
+    expect(adapter.name).toBe('adapter-nestjs');
+  });
+  it('detects a source-only TypeScript NestJS entry', async () => {
+    const root = await fixture({}, "import { Controller, Get } from '@nestjs/common'; @Controller('api') export class AppController {}");
+    const adapter = await loadProjectAdapter(root);
+    expect(adapter.name).toBe('adapter-nestjs');
+  });
 });
