@@ -1,0 +1,46 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "input-body",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/input-body"
+  },
+  "endpoints": [
+    {
+      "id": "POST /users",
+      "method": "POST",
+      "path": "/users",
+      "description": "Handler: fixtures/fastapi/input-body/app.py:6:0 (create)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "user",
+          "in": "query",
+          "required": true,
+          "type": "User",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/input-body/app.py",
+            "line": 6,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/input-body/app.py",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

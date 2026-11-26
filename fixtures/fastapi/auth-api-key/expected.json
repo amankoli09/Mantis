@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-api-key",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/auth-api-key"
+  },
+  "endpoints": [
+    {
+      "id": "GET /private",
+      "method": "GET",
+      "path": "/private",
+      "description": "Handler: fixtures/fastapi/auth-api-key/app.py:5:0 (private)",
+      "auth": {
+        "type": "apiKey",
+        "evidence": {
+          "filePath": "fixtures/fastapi/auth-api-key/app.py",
+          "line": 4,
+          "signal": "Depends:api_key_auth"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "api_key_auth",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/auth-api-key/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/auth-api-key/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

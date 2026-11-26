@@ -1,0 +1,54 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes-api-route",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/routes-api-route"
+  },
+  "endpoints": [
+    {
+      "id": "GET /ping",
+      "method": "GET",
+      "path": "/ping",
+      "description": "Handler: fixtures/fastapi/routes-api-route/app.py:4:0 (ping)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-api-route/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "POST /ping",
+      "method": "POST",
+      "path": "/ping",
+      "description": "Handler: fixtures/fastapi/routes-api-route/app.py:4:0 (ping)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-api-route/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

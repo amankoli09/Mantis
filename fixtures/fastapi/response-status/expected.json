@@ -1,0 +1,37 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "response-status",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/response-status"
+  },
+  "endpoints": [
+    {
+      "id": "POST /jobs",
+      "method": "POST",
+      "path": "/jobs",
+      "description": "Handler: fixtures/fastapi/response-status/app.py:4:0 (submit)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [
+        {
+          "statusCode": 202
+        }
+      ],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/response-status/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

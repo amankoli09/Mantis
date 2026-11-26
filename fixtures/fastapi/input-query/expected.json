@@ -1,0 +1,58 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "input-query",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/input-query"
+  },
+  "endpoints": [
+    {
+      "id": "GET /search",
+      "method": "GET",
+      "path": "/search",
+      "description": "Handler: fixtures/fastapi/input-query/app.py:4:0 (search)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": true,
+          "type": "str",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/input-query/app.py",
+            "line": 4,
+            "column": 0
+          }
+        },
+        {
+          "name": "page",
+          "in": "query",
+          "required": false,
+          "type": "int",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/input-query/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/input-query/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

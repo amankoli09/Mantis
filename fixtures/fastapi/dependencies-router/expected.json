@@ -1,0 +1,54 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "dependencies-router",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/dependencies-router"
+  },
+  "endpoints": [
+    {
+      "id": "GET /private",
+      "method": "GET",
+      "path": "/private",
+      "description": "Handler: fixtures/fastapi/dependencies-router/app.py:6:0 (private)",
+      "auth": {
+        "type": "custom",
+        "evidence": {
+          "filePath": "fixtures/fastapi/dependencies-router/app.py",
+          "line": 5,
+          "signal": "Depends:require_auth"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "require_auth",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/dependencies-router/app.py",
+            "line": 5,
+            "column": 0
+          }
+        }
+      ],
+      "mountChain": [
+        {
+          "filePath": "fixtures/fastapi/dependencies-router/app.py",
+          "line": 7
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/dependencies-router/app.py",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

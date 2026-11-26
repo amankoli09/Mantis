@@ -1,0 +1,51 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "effect-filesystem",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/effect-filesystem"
+  },
+  "endpoints": [
+    {
+      "id": "DELETE /files/{name}",
+      "method": "DELETE",
+      "path": "/files/{name}",
+      "description": "Handler: fixtures/fastapi/effect-filesystem/app.py:5:0 (delete)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "destructive",
+      "effectEvidence": {
+        "filePath": "fixtures/fastapi/effect-filesystem/app.py",
+        "line": 5,
+        "signal": "database:delete"
+      },
+      "params": [
+        {
+          "name": "name",
+          "in": "path",
+          "required": true,
+          "type": "str",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/effect-filesystem/app.py",
+            "line": 5,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/effect-filesystem/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

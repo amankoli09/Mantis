@@ -1,0 +1,33 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "effect-read",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/effect-read"
+  },
+  "endpoints": [
+    {
+      "id": "GET /users",
+      "method": "GET",
+      "path": "/users",
+      "description": "Handler: fixtures/fastapi/effect-read/app.py:4:0 (users)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/effect-read/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

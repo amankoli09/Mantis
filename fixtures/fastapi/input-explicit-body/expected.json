@@ -1,0 +1,56 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "input-explicit-body",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/input-explicit-body"
+  },
+  "endpoints": [
+    {
+      "id": "POST /echo",
+      "method": "POST",
+      "path": "/echo",
+      "description": "Handler: fixtures/fastapi/input-explicit-body/app.py:4:0 (echo)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "value",
+          "in": "body",
+          "required": false,
+          "type": "str",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/input-explicit-body/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "requestBody": {
+        "contentType": "application/json",
+        "required": true,
+        "provenance": {
+          "kind": "inferred",
+          "filePath": "fixtures/fastapi/input-explicit-body/app.py",
+          "line": 4,
+          "column": 0
+        }
+      },
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/input-explicit-body/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

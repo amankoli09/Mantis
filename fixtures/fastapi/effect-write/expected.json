@@ -1,0 +1,38 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "effect-write",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/effect-write"
+  },
+  "endpoints": [
+    {
+      "id": "POST /users",
+      "method": "POST",
+      "path": "/users",
+      "description": "Handler: fixtures/fastapi/effect-write/app.py:4:0 (create)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "write",
+      "effectEvidence": {
+        "filePath": "fixtures/fastapi/effect-write/app.py",
+        "line": 4,
+        "signal": "database:write"
+      },
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/effect-write/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

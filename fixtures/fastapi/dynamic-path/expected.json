@@ -1,0 +1,42 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "dynamic-path",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/dynamic-path"
+  },
+  "endpoints": [
+    {
+      "id": "GET /<PATH>",
+      "method": "GET",
+      "path": "/<PATH>",
+      "description": "Handler: fixtures/fastapi/dynamic-path/app.py:5:0 (users)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "unresolved",
+        "filePath": "fixtures/fastapi/dynamic-path/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: PATH",
+      "file": "fixtures/fastapi/dynamic-path/app.py",
+      "line": 4,
+      "column": 0
+    }
+  ]
+}

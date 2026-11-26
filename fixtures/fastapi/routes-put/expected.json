@@ -1,0 +1,46 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes-put",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/routes-put"
+  },
+  "endpoints": [
+    {
+      "id": "PUT /users/{user_id}",
+      "method": "PUT",
+      "path": "/users/{user_id}",
+      "description": "Handler: fixtures/fastapi/routes-put/app.py:4:0 (replace_user)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "type": "int",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/routes-put/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-put/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}
