@@ -1,13 +1,17 @@
+# Completion checklist
+
+- [ ] DETECTION: dependency and recognised routing roots
+- [ ] APP ROUTER ROUTES: handler exports, methods, re-exports, wrappers, and metadata
+- [ ] PREFIXES AND PATH RULES: segments, groups, private folders, parallel/intercepting diagnostics, conflicts, and next.config
+- [ ] PAGES ROUTER API ROUTES: filesystem paths, method forms, bodyParser config, and unknown methods
+- [ ] INPUTS: App Router and Pages Router bodies, query, headers, cookies, params, and validation
+- [ ] AUTH: middleware/proxy matcher scope, NextAuth/Auth.js, Clerk, Supabase, redirects, sessions, and wrappers
+- [ ] EFFECTS: destructive/write/read detection with Express/Fastify-equivalent evidence
+- [ ] DIAGNOSTICS AND DETERMINISM: parse, dynamic/unresolvable patterns, bounded reads, sorting, and model validation
+- [ ] FIXTURES: at least 30 small fixtures with scanner-generated, reviewed strict goldens
+- [ ] CHARTER AND FINALIZATION: framework version, limitations, oracle plan, final report, and completion marker
+
 # Next.js route-handlers engine
-
-## Completion checklist
-
-- [x] App Router routes
-- [x] Pages Router routes
-- [x] Inputs
-- [x] Auth
-- [x] Effects detection (matching Express and Fastify adapters)
-- [x] At least 30 fixtures with strict generated-and-reviewed goldens (30 generated fixture goldens, plus five focused integration fixtures)
 
 ## Charter
 

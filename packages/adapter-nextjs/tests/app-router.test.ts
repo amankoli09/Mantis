@@ -8,6 +8,14 @@ const pagesRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const inputsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/inputs/app');
 const authRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/auth/app');
 const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/effects/app');
+const detectionRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/detection');
+
+it('detects Next only when its dependency and a recognised routing root are present', async () => {
+  const adapter = new NextjsAdapter();
+  await expect(adapter.detect(path.join(detectionRoot, 'valid'))).resolves.toBe(true);
+  await expect(adapter.detect(path.join(detectionRoot, 'no-next'))).resolves.toBe(false);
+  await expect(adapter.detect(path.join(detectionRoot, 'no-root'))).resolves.toBe(false);
+});
 
 describe('Next.js App Router', () => {
   it('discovers route handlers and filesystem dynamic segments deterministically', async () => {
