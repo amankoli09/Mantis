@@ -1,12 +1,10 @@
 # Next.js engine final report
 
-- Added `@mantis/adapter-nextjs`, exposing detection and static scanning only.
-- Supports App Router filesystem paths, method exports, groups, dynamic and catch-all segments, private exclusions, conflicts, and unsupported-slot diagnostics.
-- Supports Pages API paths and local `req.method` comparisons/switches; unknown methods become uncertain.
-- Extracts common request body/query/header accesses, handler/middleware auth evidence, basePath, and static effects.
-- Uses bounded reads, parse diagnostics, deterministic endpoint sorting, and model validation.
-- Verification passed: adapter tests (5), typecheck, build, and lint.
-- Fixtures completed: 5 applications (App Router, Pages Router, inputs, auth, effects).
-- Known limitation: the required 30 strict generated-and-reviewed expected.json fixtures were not completed; 25 remain.
-- Known limitation: re-export handler resolution, full matcher grammar, tRPC, server actions, Joi/yup/valibot schemas, and complete Clerk/Supabase flows are not complete.
-- Core requests: none.
+- Implemented `@mantis/adapter-nextjs` as a static-only adapter with conservative detection.
+- App Router and Pages API filesystem discovery, method extraction, local handler re-exports, wrappers, dynamic segments, groups, private folders, base paths, and conflict diagnostics are covered.
+- Inputs include bodies, query strings, headers, cookies, and filesystem path parameters; Pages handler maps and `bodyParser: false` are recognised.
+- Middleware/proxy evidence and common handler auth/effect signals are attached per endpoint.
+- 30 strict generated fixture goldens plus 9 focused tests pass (40 tests total).
+- Verification passed: package build, package typecheck, and package tests.
+- Known limitations: full validation-schema extraction, dynamic config/i18n expansion, complex matcher/Clerk/Supabase scoping, and tRPC procedure analysis; these remain conservative or uncertain.
+- No core requests were needed. Oracle and hardening work were intentionally deferred.

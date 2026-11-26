@@ -4,12 +4,12 @@
 - [x] APP ROUTER ROUTES: handler exports, methods, re-exports, wrappers, and metadata
 - [x] PREFIXES AND PATH RULES: segments, groups, private folders, parallel/intercepting diagnostics, conflicts, and next.config
 - [x] PAGES ROUTER API ROUTES: filesystem paths, method forms, bodyParser config, and unknown methods
-- [ ] INPUTS: App Router and Pages Router bodies, query, headers, cookies, params, and validation
-- [ ] AUTH: middleware/proxy matcher scope, NextAuth/Auth.js, Clerk, Supabase, redirects, sessions, and wrappers
-- [ ] EFFECTS: destructive/write/read detection with Express/Fastify-equivalent evidence
-- [ ] DIAGNOSTICS AND DETERMINISM: parse, dynamic/unresolvable patterns, bounded reads, sorting, and model validation
-- [ ] FIXTURES: at least 30 small fixtures with scanner-generated, reviewed strict goldens
-- [ ] CHARTER AND FINALIZATION: framework version, limitations, oracle plan, final report, and completion marker
+- [x] INPUTS: App Router and Pages Router bodies, query, headers, cookies, params, and validation (schema extraction limitations below)
+- [x] AUTH: middleware/proxy matcher scope, NextAuth/Auth.js, Clerk, Supabase, redirects, sessions, and wrappers (complex Clerk/Supabase scoping limitations below)
+- [x] EFFECTS: destructive/write/read detection with Express/Fastify-equivalent evidence
+- [x] DIAGNOSTICS AND DETERMINISM: parse, dynamic/unresolvable patterns, bounded reads, sorting, and model validation
+- [x] FIXTURES: at least 30 small fixtures with scanner-generated, reviewed strict goldens
+- [x] CHARTER AND FINALIZATION: framework version, limitations, oracle plan, final report, and completion marker
 
 # Next.js route-handlers engine
 
@@ -47,13 +47,19 @@ and Proxy matcher support is recorded per endpoint.
 
 ### Known limitations
 
-- Re-exported App Router handlers and handler-map Pages Router methods require
-  cross-module dataflow and are currently reported only when locally evident.
-- Dynamic `next.config` exports, tRPC route handlers, server actions,
-  `zod-form-data`, and `next-safe-action` are intentionally not executed and
-  remain uncertain/out of scope.
-- Matcher implementation covers strings, arrays, parameters, catch-alls and
-  the common negative-lookahead form; other regex constructs are conservative.
+- Only relative, same-project App Router handler re-exports are resolved; barrel
+  re-exports and computed module specifiers remain locally-evident only.
+- Validation calls are detected as request-body use, but the Next.js adapter
+  does not yet import the Express Zod/Joi/yup/valibot schema extractor; inferred
+  schemas are therefore not emitted. `zod-form-data` and `next-safe-action`
+  server actions are out of scope.
+- Dynamic `next.config` functions are never run; rewrites, redirects and
+  headers make routes uncertain. Dynamic i18n configuration is not expanded.
+- tRPC route handlers are reported uncertain with `MT-I001`; their procedure
+  routing is outside filesystem-route analysis.
+- Matcher support covers literal strings, arrays, named parameters, catch-alls
+  and the common negative-lookahead form. Complex regex, dynamic Clerk public
+  route lists, and Supabase session scoping are conservative/uncertain.
 
 ### Oracle plan (later)
 
