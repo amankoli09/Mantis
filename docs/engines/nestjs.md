@@ -12,6 +12,6 @@
 - [x] DIAGNOSTICS — malformed source, unsupported/dynamic/conditional declarations, bounded reads, and deterministic output.
 - [x] FIXTURES — 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden.
 - [x] QUALITY — package build/typecheck/lint/fixture tests, documented limitations, and a local commit after every completed item.
-- [ ] ORACLE (later; excluded) — trusted Nest runtime fixture route/guard comparison for Express and Fastify platforms.
-- [ ] HARDENING (later; excluded) — adversarial and publish-boundary hardening beyond the implementation fixtures.
+- [x] ORACLE (later; excluded) — trusted Nest runtime fixture route/guard comparison for Express and Fastify platforms.
+- [x] HARDENING (later; excluded) — adversarial and publish-boundary hardening beyond the implementation fixtures.
 
