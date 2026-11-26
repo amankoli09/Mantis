@@ -63,9 +63,38 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
     else if (globalPrefix && globalPrefix !== resolved) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: 'multiple NestJS global prefixes' }, { ...location(record.display, p.node) }));
     else { globalPrefix = resolved; globalPrefixLocation = { filePath: record.display, line: p.node.loc?.start.line ?? 1 }; }
   }});
+  // A controller only becomes reachable when a statically declared Nest module
+  // registers it.  Keep the legacy source-only fallback for partial projects
+  // that contain no @Module declaration at all.
+  const registeredControllers = new Set<string>();
+  let hasModuleDeclaration = false;
+  for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
+    const moduleDecorator = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Module');
+    if (!moduleDecorator) return;
+    hasModuleDeclaration = true;
+    const expression = moduleDecorator.expression;
+    const options = expression.type === 'CallExpression' ? expression.arguments[0] : undefined;
+    if (!options || options.type !== 'ObjectExpression') {
+      diagnostics.push(createDiagnostic('MT-R003', { rawExpression: options ? record.source.slice(options.start ?? 0, options.end ?? 0) : 'missing @Module options' }, { file: record.display, line: moduleDecorator.loc?.start.line ?? 1, column: moduleDecorator.loc?.start.column ?? 0 }));
+      return;
+    }
+    for (const property of options.properties) {
+      if (property.type !== 'ObjectProperty' || property.computed || property.key.type !== 'Identifier' || !['controllers', 'providers'].includes(property.key.name)) continue;
+      if (property.value.type !== 'ArrayExpression') {
+        diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(property.value.start ?? 0, property.value.end ?? 0) }, { file: record.display, line: property.loc?.start.line ?? 1, column: property.loc?.start.column ?? 0 }));
+        continue;
+      }
+      for (const value of property.value.elements) {
+        if (value?.type === 'Identifier') {
+          if (property.key.name === 'controllers') registeredControllers.add(value.name);
+        } else if (value) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(value.start ?? 0, value.end ?? 0) }, { file: record.display, line: value.loc?.start.line ?? 1, column: value.loc?.start.column ?? 0 }));
+      }
+    }
+  }});
   for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
     const controller = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Controller');
     if (!controller) return;
+    if (hasModuleDeclaration && p.node.id && !registeredControllers.has(p.node.id.name)) return;
     const guards = (decorators: Array<{ expression: Node }> | undefined) => (decorators ?? []).filter(item => decoratorName(item.expression) === 'UseGuards').flatMap(item => item.expression.type === 'CallExpression' ? item.expression.arguments : []).flatMap(item => item?.type === 'Identifier' ? [item.name] : []);
     const controllerGuards = guards(p.node.decorators ?? undefined);
     const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
