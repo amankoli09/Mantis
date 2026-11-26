@@ -1,0 +1,77 @@
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { parse } from '@babel/parser';
+import traverseModule, { type NodePath, type TraverseOptions } from '@babel/traverse';
+import type { File, Node } from '@babel/types';
+import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
+
+type Traverse = (node: Node | Node[], options: TraverseOptions) => void;
+const traverse = (typeof traverseModule === 'function' ? traverseModule : traverseModule.default) as unknown as Traverse;
+const http = new Map<string, HttpMethod[]>([
+  ['Get', ['GET']], ['Post', ['POST']], ['Put', ['PUT']], ['Patch', ['PATCH']], ['Delete', ['DELETE']], ['Head', ['HEAD']], ['Options', ['OPTIONS']],
+  ['All', ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']],
+]);
+type Record = { file: string; display: string; source: string; ast: File };
+
+async function files(root: string, dir = '', result: string[] = []): Promise<string[]> {
+  let entries: import('node:fs').Dirent[];
+  try { entries = await fs.readdir(path.join(root, dir), { withFileTypes: true }); } catch { return result; }
+  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+    const rel = path.join(dir, entry.name);
+    if (entry.isDirectory() && !['node_modules', '.git', 'dist', 'build', 'coverage', '.worktrees'].includes(entry.name)) await files(root, rel, result);
+    else if (entry.isFile() && /\.[cm]?[jt]sx?$/.test(entry.name) && !/\.d\.[cm]?tsx?$/.test(entry.name)) result.push(rel);
+  }
+  return result;
+}
+function location(file: string, node: Node) { return { filePath: file, line: node.loc?.start.line ?? 1, column: node.loc?.start.column ?? 0 }; }
+function joinPath(...parts: string[]): string { const joined = parts.filter(Boolean).join('/').replace(/\/+/g, '/'); return `/${joined}`.replace(/\/{2,}/g, '/') || '/'; }
+function decoratorName(node: Node): string | undefined {
+  if (node.type === 'Identifier') return node.name;
+  if (node.type === 'CallExpression') return decoratorName(node.callee);
+  return undefined;
+}
+function decoratorArgument(node: Node, scope: NodePath['scope'], seen = new Set<string>()): string | undefined {
+  if (node.type === 'StringLiteral') return node.value;
+  if (node.type === 'TemplateLiteral' && node.expressions.length === 0) return node.quasis[0]?.value.cooked ?? '';
+  if (node.type === 'TSAsExpression' || node.type === 'TSTypeAssertion') return decoratorArgument(node.expression, scope, seen);
+  if (node.type === 'BinaryExpression' && node.operator === '+') { const left = decoratorArgument(node.left, scope, new Set(seen)); const right = decoratorArgument(node.right, scope, new Set(seen)); return left === undefined || right === undefined ? undefined : left + right; }
+  if (node.type === 'Identifier' && !seen.has(node.name)) { const binding = scope.getBinding(node.name); if (!binding?.constant || !binding.path.isVariableDeclarator()) return undefined; seen.add(node.name); return binding.path.node.init ? decoratorArgument(binding.path.node.init, binding.path.scope, seen) : undefined; }
+  return undefined;
+}
+
+/** Static, source-only NestJS controller scanner. It never imports application modules. */
+export async function scanNestjs(root: string): Promise<ApiModel> {
+  const absolute = path.resolve(root); const displayRoot = path.relative(process.cwd(), absolute).split(path.sep).join('/') || '.';
+  let name = path.basename(absolute);
+  try { name = (JSON.parse(await readBoundedFile(path.join(absolute, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as { name?: string }).name || name; } catch { /* fallback */ }
+  const diagnostics: Diagnostic[] = [createDiagnostic('MT-R003', { rawExpression: 'NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes' }, { file: displayRoot })];
+  const records: Record[] = [];
+  for (const file of await files(absolute)) {
+    const display = path.join(displayRoot, file).split(path.sep).join('/');
+    try { const source = await readBoundedFile(path.join(absolute, file), 'source', CONFIG_FILE_BYTES); records.push({ file, display, source, ast: parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx', 'decorators-legacy', 'classProperties'] }) }); }
+    catch (error) { const e = error as Error & { loc?: { line: number; column: number } }; diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: e.message }, { file: display, line: e.loc?.line ?? 1, column: e.loc?.column ?? 0 })); }
+  }
+  const endpoints: Endpoint[] = [];
+  for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
+    const controller = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Controller');
+    if (!controller) return;
+    const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
+    const controllerPath = raw ? decoratorArgument(raw, p.scope) : '';
+    if (controllerPath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(raw?.start ?? 0, raw?.end ?? 0) }, { ...location(record.display, controller) }));
+    for (const member of p.node.body.body) {
+      if (member.type !== 'ClassMethod' && member.type !== 'ClassPrivateMethod') continue;
+      for (const decorator of member.decorators ?? []) {
+        const name = decoratorName(decorator.expression); const methods = name ? http.get(name) : undefined;
+        if (!methods) continue;
+        const expr = decorator.expression; const routeNode = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
+        const routePath = routeNode ? decoratorArgument(routeNode, p.scope) : '';
+        const uncertain = controllerPath === undefined || routePath === undefined;
+        if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
+        const endpointPath = joinPath(controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
+        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params: [], responses: [], middleware: [], provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+      }
+    }
+  }});
+  diagnostics.sort((a, b) => (a.file ?? '').localeCompare(b.file ?? '') || (a.line ?? 0) - (b.line ?? 0) || a.code.localeCompare(b.code));
+  return { modelVersion: '1.2.0', project: { name, framework: 'nestjs', language: 'typescript', root: displayRoot }, endpoints: sortEndpoints(endpoints), diagnostics };
+}

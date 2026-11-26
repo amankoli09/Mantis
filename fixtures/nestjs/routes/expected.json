@@ -1,0 +1,304 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-routes-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /users",
+      "method": "GET",
+      "path": "/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 7,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /users",
+      "method": "POST",
+      "path": "/users",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 13,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /users/:id",
+      "method": "GET",
+      "path": "/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 10,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /users/:id",
+      "method": "PUT",
+      "path": "/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 16,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /users/:id",
+      "method": "PATCH",
+      "path": "/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 19,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /users/:id",
+      "method": "DELETE",
+      "path": "/users/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 22,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /users/options",
+      "method": "OPTIONS",
+      "path": "/users/options",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 28,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /users/proxy",
+      "method": "GET",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /users/proxy",
+      "method": "POST",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /users/proxy",
+      "method": "PUT",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /users/proxy",
+      "method": "PATCH",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /users/proxy",
+      "method": "DELETE",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /users/proxy",
+      "method": "OPTIONS",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /users/proxy",
+      "method": "HEAD",
+      "path": "/users/proxy",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 31,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /users/status",
+      "method": "HEAD",
+      "path": "/users/status",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 25,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}
