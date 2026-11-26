@@ -39,3 +39,10 @@ it('expands literal controller and method path arrays', async () => {
     '/accounts/active', '/accounts/recent', '/users/active', '/users/recent',
   ]);
 });
+
+it('includes controllers from reachable modules and reports unreachable controllers', async () => {
+  const fixture = path.resolve(__dirname, '../../../fixtures/nestjs/module-reachability');
+  const model = await new NestjsAdapter().scan(fixture);
+  expect(model.endpoints.map(endpoint => endpoint.path)).toEqual(['/included']);
+  expect(model.diagnostics.some(diagnostic => diagnostic.message.includes('ExcludedController'))).toBe(true);
+});

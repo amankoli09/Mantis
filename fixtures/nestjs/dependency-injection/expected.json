@@ -28,6 +28,14 @@
       "file": "<fixture>"
     },
     {
+      "code": "MT-I001",
+      "severity": "info",
+      "message": "Route handler could not be statically resolved: OrphanController (controller not found in statically resolved module registrations)",
+      "file": "<fixture>/app.ts",
+      "line": 9,
+      "column": 0
+    },
+    {
       "code": "MT-R003",
       "severity": "info",
       "message": "Route path uses dynamic runtime expression: dynamicControllers",

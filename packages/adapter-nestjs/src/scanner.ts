@@ -96,11 +96,20 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
   // registers it.  Keep the legacy source-only fallback for partial projects
   // that contain no @Module declaration at all.
   const registeredControllers = new Set<string>();
+  const moduleControllers = new Map<string, Set<string>>();
+  const moduleImports = new Map<string, Set<string>>();
+  const roots = new Set<string>();
+  for (const record of records) traverse(record.ast, { CallExpression(p) {
+    const callee = p.node.callee;
+    if (callee.type === 'MemberExpression' && !callee.computed && callee.object.type === 'Identifier' && callee.object.name === 'NestFactory' && callee.property.type === 'Identifier' && callee.property.name === 'create' && p.node.arguments[0]?.type === 'Identifier') roots.add(p.node.arguments[0].name);
+  }});
   let hasModuleDeclaration = false;
   for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
     const moduleDecorator = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Module');
     if (!moduleDecorator) return;
     hasModuleDeclaration = true;
+    const moduleName = p.node.id?.name;
+    if (moduleName) { moduleControllers.set(moduleName, new Set()); moduleImports.set(moduleName, new Set()); }
     const expression = moduleDecorator.expression;
     const options = expression.type === 'CallExpression' ? expression.arguments[0] : undefined;
     if (!options || options.type !== 'ObjectExpression') {
@@ -108,7 +117,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
       return;
     }
     for (const property of options.properties) {
-      if (property.type !== 'ObjectProperty' || property.computed || property.key.type !== 'Identifier' || !['controllers', 'providers'].includes(property.key.name)) continue;
+      if (property.type !== 'ObjectProperty' || property.computed || property.key.type !== 'Identifier' || !['controllers', 'providers', 'imports'].includes(property.key.name)) continue;
       if (property.value.type !== 'ArrayExpression') {
         diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(property.value.start ?? 0, property.value.end ?? 0) }, { file: record.display, line: property.loc?.start.line ?? 1, column: property.loc?.start.column ?? 0 }));
         continue;
@@ -116,14 +125,31 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
       for (const value of property.value.elements) {
         if (value?.type === 'Identifier') {
           if (property.key.name === 'controllers') registeredControllers.add(value.name);
+          if (moduleName && property.key.name === 'controllers') moduleControllers.get(moduleName)?.add(value.name);
+          if (moduleName && property.key.name === 'imports') moduleImports.get(moduleName)?.add(value.name);
         } else if (value) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(value.start ?? 0, value.end ?? 0) }, { file: record.display, line: value.loc?.start.line ?? 1, column: value.loc?.start.column ?? 0 }));
       }
     }
   }});
+  if (roots.size && [...roots].every(root => moduleControllers.has(root))) {
+    const reachable = new Set<string>();
+    const pending = [...roots];
+    while (pending.length) {
+      const current = pending.pop()!;
+      if (reachable.has(current)) continue;
+      reachable.add(current);
+      for (const child of moduleImports.get(current) ?? []) if (moduleControllers.has(child)) pending.push(child);
+    }
+    registeredControllers.clear();
+    for (const moduleName of reachable) for (const controllerName of moduleControllers.get(moduleName) ?? []) registeredControllers.add(controllerName);
+  }
   for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
     const controller = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Controller');
     if (!controller) return;
-    if (hasModuleDeclaration && p.node.id && !registeredControllers.has(p.node.id.name)) return;
+    if (hasModuleDeclaration && p.node.id && !registeredControllers.has(p.node.id.name)) {
+      diagnostics.push(createDiagnostic('MT-I001', { handlerName: p.node.id.name, reason: 'controller not found in statically resolved module registrations' }, { file: record.display, line: controller.loc?.start.line ?? 1, column: controller.loc?.start.column ?? 0 }));
+      return;
+    }
     const guards = (decorators: Array<{ expression: Node }> | undefined) => (decorators ?? []).filter(item => decoratorName(item.expression) === 'UseGuards').flatMap(item => item.expression.type === 'CallExpression' ? item.expression.arguments : []).flatMap(item => item?.type === 'Identifier' ? [item.name] : []);
     const controllerGuards = guards(p.node.decorators ?? undefined);
     const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
