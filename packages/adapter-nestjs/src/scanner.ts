@@ -79,7 +79,16 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
         const uncertain = controllerPath === undefined || routePath === undefined;
         if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
         const endpointPath = joinPath(globalPrefix, controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
-        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params: [], responses: [], middleware: [], ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        const params: Endpoint['params'] = [];
+        for (const parameter of member.params as Array<Node & { decorators?: Array<{ expression: Node }> }>) for (const parameterDecorator of parameter.decorators ?? []) {
+          const parameterName = decoratorName(parameterDecorator.expression);
+          const input = parameterName === 'Param' ? 'path' : parameterName === 'Query' ? 'query' : parameterName === 'Headers' ? 'header' : parameterName === 'Body' ? 'body' : undefined;
+          if (!input) continue;
+          const call = parameterDecorator.expression; const argument = call.type === 'CallExpression' ? call.arguments[0] as Node | undefined : undefined;
+          const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
+          params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
+        }
+        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params, responses: [], middleware: [], ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
       }
     }
   }});
