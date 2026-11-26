@@ -1,0 +1,33 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "fastapi-detection",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/detection"
+  },
+  "endpoints": [
+    {
+      "id": "GET /health",
+      "method": "GET",
+      "path": "/health",
+      "description": "Handler: fixtures/fastapi/detection/app.py:5:0 (health)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/detection/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

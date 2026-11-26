@@ -1,0 +1,1 @@
+{ "name": "fastapi-detection", "dependencies": { "fastapi": "^0.115.0" } }
