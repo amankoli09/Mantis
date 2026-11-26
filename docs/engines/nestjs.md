@@ -8,7 +8,7 @@
 - [x] AUTH — ordered controller/method guard evidence (global guards, middleware, Passport/custom 401 and exemptions remain limitations).
 - [x] DEPENDENCY INJECTION — statically registered module controllers and source-located unresolved dynamic modules/providers.
 - [x] EFFECTS — conservative handler-effect detection matching the Express and Fastify adapters, with source evidence.
-- [ ] DETECTION — `@nestjs/common` plus an application/platform companion package; lazy adapter selection and source-only scanning.
+- [x] DETECTION — `@nestjs/common` plus an application/platform companion package; lazy adapter selection and source-only scanning.
 - [ ] DIAGNOSTICS — malformed source, unsupported/dynamic/conditional declarations, bounded reads, and deterministic output.
 - [ ] FIXTURES — at least 30 small fixtures, each with a scanner-generated, reviewed strict `expected.json` golden.
 - [ ] QUALITY — package build/typecheck/lint/fixture tests, documented limitations, and a local commit after every completed item.

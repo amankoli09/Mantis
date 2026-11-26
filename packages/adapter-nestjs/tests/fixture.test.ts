@@ -11,3 +11,10 @@ describe.each(fixtures)('NestJS fixture %s', name => it('matches its scanner-gen
   const normalized = JSON.parse(JSON.stringify(model).split(root).join('<fixture>'));
   expect(normalized).toStrictEqual(JSON.parse(await readFile(path.join(fixture, 'expected.json'), 'utf8')));
 }));
+
+describe('NestJS detection', () => {
+  for (const name of ['detection', 'detection-missing-platform']) it(`${name} matches its generated golden`, async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/nestjs', name);
+    expect({ detected: await new NestjsAdapter().detect(fixture) }).toStrictEqual(JSON.parse(await readFile(path.join(fixture, 'expected.json'), 'utf8')));
+  });
+});
