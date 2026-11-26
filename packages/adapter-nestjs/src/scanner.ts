@@ -3,7 +3,10 @@ import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule, { type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { File, Node } from '@babel/types';
-import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type Diagnostic, type Effect, type Endpoint, type HttpMethod } from '@mantis/core';
+import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type Diagnostic, type Effect, type Endpoint, type HttpMethod, type RequestBodyDefinition } from '@mantis/core';
+import { extractDtoSchema, findClassDeclaration, type SourceRecord } from './dto-extractor.js';
+import { resolveClassMethodsWithInheritance } from './inheritance.js';
+import { extractResponses } from './responses.js';
 
 type Traverse = (node: Node | Node[], options: TraverseOptions) => void;
 const traverse = (typeof traverseModule === 'function' ? traverseModule : traverseModule.default) as unknown as Traverse;
@@ -11,7 +14,6 @@ const http = new Map<string, HttpMethod[]>([
   ['Get', ['GET']], ['Post', ['POST']], ['Put', ['PUT']], ['Patch', ['PATCH']], ['Delete', ['DELETE']], ['Head', ['HEAD']], ['Options', ['OPTIONS']],
   ['All', ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']],
 ]);
-type Record = { file: string; display: string; source: string; ast: File };
 
 async function files(root: string, dir = '', result: string[] = []): Promise<string[]> {
   let entries: import('node:fs').Dirent[];
@@ -74,7 +76,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
   let name = path.basename(absolute);
   try { name = (JSON.parse(await readBoundedFile(path.join(absolute, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as { name?: string }).name || name; } catch { /* fallback */ }
   const diagnostics: Diagnostic[] = [createDiagnostic('MT-R003', { rawExpression: 'NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes' }, { file: displayRoot })];
-  const records: Record[] = [];
+  const records: SourceRecord[] = [];
   for (const file of await files(absolute)) {
     const display = path.join(displayRoot, file).split(path.sep).join('/');
     try { const source = await readBoundedFile(path.join(absolute, file), 'source', CONFIG_FILE_BYTES); records.push({ file, display, source, ast: parse(source, { sourceType: 'unambiguous', plugins: ['typescript', 'jsx', 'decorators-legacy', 'classProperties'] }) }); }
@@ -155,8 +157,8 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
     const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
     const controllerPaths = decoratorPaths(raw, p.scope);
     if (controllerPaths === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(raw?.start ?? 0, raw?.end ?? 0) }, { ...location(record.display, controller) }));
-    for (const member of p.node.body.body) {
-      if (member.type !== 'ClassMethod' && member.type !== 'ClassPrivateMethod') continue;
+    const members = resolveClassMethodsWithInheritance(p.node, records);
+    for (const member of members) {
       for (const decorator of member.decorators ?? []) {
         const name = decoratorName(decorator.expression); const methods = name ? http.get(name) : undefined;
         if (!methods) continue;
@@ -169,17 +171,45 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
         const authGuard = endpointGuards.find(guard => /jwt|auth|passport|bearer/i.test(guard));
         const auth = authGuard ? { type: /jwt|bearer|passport/i.test(authGuard) ? 'bearer' as const : 'custom' as const, evidence: { filePath: record.display, line: decorator.loc?.start.line ?? 1, signal: `guard:${authGuard}` } } : { type: 'unknown' as const };
         const params: Endpoint['params'] = [];
-        for (const parameter of member.params as Array<Node & { decorators?: Array<{ expression: Node }> }>) for (const parameterDecorator of parameter.decorators ?? []) {
+        let requestBody: RequestBodyDefinition | undefined;
+        for (const parameter of member.params as Array<Node & { decorators?: Array<{ expression: Node }>; typeAnnotation?: Node }>) for (const parameterDecorator of parameter.decorators ?? []) {
           const parameterName = decoratorName(parameterDecorator.expression);
           const input = parameterName === 'Param' ? 'path' : parameterName === 'Query' ? 'query' : parameterName === 'Headers' ? 'header' : parameterName === 'Body' ? 'body' : undefined;
           if (!input) continue;
           const call = parameterDecorator.expression; const argument = call.type === 'CallExpression' ? call.arguments[0] as Node | undefined : undefined;
           const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
-          params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
+
+          if (input === 'body' && !resolved) {
+            let dtoFound = false;
+            if (parameter.typeAnnotation && (parameter.typeAnnotation as { type: string }).type === 'TSTypeAnnotation') {
+              const inner = (parameter.typeAnnotation as { typeAnnotation: Node }).typeAnnotation;
+              if (inner.type === 'TSTypeReference' && inner.typeName.type === 'Identifier') {
+                const classDecl = findClassDeclaration(inner.typeName.name, records);
+                if (classDecl) {
+                  const schema = extractDtoSchema(classDecl, records);
+                  if (schema) {
+                    dtoFound = true;
+                    requestBody = {
+                      contentType: 'application/json',
+                      schema: schema as unknown as Record<string, unknown>,
+                      required: true,
+                      provenance: { kind: 'declared', ...location(record.display, parameterDecorator.expression) },
+                    };
+                  }
+                }
+              }
+            }
+            if (!dtoFound) {
+              params.push({ name: 'body', in: 'body', required: 'unknown', provenance: { kind: 'inferred', ...location(record.display, parameterDecorator.expression) } });
+            }
+          } else {
+            params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
+          }
         }
         for (const controllerPath of controllerPaths ?? ['<dynamic-controller>']) for (const routePath of routePaths ?? ['<dynamic-route>']) for (const method of methods) {
           const endpointPath = joinPath(globalPrefix, controllerPath, routePath);
-          endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, ...effect, params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+          const responses = extractResponses(member.decorators ?? undefined, method);
+          endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, ...effect, params, ...(requestBody ? { requestBody } : {}), responses, middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
         }
       }
     }
