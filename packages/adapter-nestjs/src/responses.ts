@@ -54,6 +54,7 @@ function resolveStatusCode(node: Node | undefined): number | undefined {
  */
 export function extractResponses(
   decorators: Array<{ expression: Node }> | undefined,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _method?: HttpMethod,
 ): ResponseDefinition[] {
   const responses: ResponseDefinition[] = [];
