@@ -402,6 +402,9 @@ importers:
       '@mantis/adapter-express':
         specifier: workspace:*
         version: link:../adapter-express
+      '@mantis/adapter-fastapi':
+        specifier: workspace:*
+        version: link:../adapter-fastapi
       '@mantis/adapter-fastify':
         specifier: workspace:*
         version: link:../adapter-fastify

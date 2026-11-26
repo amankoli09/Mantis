@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import type { FrameworkAdapter } from '@mantis/core';
 
-export type ProjectFramework = 'express' | 'fastify' | 'nestjs';
+export type ProjectFramework = 'express' | 'fastify' | 'fastapi' | 'nestjs';
 export type FrameworkDetection =
   | { status: 'selected'; framework: ProjectFramework }
   | { status: 'ambiguous' }
@@ -21,7 +21,7 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
     const pkg = JSON.parse(await fs.readFile(path.join(resolved, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; main?: string; module?: string;
     };
-    for (const framework of ['express', 'fastify'] as const) {
+    for (const framework of ['express', 'fastify', 'fastapi'] as const) {
       if (typeof pkg.dependencies?.[framework] === 'string' || typeof pkg.devDependencies?.[framework] === 'string') found.add(framework);
     }
     if (typeof pkg.dependencies?.['@nestjs/core'] === 'string' || typeof pkg.devDependencies?.['@nestjs/core'] === 'string' ||
@@ -90,6 +90,10 @@ export async function loadProjectAdapter(root: string): Promise<FrameworkAdapter
   if (detection.framework === 'fastify') {
     const { FastifyAdapter } = await import('@mantis/adapter-fastify');
     return new FastifyAdapter();
+  }
+  if (detection.framework === 'fastapi') {
+    const { FastApiAdapter } = await import('@mantis/adapter-fastapi');
+    return new FastApiAdapter();
   }
   const { ExpressAdapter } = await import('@mantis/adapter-express');
   return new ExpressAdapter();
