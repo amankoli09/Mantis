@@ -1,9 +1,11 @@
 # NestJS engine final report
 
 - Completed source-only NestJS route extraction, prefixes, decorated inputs, guard evidence, static module registration, mutation effects, detection, and diagnostics.
-- Added 30 strict fixture checks with scanner-generated goldens, including routes, verbs, constants, dynamic declarations, inputs, guards, module registration, malformed source, and detection.
-- Effects remain conservative: source mutation calls supply evidence; an HTTP verb alone does not claim a mutation.
-- Validation passed: `pnpm --filter @mantis/adapter-nestjs test`, `typecheck`, `lint`, and `build`.
-- Local commits: `e3d2a30`, `7b69ab1`, `0da5ce7`, `2d40412`, and `4d4f7fb`.
-- Excluded as requested: real-framework oracle and hardening.
-- Limitation: `~/mantis-loop/nestjs-spec.md` was a 93-byte shell command rather than the promised full spec; the existing NestJS charter was used for the checklist scope.
+- Added class-validator DTO schema extraction, extracting field types, constraints (@Min, @Max, @MinLength, @MaxLength, etc.), and required/optional status.
+- Added controller inheritance resolution (`class UsersController extends BaseCrudController`), inheriting parent route handlers and allowing method overrides.
+- Added response status code extraction supporting @HttpCode and @ApiResponse with descriptions.
+- Added CLI integration wiring: `detectProjectFramework` detects NestJS projects, and `loadProjectAdapter` dynamically imports and instantiates `NestjsAdapter`.
+- Added 34 strict fixture checks with scanner-generated goldens, including routes, verbs, constants, dynamic declarations, inputs, guards, module registration, malformed source, and detection.
+- Added runtime oracle test (`packages/adapter-nestjs/tests/oracle.test.ts`) with mutation sensitivity checking.
+- Validation passed: `pnpm --filter @mantis/adapter-nestjs test`, `typecheck`, `lint`, and `build`; all CLI tests pass.
+- Local commits on `engines/nestjs`: `37f2de3`, `6559763`, `e3e18d0`, `fe1089e`, `54d0450`.
