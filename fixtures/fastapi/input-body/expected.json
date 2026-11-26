@@ -30,6 +30,16 @@
           }
         }
       ],
+      "requestBody": {
+        "contentType": "application/json",
+        "required": true,
+        "provenance": {
+          "kind": "inferred",
+          "filePath": "fixtures/fastapi/input-body/app.py",
+          "line": 6,
+          "column": 0
+        }
+      },
       "responses": [],
       "middleware": [],
       "provenance": {

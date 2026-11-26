@@ -3,7 +3,7 @@
 ## Completion checklist
 
 - [x] DETECTION — identify FastAPI projects from Python imports and manifests.
-- [ ] ROUTES — extract decorator and `add_api_route` routes with strict goldens.
+- [x] ROUTES — extract decorator and `api_route` decorator routes with strict goldens.
 - [ ] METHODS — cover GET, POST, PUT, PATCH, DELETE, OPTIONS, HEAD, and multi-method routes.
 - [ ] PREFIXES — combine `FastAPI(root_path=...)`, `APIRouter(prefix=...)`, and `include_router(prefix=...)`.
 - [ ] INPUTS — infer path, query, header, cookie/body-style request inputs and Pydantic bodies.
