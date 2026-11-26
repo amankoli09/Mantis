@@ -10,6 +10,7 @@ const authRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../
 const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/effects/app');
 const detectionRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/detection');
 const exportsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-exports');
+const paramsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/params/app');
 
 it('detects Next only when its dependency and a recognised routing root are present', async () => {
   const adapter = new NextjsAdapter();
@@ -23,6 +24,11 @@ it('recognises named handler re-exports and preserves evidence from their source
   expect(endpoints.map(endpoint => endpoint.method)).toEqual(['GET', 'POST']);
   expect(endpoints[0]?.requestBody).toBeDefined();
   expect(endpoints[1]?.auth.details).toContain('withAuth');
+});
+
+it('records dynamic route params when the handler receives promised params', async () => {
+  const endpoint = (await new NextjsAdapter().scan(paramsRoot)).endpoints[0]!;
+  expect(endpoint.params).toContainEqual(expect.objectContaining({ name: 'id', in: 'path' }));
 });
 
 describe('Next.js App Router', () => {
@@ -45,7 +51,7 @@ describe('Next.js App Router', () => {
 it('infers App Router request bodies, query strings, and headers', async () => {
   const endpoint = (await new NextjsAdapter().scan(inputsRoot)).endpoints[0]!;
   expect(endpoint.requestBody?.contentType).toBe('application/json');
-  expect(endpoint.params.map(param => [param.name, param.in]).sort()).toEqual([['*', 'header'], ['q', 'query'], ['x-token', 'header']]);
+  expect(endpoint.params.map(param => [param.name, param.in]).sort()).toEqual([['*', 'header'], ['id', 'path'], ['q', 'query'], ['x-token', 'header']]);
 });
 
 it('scopes middleware auth evidence to matcher-covered endpoints', async () => {

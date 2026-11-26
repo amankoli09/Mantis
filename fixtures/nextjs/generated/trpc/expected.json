@@ -19,7 +19,19 @@
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
       "effect": "read",
-      "params": [],
+      "params": [
+        {
+          "name": "trpc",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "resolved",
+            "filePath": "app/api/trpc/[trpc]/route.ts",
+            "line": 1,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
@@ -28,7 +40,8 @@
         "line": 1,
         "column": 0
       },
-      "confidence": "confirmed"
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
     }
   ],
   "diagnostics": []

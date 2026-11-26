@@ -19,7 +19,19 @@
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
       "effect": "read",
-      "params": [],
+      "params": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "resolved",
+            "filePath": "app/docs/[[...slug]]/route.ts",
+            "line": 1,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
