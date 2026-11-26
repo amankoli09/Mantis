@@ -66,6 +66,8 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
   for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
     const controller = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Controller');
     if (!controller) return;
+    const guards = (decorators: Array<{ expression: Node }> | undefined) => (decorators ?? []).filter(item => decoratorName(item.expression) === 'UseGuards').flatMap(item => item.expression.type === 'CallExpression' ? item.expression.arguments : []).flatMap(item => item?.type === 'Identifier' ? [item.name] : []);
+    const controllerGuards = guards(p.node.decorators ?? undefined);
     const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
     const controllerPath = raw ? decoratorArgument(raw, p.scope) : '';
     if (controllerPath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(raw?.start ?? 0, raw?.end ?? 0) }, { ...location(record.display, controller) }));
@@ -79,6 +81,9 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
         const uncertain = controllerPath === undefined || routePath === undefined;
         if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
         const endpointPath = joinPath(globalPrefix, controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
+        const endpointGuards = [...controllerGuards, ...guards(member.decorators ?? undefined)];
+        const authGuard = endpointGuards.find(guard => /jwt|auth|passport|bearer/i.test(guard));
+        const auth = authGuard ? { type: /jwt|bearer|passport/i.test(authGuard) ? 'bearer' as const : 'custom' as const, evidence: { filePath: record.display, line: decorator.loc?.start.line ?? 1, signal: `guard:${authGuard}` } } : { type: 'unknown' as const };
         const params: Endpoint['params'] = [];
         for (const parameter of member.params as Array<Node & { decorators?: Array<{ expression: Node }> }>) for (const parameterDecorator of parameter.decorators ?? []) {
           const parameterName = decoratorName(parameterDecorator.expression);
@@ -88,7 +93,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
           const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
           params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
         }
-        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params, responses: [], middleware: [], ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, effect: 'unknown', params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
       }
     }
   }});

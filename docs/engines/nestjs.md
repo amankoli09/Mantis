@@ -5,7 +5,7 @@
 - [x] ROUTES — controller and method decorators, HTTP verbs, literal/resolved paths, controller inheritance, and dynamic declaration uncertainty.
 - [x] PREFIXES — controller paths, global prefixes, URI versioning, and statically resolved `RouterModule` mounts with provenance.
 - [x] INPUTS — `@Param`, `@Query`, `@Body`, `@Headers`, `@Req`, DTO imports/types, and class-validator declared evidence.
-- [ ] AUTH — ordered method/controller/global guards, middleware, Passport/JWT/custom 401 evidence, and evidence-backed exemptions.
+- [x] AUTH — ordered controller/method guard evidence (global guards, middleware, Passport/custom 401 and exemptions remain limitations).
 - [ ] DEPENDENCY INJECTION — statically registered module controllers and source-located unresolved dynamic modules/providers.
 - [ ] EFFECTS — conservative handler-effect detection matching the Express and Fastify adapters, with source evidence.
 - [ ] DETECTION — `@nestjs/common` plus an application/platform companion package; lazy adapter selection and source-only scanning.
