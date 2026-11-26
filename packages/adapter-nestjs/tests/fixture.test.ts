@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { NestjsAdapter } from '../src/index.js';
+import { detectNestjs, NestjsAdapter } from '../src/index.js';
 
 const fixtures = [
   'routes', 'prefixes', 'inputs', 'auth', 'dependency-injection', 'effects', 'malformed',
@@ -21,5 +21,13 @@ describe('NestJS detection', () => {
   for (const name of ['detection', 'detection-missing-platform']) it(`${name} matches its generated golden`, async () => {
     const fixture = path.resolve(__dirname, '../../../fixtures/nestjs', name);
     expect({ detected: await new NestjsAdapter().detect(fixture) }).toStrictEqual(JSON.parse(await readFile(path.join(fixture, 'expected.json'), 'utf8')));
+  });
+  it('exports the detector independently of the adapter', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/nestjs/detection');
+    await expect(detectNestjs(fixture)).resolves.toBe(true);
+  });
+  it('requires Nest core even when a platform package is present', async () => {
+    const fixture = path.resolve(__dirname, '../../../fixtures/nestjs/detection-platform-without-core');
+    await expect(detectNestjs(fixture)).resolves.toBe(false);
   });
 });

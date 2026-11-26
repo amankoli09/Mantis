@@ -1,0 +1,1 @@
+{"name":"platform-without-core","dependencies":{"@nestjs/common":"^11.0.0","@nestjs/platform-fastify":"^11.0.0"}}
