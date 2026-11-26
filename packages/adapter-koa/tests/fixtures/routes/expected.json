@@ -1,0 +1,496 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/routes"
+  },
+  "endpoints": [
+    {
+      "id": "GET /^\\/regex\\/(.+)$",
+      "method": "GET",
+      "path": "/^\\/regex\\/(.+)$/",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 17,
+        "column": 0,
+        "snippet": "router.get(/^\\/regex\\/(.+)$/, handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /all",
+      "method": "GET",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /all",
+      "method": "POST",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /all",
+      "method": "PUT",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /all",
+      "method": "PATCH",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /all",
+      "method": "DELETE",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /all",
+      "method": "OPTIONS",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /all",
+      "method": "HEAD",
+      "path": "/all",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 14,
+        "column": 0,
+        "snippet": "router.all('/all', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /create",
+      "method": "POST",
+      "path": "/create",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 7,
+        "column": 0,
+        "snippet": "router.post('/create', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /del-alias",
+      "method": "DELETE",
+      "path": "/del-alias",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 11,
+        "column": 0,
+        "snippet": "router.del('/del-alias', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /edit",
+      "method": "PATCH",
+      "path": "/edit",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 9,
+        "column": 0,
+        "snippet": "router.patch('/edit', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /head",
+      "method": "HEAD",
+      "path": "/head",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 12,
+        "column": 0,
+        "snippet": "router.head('/head', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /named",
+      "method": "GET",
+      "path": "/named",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 15,
+        "column": 0,
+        "snippet": "router.get('named', '/named', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /old",
+      "method": "GET",
+      "path": "/old",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 18,
+        "column": 0,
+        "snippet": "router.redirect('/old', '/new')"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /one",
+      "method": "GET",
+      "path": "/one",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 16,
+        "column": 0,
+        "snippet": "router.get(['/one', '/two'], handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /options",
+      "method": "OPTIONS",
+      "path": "/options",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 13,
+        "column": 0,
+        "snippet": "router.options('/options', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /registered",
+      "method": "GET",
+      "path": "/registered",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 20,
+        "column": 0,
+        "snippet": "router.register('/registered', ['GET', 'POST'], [handler])"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /registered",
+      "method": "POST",
+      "path": "/registered",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 20,
+        "column": 0,
+        "snippet": "router.register('/registered', ['GET', 'POST'], [handler])"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /remove",
+      "method": "DELETE",
+      "path": "/remove",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 10,
+        "column": 0,
+        "snippet": "router.delete('/remove', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /replace",
+      "method": "PUT",
+      "path": "/replace",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 8,
+        "column": 0,
+        "snippet": "router.put('/replace', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /simple",
+      "method": "GET",
+      "path": "/simple",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 6,
+        "column": 0,
+        "snippet": "router.get('/simple', handler)"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /two",
+      "method": "GET",
+      "path": "/two",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/routes/app.js",
+        "line": 16,
+        "column": 0,
+        "snippet": "router.get(['/one', '/two'], handler)"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

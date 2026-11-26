@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "redirect",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/redirect"
+  },
+  "endpoints": [
+    {
+      "id": "GET /old",
+      "method": "GET",
+      "path": "/old",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/redirect/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.redirect('/old', '/new')"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

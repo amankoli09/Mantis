@@ -1,0 +1,154 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "inputs",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/inputs"
+  },
+  "endpoints": [
+    {
+      "id": "POST /body",
+      "method": "POST",
+      "path": "/body",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [
+        {
+          "name": "title",
+          "in": "body",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/inputs/app.js",
+            "line": 13,
+            "column": 16,
+            "snippet": "ctx.body.title"
+          }
+        },
+        {
+          "name": "upload",
+          "in": "body",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/inputs/app.js",
+            "line": 14,
+            "column": 15,
+            "snippet": "ctx.request.files.upload"
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/inputs/app.js",
+        "line": 12,
+        "column": 0,
+        "snippet": "router.post('/body', ctx => { const title = ctx.body.title; const file = ctx.request.files.upload; c"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /missing",
+      "method": "POST",
+      "path": "/missing",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/inputs/app.js",
+        "line": 10,
+        "column": 0,
+        "snippet": "router.post('/missing', ctx => { ctx.body = ctx.request.body.title; })"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /read/:id",
+      "method": "GET",
+      "path": "/read/:id",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "x-token",
+          "in": "header",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/inputs/app.js",
+            "line": 7,
+            "column": 16,
+            "snippet": "ctx.get('x-token')"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/inputs/app.js",
+            "line": 5,
+            "column": 10,
+            "snippet": "id"
+          }
+        },
+        {
+          "name": "term",
+          "in": "query",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/inputs/app.js",
+            "line": 6,
+            "column": 12,
+            "snippet": "ctx.query.term"
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/inputs/app.js",
+        "line": 4,
+        "column": 0,
+        "snippet": "router.get('/read/:id', ctx => { const { id } = ctx.params; const q = ctx.query.term; const token = "
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-I002",
+      "severity": "info",
+      "message": "Middleware could not be statically resolved: body parser (body parser not found before route)",
+      "file": "tests/fixtures/inputs/app.js",
+      "line": 10,
+      "column": 0
+    }
+  ]
+}

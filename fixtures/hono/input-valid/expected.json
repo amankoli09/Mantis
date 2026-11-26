@@ -1,0 +1,51 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "input-valid",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /valid",
+      "method": "GET",
+      "path": "/valid",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "query",
+          "in": "query",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/app.ts",
+            "line": 1,
+            "column": 83
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 1,
+        "column": 53
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

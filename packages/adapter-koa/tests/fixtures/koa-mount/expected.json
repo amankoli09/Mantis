@@ -1,0 +1,34 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "koa-mount",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/koa-mount"
+  },
+  "endpoints": [
+    {
+      "id": "GET /mounted",
+      "method": "GET",
+      "path": "/mounted",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/koa-mount/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/mounted', ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

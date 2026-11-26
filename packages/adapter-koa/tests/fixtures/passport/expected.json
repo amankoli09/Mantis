@@ -1,0 +1,39 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "passport",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/passport"
+  },
+  "endpoints": [
+    {
+      "id": "GET /p",
+      "method": "GET",
+      "path": "/p",
+      "auth": {
+        "type": "bearer",
+        "details": "authentication evidence: passport.authenticate",
+        "evidence": {
+          "filePath": "tests/fixtures/passport/app.js",
+          "line": 4,
+          "signal": "passport.authenticate"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/passport/app.js",
+        "line": 4,
+        "column": 0,
+        "snippet": "router.get('/p', passport.authenticate('jwt'), ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

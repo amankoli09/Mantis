@@ -1,0 +1,55 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-jwt",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /jwk/me",
+      "method": "GET",
+      "path": "/jwk/me",
+      "auth": {
+        "type": "bearer",
+        "evidence": {
+          "filePath": "<fixture>/app.ts",
+          "line": 1,
+          "column": 113,
+          "signal": "verifyWithJwk"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "verifyWithJwk",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.ts",
+            "line": 1,
+            "column": 95
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 1,
+        "column": 172
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

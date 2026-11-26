@@ -1,0 +1,1 @@
+import { Hono } from 'hono'; import { bearerAuth } from 'hono/bearer-auth'; const app = new Hono(); app.use('/tokens/*', bearerAuth({ token: 'x' })); app.get('/tokens/me', c => c.json({})); export default app;

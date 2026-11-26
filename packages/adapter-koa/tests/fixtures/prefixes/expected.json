@@ -1,0 +1,66 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "prefixes",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/prefixes"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/local/v1/late",
+      "method": "GET",
+      "path": "/api/local/v1/late",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "tests/fixtures/prefixes/app.js",
+          "line": 10
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/prefixes/app.js",
+        "line": 7,
+        "column": 0,
+        "snippet": "local.get('/late', ctx => { ctx.body = 'late'; })"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /api/users/child/profile",
+      "method": "GET",
+      "path": "/api/users/child/profile",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "tests/fixtures/prefixes/app.js",
+          "line": 9
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/prefixes/child.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "child.get('/profile', ctx => { ctx.body = 'profile'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

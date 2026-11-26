@@ -1,0 +1,1 @@
+import { Hono } from 'hono'; import { vValidator } from '@hono/valibot-validator'; const app = new Hono(); declare const schema: never; app.get('/users/:id', vValidator('param', schema), c => c.json({})); export default app;

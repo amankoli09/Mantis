@@ -1,0 +1,1 @@
+import { Hono } from 'hono'; import { basicAuth } from 'hono/basic-auth'; const app = new Hono(); app.use('/basic/*', basicAuth({ username: 'a', password: 'b' })); app.get('/basic/me', c => c.json({})); export default app;

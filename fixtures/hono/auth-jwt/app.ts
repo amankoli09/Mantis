@@ -1,0 +1,1 @@
+import { Hono } from 'hono'; import { verifyWithJwk } from 'hono/jwt'; const app = new Hono(); app.use('/jwk/*', verifyWithJwk({ jwks_uri: 'https://example.test/jwks' })); app.get('/jwk/me', c => c.json({})); export default app;

@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "querystring",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/querystring"
+  },
+  "endpoints": [
+    {
+      "id": "GET /q",
+      "method": "GET",
+      "path": "/q",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "*",
+          "in": "query",
+          "required": false,
+          "type": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "tests/fixtures/querystring/app.js",
+            "line": 3,
+            "column": 38,
+            "snippet": "ctx.querystring"
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/querystring/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get('/q', ctx => { const raw = ctx.querystring; ctx.body = raw; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

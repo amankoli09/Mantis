@@ -1,0 +1,14 @@
+import Koa from 'koa';
+import Router from '@koa/router';
+import jwt from 'koa-jwt';
+import passport from 'koa-passport';
+const app = new Koa();
+const router = new Router();
+const auth = async (ctx, next) => next();
+app.use(auth);
+router.get('/covered', ctx => { ctx.body = 'yes'; });
+router.get('/route', requireRole('admin'), ctx => { ctx.body = 'role'; });
+router.get('/passport', passport.authenticate('jwt', { session: false }), ctx => { ctx.body = 'passport'; });
+app.use(router.routes());
+app.use(jwt({ secret: 's' }).unless({ path: [/^\/public/] }));
+router.get('/after', ctx => { ctx.body = 'after'; });

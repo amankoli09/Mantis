@@ -1,0 +1,56 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "array-paths",
+    "framework": "koa",
+    "language": "javascript",
+    "root": "tests/fixtures/array-paths"
+  },
+  "endpoints": [
+    {
+      "id": "GET /one",
+      "method": "GET",
+      "path": "/one",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/array-paths/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get(['/one', '/two'], ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /two",
+      "method": "GET",
+      "path": "/two",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "tests/fixtures/array-paths/app.js",
+        "line": 3,
+        "column": 0,
+        "snippet": "router.get(['/one', '/two'], ctx => { ctx.body = 'ok'; })"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

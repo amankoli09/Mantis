@@ -1,0 +1,55 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-basic",
+    "framework": "hono",
+    "language": "javascript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /basic/me",
+      "method": "GET",
+      "path": "/basic/me",
+      "auth": {
+        "type": "custom",
+        "evidence": {
+          "filePath": "<fixture>/app.ts",
+          "line": 1,
+          "column": 118,
+          "signal": "basicAuth"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "basicAuth",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.ts",
+            "line": 1,
+            "column": 98
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 1,
+        "column": 164
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: Hono route discovery is incomplete: dynamic registrations and foreign mounts may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

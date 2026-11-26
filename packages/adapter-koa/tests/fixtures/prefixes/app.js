@@ -1,0 +1,11 @@
+import Koa from 'koa';
+import Router from '@koa/router';
+import child from './child.js';
+const app = new Koa();
+const root = new Router({ prefix: '/api' });
+const local = new Router();
+local.get('/late', ctx => { ctx.body = 'late'; });
+local.prefix('/v1');
+root.use('/users', child.routes(), child.allowedMethods());
+root.use('/local', local.routes());
+app.use(root.routes());
