@@ -11,6 +11,7 @@ const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const detectionRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/detection');
 const exportsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-exports');
 const paramsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/params/app');
+const handlerMapRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/pages-handler-map/app');
 
 it('detects Next only when its dependency and a recognised routing root are present', async () => {
   const adapter = new NextjsAdapter();
@@ -29,6 +30,12 @@ it('recognises named handler re-exports and preserves evidence from their source
 it('records dynamic route params when the handler receives promised params', async () => {
   const endpoint = (await new NextjsAdapter().scan(paramsRoot)).endpoints[0]!;
   expect(endpoint.params).toContainEqual(expect.objectContaining({ name: 'id', in: 'path' }));
+});
+
+it('recognises Pages API handler maps and records disabled body parsing', async () => {
+  const endpoints = (await new NextjsAdapter().scan(handlerMapRoot)).endpoints;
+  expect(endpoints.map(endpoint => endpoint.method)).toEqual(['GET', 'POST']);
+  expect(endpoints.every(endpoint => endpoint.description === 'Next.js API bodyParser disabled')).toBe(true);
 });
 
 describe('Next.js App Router', () => {
