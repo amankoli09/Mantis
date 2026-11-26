@@ -1,0 +1,51 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes-delete",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/routes-delete"
+  },
+  "endpoints": [
+    {
+      "id": "DELETE /users/{user_id}",
+      "method": "DELETE",
+      "path": "/users/{user_id}",
+      "description": "Handler: fixtures/fastapi/routes-delete/app.py:4:0 (delete_user)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "destructive",
+      "effectEvidence": {
+        "filePath": "fixtures/fastapi/routes-delete/app.py",
+        "line": 4,
+        "signal": "database:delete"
+      },
+      "params": [
+        {
+          "name": "user_id",
+          "in": "path",
+          "required": true,
+          "type": "int",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/routes-delete/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-delete/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

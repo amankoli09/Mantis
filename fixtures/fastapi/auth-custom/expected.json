@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-custom",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/auth-custom"
+  },
+  "endpoints": [
+    {
+      "id": "GET /account",
+      "method": "GET",
+      "path": "/account",
+      "description": "Handler: fixtures/fastapi/auth-custom/app.py:5:0 (account)",
+      "auth": {
+        "type": "custom",
+        "evidence": {
+          "filePath": "fixtures/fastapi/auth-custom/app.py",
+          "line": 4,
+          "signal": "Depends:require_login"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "require_login",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/auth-custom/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/auth-custom/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

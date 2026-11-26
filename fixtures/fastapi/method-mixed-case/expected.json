@@ -1,0 +1,54 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "method-mixed-case",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/method-mixed-case"
+  },
+  "endpoints": [
+    {
+      "id": "GET /mixed",
+      "method": "GET",
+      "path": "/mixed",
+      "description": "Handler: fixtures/fastapi/method-mixed-case/app.py:4:0 (mixed)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/method-mixed-case/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    },
+    {
+      "id": "DELETE /mixed",
+      "method": "DELETE",
+      "path": "/mixed",
+      "description": "Handler: fixtures/fastapi/method-mixed-case/app.py:4:0 (mixed)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/method-mixed-case/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,33 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes-options",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/routes-options"
+  },
+  "endpoints": [
+    {
+      "id": "OPTIONS /users",
+      "method": "OPTIONS",
+      "path": "/users",
+      "description": "Handler: fixtures/fastapi/routes-options/app.py:4:0 (options_users)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-options/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

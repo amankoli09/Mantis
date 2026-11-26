@@ -1,0 +1,33 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "prefix-root",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/prefix-root"
+  },
+  "endpoints": [
+    {
+      "id": "GET /service/health",
+      "method": "GET",
+      "path": "/service/health",
+      "description": "Handler: fixtures/fastapi/prefix-root/app.py:4:0 (health)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/prefix-root/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

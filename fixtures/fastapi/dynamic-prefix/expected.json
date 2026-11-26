@@ -1,0 +1,48 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "dynamic-prefix",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/dynamic-prefix"
+  },
+  "endpoints": [
+    {
+      "id": "GET /users",
+      "method": "GET",
+      "path": "/users",
+      "description": "Handler: fixtures/fastapi/dynamic-prefix/app.py:5:0 (users)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/fastapi/dynamic-prefix/app.py",
+          "line": 6
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/dynamic-prefix/app.py",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: include_router prefix",
+      "file": "fixtures/fastapi/dynamic-prefix/app.py",
+      "line": 6,
+      "column": 0
+    }
+  ]
+}

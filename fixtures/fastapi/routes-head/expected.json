@@ -1,0 +1,33 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "routes-head",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/routes-head"
+  },
+  "endpoints": [
+    {
+      "id": "HEAD /health",
+      "method": "HEAD",
+      "path": "/health",
+      "description": "Handler: fixtures/fastapi/routes-head/app.py:4:0 (health_head)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/routes-head/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

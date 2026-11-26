@@ -1,0 +1,51 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "effect-destructive",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/effect-destructive"
+  },
+  "endpoints": [
+    {
+      "id": "DELETE /users/{id}",
+      "method": "DELETE",
+      "path": "/users/{id}",
+      "description": "Handler: fixtures/fastapi/effect-destructive/app.py:4:0 (destroy)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "destructive",
+      "effectEvidence": {
+        "filePath": "fixtures/fastapi/effect-destructive/app.py",
+        "line": 4,
+        "signal": "database:delete"
+      },
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "int",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/effect-destructive/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/effect-destructive/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

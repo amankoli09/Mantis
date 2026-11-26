@@ -1,0 +1,46 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "input-header",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/input-header"
+  },
+  "endpoints": [
+    {
+      "id": "GET /whoami",
+      "method": "GET",
+      "path": "/whoami",
+      "description": "Handler: fixtures/fastapi/input-header/app.py:4:0 (whoami)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "x_request_id",
+          "in": "header",
+          "required": false,
+          "type": "str",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "fixtures/fastapi/input-header/app.py",
+            "line": 4,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/input-header/app.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}

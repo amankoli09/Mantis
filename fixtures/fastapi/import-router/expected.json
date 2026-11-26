@@ -1,0 +1,39 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "import-router",
+    "framework": "fastapi",
+    "language": "python",
+    "root": "fixtures/fastapi/import-router"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/v1/users",
+      "method": "GET",
+      "path": "/api/v1/users",
+      "description": "Handler: fixtures/fastapi/import-router/routers.py:4:0 (users)",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "fixtures/fastapi/import-router/app.py",
+          "line": 4
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "fixtures/fastapi/import-router/routers.py",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed",
+      "confidenceReason": null
+    }
+  ],
+  "diagnostics": []
+}
