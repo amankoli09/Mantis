@@ -1,0 +1,23 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "malformed",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": [
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"app/broken/route.ts\": Unexpected token (1:28)",
+      "file": "app/broken/route.ts",
+      "line": 1,
+      "column": 28
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+const withAuth=x=>x; export const GET=withAuth(async request=>new Response());

@@ -1,0 +1,1 @@
+export const config={matcher:['/middleware-array/:path*']}; export function middleware(){ return null }
