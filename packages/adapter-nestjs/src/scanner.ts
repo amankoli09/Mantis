@@ -52,6 +52,17 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
     catch (error) { const e = error as Error & { loc?: { line: number; column: number } }; diagnostics.push(createDiagnostic('MT-P001', { file: display, reason: e.message }, { file: display, line: e.loc?.line ?? 1, column: e.loc?.column ?? 0 })); }
   }
   const endpoints: Endpoint[] = [];
+  let globalPrefix = '';
+  let globalPrefixLocation: { filePath: string; line: number } | undefined;
+  for (const record of records) traverse(record.ast, { CallExpression(p) {
+    const callee = p.node.callee;
+    if (callee.type !== 'MemberExpression' || callee.computed || callee.property.type !== 'Identifier' || callee.property.name !== 'setGlobalPrefix') return;
+    const argument = p.node.arguments[0] as Node | undefined;
+    const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
+    if (resolved === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: argument ? record.source.slice(argument.start ?? 0, argument.end ?? 0) : 'missing global prefix' }, { ...location(record.display, p.node) }));
+    else if (globalPrefix && globalPrefix !== resolved) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: 'multiple NestJS global prefixes' }, { ...location(record.display, p.node) }));
+    else { globalPrefix = resolved; globalPrefixLocation = { filePath: record.display, line: p.node.loc?.start.line ?? 1 }; }
+  }});
   for (const record of records) traverse(record.ast, { ClassDeclaration(p) {
     const controller = p.node.decorators?.find(decorator => decoratorName(decorator.expression) === 'Controller');
     if (!controller) return;
@@ -67,8 +78,8 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
         const routePath = routeNode ? decoratorArgument(routeNode, p.scope) : '';
         const uncertain = controllerPath === undefined || routePath === undefined;
         if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
-        const endpointPath = joinPath(controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
-        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params: [], responses: [], middleware: [], provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        const endpointPath = joinPath(globalPrefix, controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
+        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth: { type: 'unknown' }, effect: 'unknown', params: [], responses: [], middleware: [], ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
       }
     }
   }});
