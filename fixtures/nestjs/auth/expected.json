@@ -1,0 +1,96 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-auth-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /account/admin",
+      "method": "GET",
+      "path": "/account/admin",
+      "auth": {
+        "type": "bearer",
+        "evidence": {
+          "filePath": "<fixture>/app.ts",
+          "line": 12,
+          "signal": "guard:JwtAuthGuard"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "JwtAuthGuard",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.ts",
+            "line": 12,
+            "column": 2
+          }
+        },
+        {
+          "name": "RoleGuard",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.ts",
+            "line": 12,
+            "column": 2
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 12,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /account/me",
+      "method": "GET",
+      "path": "/account/me",
+      "auth": {
+        "type": "bearer",
+        "evidence": {
+          "filePath": "<fixture>/app.ts",
+          "line": 9,
+          "signal": "guard:JwtAuthGuard"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [
+        {
+          "name": "JwtAuthGuard",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "<fixture>/app.ts",
+            "line": 9,
+            "column": 2
+          }
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 9,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

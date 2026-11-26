@@ -335,6 +335,25 @@ importers:
         specifier: ^7.28.0
         version: 7.28.0
 
+  packages/adapter-nestjs:
+    dependencies:
+      '@babel/parser':
+        specifier: ^7.29.9
+        version: 7.29.9
+      '@babel/traverse':
+        specifier: ^7.29.8
+        version: 7.29.8(supports-color@7.2.0)
+      '@babel/types':
+        specifier: ^7.29.8
+        version: 7.29.8
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/babel__traverse':
+        specifier: ^7.28.0
+        version: 7.28.0
+
   packages/adapter-nextjs:
     dependencies:
       '@babel/parser':
@@ -380,6 +399,9 @@ importers:
       '@mantis/adapter-fastify':
         specifier: workspace:*
         version: link:../adapter-fastify
+      '@mantis/adapter-nestjs':
+        specifier: workspace:*
+        version: link:../adapter-nestjs
       '@mantis/core':
         specifier: workspace:*
         version: link:../core

@@ -1,0 +1,152 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-method-all-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /all/item",
+      "method": "GET",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /all/item",
+      "method": "POST",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /all/item",
+      "method": "PUT",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /all/item",
+      "method": "PATCH",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /all/item",
+      "method": "DELETE",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /all/item",
+      "method": "OPTIONS",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /all/item",
+      "method": "HEAD",
+      "path": "/all/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

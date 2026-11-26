@@ -1,0 +1,50 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-input-headers-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /headers",
+      "method": "GET",
+      "path": "/headers",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "x-request-id",
+          "in": "header",
+          "required": "unknown",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/app.ts",
+            "line": 6,
+            "column": 8
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 5,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

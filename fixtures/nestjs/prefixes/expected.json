@@ -1,0 +1,44 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-prefixes-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/v1/reports/:id",
+      "method": "GET",
+      "path": "/api/v1/reports/:id",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "mountChain": [
+        {
+          "filePath": "<fixture>/app.ts",
+          "line": 12
+        }
+      ],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/app.ts",
+        "line": 6,
+        "column": 2
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

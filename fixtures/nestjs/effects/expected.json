@@ -1,0 +1,12 @@
+{
+  "modelVersion": "1.2.0",
+  "project": { "name": "nestjs-effects-fixture", "framework": "nestjs", "language": "typescript", "root": "<fixture>" },
+  "endpoints": [
+    { "id": "GET /files", "method": "GET", "path": "/files", "auth": { "type": "unknown" }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 5, "column": 2 }, "confidence": "confirmed" },
+    { "id": "POST /files", "method": "POST", "path": "/files", "auth": { "type": "unknown" }, "effect": "write", "effectEvidence": { "filePath": "<fixture>/app.ts", "line": 9, "signal": "call:create" }, "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 8, "column": 2 }, "confidence": "confirmed" },
+    { "id": "DELETE /files/:id", "method": "DELETE", "path": "/files/:id", "auth": { "type": "unknown" }, "effect": "destructive", "effectEvidence": { "filePath": "<fixture>/app.ts", "line": 12, "signal": "call:unlink" }, "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "<fixture>/app.ts", "line": 11, "column": 2 }, "confidence": "confirmed" }
+  ],
+  "diagnostics": [
+    { "code": "MT-R003", "severity": "info", "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes", "file": "<fixture>" }
+  ]
+}
