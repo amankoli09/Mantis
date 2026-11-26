@@ -31,3 +31,11 @@ describe('NestJS detection', () => {
     await expect(detectNestjs(fixture)).resolves.toBe(false);
   });
 });
+
+it('expands literal controller and method path arrays', async () => {
+  const fixture = path.resolve(__dirname, '../../../fixtures/nestjs/path-arrays');
+  const model = await new NestjsAdapter().scan(fixture);
+  expect(model.endpoints.map(endpoint => endpoint.path)).toEqual([
+    '/accounts/active', '/accounts/recent', '/users/active', '/users/recent',
+  ]);
+});

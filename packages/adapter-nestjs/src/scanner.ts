@@ -38,6 +38,19 @@ function decoratorArgument(node: Node, scope: NodePath['scope'], seen = new Set<
   if (node.type === 'Identifier' && !seen.has(node.name)) { const binding = scope.getBinding(node.name); if (!binding?.constant || !binding.path.isVariableDeclarator()) return undefined; seen.add(node.name); return binding.path.node.init ? decoratorArgument(binding.path.node.init, binding.path.scope, seen) : undefined; }
   return undefined;
 }
+function decoratorPaths(node: Node | undefined, scope: NodePath['scope']): string[] | undefined {
+  if (!node) return [''];
+  if (node.type === 'ArrayExpression') {
+    const values = node.elements.map(element => element && element.type !== 'SpreadElement' ? decoratorArgument(element, scope) : undefined);
+    return values.every((value): value is string => value !== undefined) ? values : undefined;
+  }
+  if (node.type === 'ObjectExpression') {
+    const property = node.properties.find(item => item.type === 'ObjectProperty' && !item.computed && ((item.key.type === 'Identifier' && item.key.name === 'path') || (item.key.type === 'StringLiteral' && item.key.value === 'path')));
+    return property?.type === 'ObjectProperty' ? decoratorPaths(property.value as Node, scope) : undefined;
+  }
+  const value = decoratorArgument(node, scope);
+  return value === undefined ? undefined : [value];
+}
 function inferredEffect(member: Node, ast: File, filePath: string): Pick<Endpoint, 'effect' | 'effectEvidence'> {
   // HTTP verbs are intent, not proof of an effect.  Match the other adapters'
   // conservative rule: only source-level mutation evidence raises unknown.
@@ -114,18 +127,17 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
     const guards = (decorators: Array<{ expression: Node }> | undefined) => (decorators ?? []).filter(item => decoratorName(item.expression) === 'UseGuards').flatMap(item => item.expression.type === 'CallExpression' ? item.expression.arguments : []).flatMap(item => item?.type === 'Identifier' ? [item.name] : []);
     const controllerGuards = guards(p.node.decorators ?? undefined);
     const expr = controller.expression; const raw = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
-    const controllerPath = raw ? decoratorArgument(raw, p.scope) : '';
-    if (controllerPath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(raw?.start ?? 0, raw?.end ?? 0) }, { ...location(record.display, controller) }));
+    const controllerPaths = decoratorPaths(raw, p.scope);
+    if (controllerPaths === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(raw?.start ?? 0, raw?.end ?? 0) }, { ...location(record.display, controller) }));
     for (const member of p.node.body.body) {
       if (member.type !== 'ClassMethod' && member.type !== 'ClassPrivateMethod') continue;
       for (const decorator of member.decorators ?? []) {
         const name = decoratorName(decorator.expression); const methods = name ? http.get(name) : undefined;
         if (!methods) continue;
         const expr = decorator.expression; const routeNode = expr.type === 'CallExpression' ? expr.arguments[0] as Node | undefined : undefined;
-        const routePath = routeNode ? decoratorArgument(routeNode, p.scope) : '';
-        const uncertain = controllerPath === undefined || routePath === undefined;
-        if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
-        const endpointPath = joinPath(globalPrefix, controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
+        const routePaths = decoratorPaths(routeNode, p.scope);
+        const uncertain = controllerPaths === undefined || routePaths === undefined;
+        if (routeNode && routePaths === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
         const endpointGuards = [...controllerGuards, ...guards(member.decorators ?? undefined)];
         const effect = inferredEffect(member, record.ast, record.display);
         const authGuard = endpointGuards.find(guard => /jwt|auth|passport|bearer/i.test(guard));
@@ -139,7 +151,10 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
           const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
           params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
         }
-        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, ...effect, params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        for (const controllerPath of controllerPaths ?? ['<dynamic-controller>']) for (const routePath of routePaths ?? ['<dynamic-route>']) for (const method of methods) {
+          const endpointPath = joinPath(globalPrefix, controllerPath, routePath);
+          endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, ...effect, params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        }
       }
     }
   }});
