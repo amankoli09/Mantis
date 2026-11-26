@@ -18,7 +18,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "read",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [

@@ -12,6 +12,19 @@ const detectionRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)),
 const exportsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-exports');
 const paramsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/params/app');
 const handlerMapRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/pages-handler-map/app');
+const handlerScopeRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/handler-scope');
+
+it('keeps authentication, inputs and effects within their own handler', async () => {
+  const endpoints = (await new NextjsAdapter().scan(handlerScopeRoot)).endpoints;
+  const get = endpoints.find(endpoint => endpoint.method === 'GET')!;
+  const post = endpoints.find(endpoint => endpoint.method === 'POST')!;
+  expect(get.auth.type).toBe('none');
+  expect(get.effect).toBe('unknown');
+  expect(get.requestBody).toBeUndefined();
+  expect(post.auth.evidence?.signal).toBe('getServerSession');
+  expect(post.effect).toBe('write');
+  expect(post.requestBody).toBeDefined();
+});
 
 it('detects Next only when its dependency and a recognised routing root are present', async () => {
   const adapter = new NextjsAdapter();

@@ -18,7 +18,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "read",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -39,7 +39,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "write",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -60,7 +60,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "write",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -81,7 +81,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "write",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -102,7 +102,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "destructive",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -123,7 +123,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "read",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
@@ -144,7 +144,7 @@
         "type": "none",
         "details": "no auth evidence found. A proxy or gateway may still protect it."
       },
-      "effect": "read",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],

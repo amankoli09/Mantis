@@ -23,7 +23,7 @@
           "signal": "withAuth"
         }
       },
-      "effect": "read",
+      "effect": "unknown",
       "params": [],
       "responses": [],
       "middleware": [],
