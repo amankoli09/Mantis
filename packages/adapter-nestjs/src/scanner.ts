@@ -3,7 +3,7 @@ import path from 'node:path';
 import { parse } from '@babel/parser';
 import traverseModule, { type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { File, Node } from '@babel/types';
-import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
+import { CONFIG_FILE_BYTES, createDiagnostic, generateEndpointId, readBoundedFile, sortEndpoints, type ApiModel, type Diagnostic, type Effect, type Endpoint, type HttpMethod } from '@mantis/core';
 
 type Traverse = (node: Node | Node[], options: TraverseOptions) => void;
 const traverse = (typeof traverseModule === 'function' ? traverseModule : traverseModule.default) as unknown as Traverse;
@@ -37,6 +37,22 @@ function decoratorArgument(node: Node, scope: NodePath['scope'], seen = new Set<
   if (node.type === 'BinaryExpression' && node.operator === '+') { const left = decoratorArgument(node.left, scope, new Set(seen)); const right = decoratorArgument(node.right, scope, new Set(seen)); return left === undefined || right === undefined ? undefined : left + right; }
   if (node.type === 'Identifier' && !seen.has(node.name)) { const binding = scope.getBinding(node.name); if (!binding?.constant || !binding.path.isVariableDeclarator()) return undefined; seen.add(node.name); return binding.path.node.init ? decoratorArgument(binding.path.node.init, binding.path.scope, seen) : undefined; }
   return undefined;
+}
+function inferredEffect(member: Node, ast: File, filePath: string): Pick<Endpoint, 'effect' | 'effectEvidence'> {
+  // HTTP verbs are intent, not proof of an effect.  Match the other adapters'
+  // conservative rule: only source-level mutation evidence raises unknown.
+  const baseline: Effect = 'unknown';
+  let signal: { effect: Effect; signal: string; line: number } | undefined;
+  const rank: { [key in Effect]: number } = { unknown: 0, read: 1, write: 2, destructive: 3 };
+  traverse(ast, { ClassMethod(p) { if (p.node !== member) return; p.traverse({ CallExpression(call) {
+    const callee = call.node.callee;
+    const name = callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier' ? callee.property.name : undefined;
+    if (!name) return;
+    const effect: Effect | undefined = /^(delete|del|destroy|truncate|unlink|rm|remove)$/.test(name) ? 'destructive' : /^(create|insert|update|upsert|save|writeFile|appendFile|copyFile)$/.test(name) ? 'write' : undefined;
+    if (effect && (!signal || rank[effect] > rank[signal.effect])) signal = { effect, signal: `call:${name}`, line: call.node.loc?.start.line ?? 1 };
+  }}); }});
+  const effect = signal && rank[signal.effect] >= rank[baseline] ? signal.effect : baseline;
+  return signal && effect === signal.effect ? { effect, effectEvidence: { filePath, line: signal.line, signal: signal.signal } } : { effect };
 }
 
 /** Static, source-only NestJS controller scanner. It never imports application modules. */
@@ -111,6 +127,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
         if (routeNode && routePath === undefined) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(routeNode.start ?? 0, routeNode.end ?? 0) }, { ...location(record.display, decorator) }));
         const endpointPath = joinPath(globalPrefix, controllerPath ?? '<dynamic-controller>', routePath ?? '<dynamic-route>');
         const endpointGuards = [...controllerGuards, ...guards(member.decorators ?? undefined)];
+        const effect = inferredEffect(member, record.ast, record.display);
         const authGuard = endpointGuards.find(guard => /jwt|auth|passport|bearer/i.test(guard));
         const auth = authGuard ? { type: /jwt|bearer|passport/i.test(authGuard) ? 'bearer' as const : 'custom' as const, evidence: { filePath: record.display, line: decorator.loc?.start.line ?? 1, signal: `guard:${authGuard}` } } : { type: 'unknown' as const };
         const params: Endpoint['params'] = [];
@@ -122,7 +139,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
           const resolved = argument ? decoratorArgument(argument, p.scope) : undefined;
           params.push({ name: resolved ?? parameterName!.toLowerCase(), in: input, required: 'unknown', provenance: { kind: resolved === undefined ? 'inferred' : 'literal', ...location(record.display, parameterDecorator.expression) } });
         }
-        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, effect: 'unknown', params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
+        for (const method of methods) endpoints.push({ id: generateEndpointId(method, endpointPath), method, path: endpointPath, auth, ...effect, params, responses: [], middleware: endpointGuards.map(name => ({ name, provenance: { kind: 'declared' as const, ...location(record.display, decorator) } })), ...(globalPrefixLocation ? { mountChain: [globalPrefixLocation] } : {}), provenance: { kind: uncertain ? 'unresolved' : raw || routeNode ? 'literal' : 'inferred', ...location(record.display, decorator) }, confidence: uncertain ? 'uncertain' : 'confirmed', ...(uncertain ? { confidenceReason: 'MT-R003' as const } : {}) });
       }
     }
   }});
