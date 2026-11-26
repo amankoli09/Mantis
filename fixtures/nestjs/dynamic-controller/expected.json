@@ -1,0 +1,46 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "nestjs-dynamic-controller-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /<dynamic-controller>/item",
+      "method": "GET",
+      "path": "/<dynamic-controller>/item",
+      "auth": {
+        "type": "unknown"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "unresolved",
+        "filePath": "<fixture>/app.ts",
+        "line": 6,
+        "column": 2
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R003"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: prefix",
+      "line": 4,
+      "column": 0
+    },
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
+      "file": "<fixture>"
+    }
+  ]
+}

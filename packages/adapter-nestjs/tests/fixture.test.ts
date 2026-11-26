@@ -3,7 +3,12 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { NestjsAdapter } from '../src/index.js';
 
-const fixtures = ['routes', 'prefixes', 'inputs', 'auth', 'dependency-injection', 'effects', 'malformed'];
+const fixtures = [
+  'routes', 'prefixes', 'inputs', 'auth', 'dependency-injection', 'effects', 'malformed',
+  'method-get', 'method-post', 'method-put', 'method-patch', 'method-delete', 'method-head', 'method-options', 'method-all',
+  'controller-root', 'controller-constant', 'route-constant', 'input-query', 'input-param', 'input-body', 'input-headers',
+  'guard-custom', 'path-empty', 'dynamic-route', 'dynamic-controller', 'template-route', 'controller-no-path',
+];
 describe.each(fixtures)('NestJS fixture %s', name => it('matches its scanner-generated strict golden', async () => {
   const fixture = path.resolve(__dirname, '../../../fixtures/nestjs', name);
   const model = await new NestjsAdapter().scan(fixture);
