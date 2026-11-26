@@ -9,12 +9,20 @@ const inputsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const authRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/auth/app');
 const effectsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/effects/app');
 const detectionRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/detection');
+const exportsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../fixtures/nextjs/app-router-exports');
 
 it('detects Next only when its dependency and a recognised routing root are present', async () => {
   const adapter = new NextjsAdapter();
   await expect(adapter.detect(path.join(detectionRoot, 'valid'))).resolves.toBe(true);
   await expect(adapter.detect(path.join(detectionRoot, 'no-next'))).resolves.toBe(false);
   await expect(adapter.detect(path.join(detectionRoot, 'no-root'))).resolves.toBe(false);
+});
+
+it('recognises named handler re-exports and preserves evidence from their source', async () => {
+  const endpoints = (await new NextjsAdapter().scan(exportsRoot)).endpoints;
+  expect(endpoints.map(endpoint => endpoint.method)).toEqual(['GET', 'POST']);
+  expect(endpoints[0]?.requestBody).toBeDefined();
+  expect(endpoints[1]?.auth.details).toContain('withAuth');
 });
 
 describe('Next.js App Router', () => {
