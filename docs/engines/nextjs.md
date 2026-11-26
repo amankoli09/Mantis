@@ -3,7 +3,7 @@
 - [x] DETECTION: dependency and recognised routing roots
 - [x] APP ROUTER ROUTES: handler exports, methods, re-exports, wrappers, and metadata
 - [x] PREFIXES AND PATH RULES: segments, groups, private folders, parallel/intercepting diagnostics, conflicts, and next.config
-- [ ] PAGES ROUTER API ROUTES: filesystem paths, method forms, bodyParser config, and unknown methods
+- [x] PAGES ROUTER API ROUTES: filesystem paths, method forms, bodyParser config, and unknown methods
 - [ ] INPUTS: App Router and Pages Router bodies, query, headers, cookies, params, and validation
 - [ ] AUTH: middleware/proxy matcher scope, NextAuth/Auth.js, Clerk, Supabase, redirects, sessions, and wrappers
 - [ ] EFFECTS: destructive/write/read detection with Express/Fastify-equivalent evidence
