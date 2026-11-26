@@ -1,0 +1,1 @@
+export async function GET(request){request.headers.get('x-token');return new Response();}

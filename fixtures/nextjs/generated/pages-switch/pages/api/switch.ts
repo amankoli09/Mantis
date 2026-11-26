@@ -1,0 +1,1 @@
+export default function handler(req,res){switch(req.method){case 'PUT': return res.end();case 'DELETE':return res.end()}}

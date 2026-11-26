@@ -1,0 +1,58 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "headers",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /headers",
+      "method": "GET",
+      "path": "/headers",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "x-token",
+          "in": "header",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "app/headers/route.ts",
+            "line": 1,
+            "column": 35
+          }
+        },
+        {
+          "name": "*",
+          "in": "header",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "app/headers/route.ts",
+            "line": 1,
+            "column": 35
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/headers/route.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

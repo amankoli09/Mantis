@@ -1,0 +1,44 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "conflict",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /conflict",
+      "method": "GET",
+      "path": "/conflict",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/conflict/route.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-R005",
+      "severity": "warning",
+      "message": "Fastify route declaration uses unsupported feature: page.tsx and route.ts conflict at the same route segment",
+      "file": "app/conflict/route.ts",
+      "line": 1,
+      "column": 0
+    }
+  ]
+}

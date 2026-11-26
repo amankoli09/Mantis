@@ -1,0 +1,47 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "search-params",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /search-params",
+      "method": "GET",
+      "path": "/search-params",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "app/search-params/route.ts",
+            "line": 1,
+            "column": 35
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/search-params/route.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,45 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "request-json",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /request-json",
+      "method": "GET",
+      "path": "/request-json",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "requestBody": {
+        "contentType": "application/json",
+        "required": false,
+        "provenance": {
+          "kind": "inferred",
+          "filePath": "app/request-json/route.ts",
+          "line": 1,
+          "column": 0
+        }
+      },
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/request-json/route.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

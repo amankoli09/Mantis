@@ -1,0 +1,47 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "catchall",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /files/:slug*",
+      "method": "GET",
+      "path": "/files/:slug*",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "slug",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "resolved",
+            "filePath": "app/files/[...slug]/route.ts",
+            "line": 1,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/files/[...slug]/route.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

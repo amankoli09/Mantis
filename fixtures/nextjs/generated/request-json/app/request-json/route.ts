@@ -1,0 +1,1 @@
+export async function GET(request){await request.json();return new Response();}

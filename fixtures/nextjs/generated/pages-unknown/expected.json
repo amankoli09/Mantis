@@ -1,0 +1,162 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "pages-unknown",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/unknown",
+      "method": "GET",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "POST /api/unknown",
+      "method": "POST",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "PUT /api/unknown",
+      "method": "PUT",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "PATCH /api/unknown",
+      "method": "PATCH",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "DELETE /api/unknown",
+      "method": "DELETE",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "OPTIONS /api/unknown",
+      "method": "OPTIONS",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    },
+    {
+      "id": "HEAD /api/unknown",
+      "method": "HEAD",
+      "path": "/api/unknown",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "pages/api/unknown.ts",
+        "line": 1,
+        "column": 0
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-I001"
+    }
+  ],
+  "diagnostics": []
+}

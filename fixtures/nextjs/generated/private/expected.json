@@ -1,0 +1,14 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "private",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": []
+}

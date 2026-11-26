@@ -1,0 +1,41 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "wrapped",
+    "framework": "nextjs",
+    "language": "typescript",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "metadata": {
+    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /wrapped",
+      "method": "GET",
+      "path": "/wrapped",
+      "auth": {
+        "type": "cookie",
+        "details": "auth evidence: withAuth",
+        "evidence": {
+          "filePath": "app/wrapped/route.ts",
+          "line": 1,
+          "signal": "withAuth"
+        }
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "app/wrapped/route.ts",
+        "line": 1,
+        "column": 21
+      },
+      "confidence": "confirmed",
+      "description": "Wrapper: withAuth"
+    }
+  ],
+  "diagnostics": []
+}
