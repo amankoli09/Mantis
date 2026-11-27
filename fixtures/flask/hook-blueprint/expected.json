@@ -1,0 +1,37 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "hook-blueprint",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /secret",
+      "method": "GET",
+      "path": "/secret",
+      "auth": {
+        "type": "custom",
+        "details": "bp before_request auth evidence",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 3,
+          "signal": "hook returns 401/403"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 5,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

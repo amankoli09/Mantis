@@ -1,0 +1,37 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-login",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /private",
+      "method": "GET",
+      "path": "/private",
+      "auth": {
+        "type": "cookie",
+        "details": "@app.get('/private')\n@login_required\ndef private",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 4,
+          "signal": "route decorator"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 4,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

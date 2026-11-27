@@ -1,0 +1,41 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "malformed",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /bad",
+      "method": "GET",
+      "path": "/bad",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 3,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"../../<fixture>/app.py\": syntax error",
+      "file": "../../<fixture>/app.py",
+      "line": 3,
+      "column": 1
+    }
+  ]
+}

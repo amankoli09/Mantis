@@ -1,0 +1,37 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "auth-httpauth",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /admin",
+      "method": "GET",
+      "path": "/admin",
+      "auth": {
+        "type": "bearer",
+        "details": "@app.get('/admin')\n@auth.login_required(role='admin')\ndef admin",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 4,
+          "signal": "route decorator"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 4,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

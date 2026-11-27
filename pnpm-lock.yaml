@@ -303,6 +303,15 @@ importers:
         specifier: ^7.28.0
         version: 7.28.0
 
+  packages/adapter-flask:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
+
   packages/adapter-hono:
     dependencies:
       '@babel/parser':

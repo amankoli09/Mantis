@@ -1,0 +1,19 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "dynamic-path",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: PATH",
+      "file": "../../<fixture>/app.py",
+      "line": 4
+    }
+  ]
+}
