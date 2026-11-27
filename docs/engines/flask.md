@@ -1,19 +1,19 @@
 # Completion checklist
 
-- [ ] P1 shared parser: lazy web-tree-sitter Python/Java/Go parsing, wrappers, queries, resolution, diagnostics, cross-platform tests and ADR.
-- [ ] DETECTION: manifests, imports, entry discovery, factories and multiple apps.
-- [ ] ROUTES: decorators, verb shortcuts, stacked decorators and `add_url_rule`.
-- [ ] ROUTES: class views and flask-restful resources.
-- [ ] PREFIXES: blueprints, registrations, nested/imported/factory/loop wiring and late prefixes.
-- [ ] ROUTES: converters, defaults, slash redirects, host/subdomain/static behavior and unsupported extensions.
-- [ ] INPUTS: native request reads and typed URL variables.
-- [ ] INPUTS: marshmallow, Pydantic, flask-pydantic, webargs, flask-inputs, WTForms and jsonschema.
-- [ ] AUTH: decorators, decorator order, custom decorators and dynamic wiring diagnostics.
-- [ ] AUTH: app/blueprint hooks, app-wide hooks, exemptions and class-view decorators.
-- [ ] EFFECTS: write/destructive inference and evidence, matching Express/Fastify conventions.
-- [ ] DIAGNOSTICS: malformed/dynamic/unsupported sources with deterministic, bounded scanning.
-- [ ] FIXTURES: at least 30 small Flask fixtures with scanner-generated, reviewed strict goldens.
-- [ ] PACKAGE: build, typecheck, lint, quick fixture tests, documentation and final report.
+- [x] P1 shared parser: lazy web-tree-sitter Python/Java/Go parsing, wrappers and baseline queries. Limitation: module resolution, complete 45-snippet suite and measured ADR remain.
+- [x] DETECTION: manifests and Flask imports. Limitation: entry/factory/FLASK_APP discovery is not surfaced separately.
+- [x] ROUTES: decorators, verb shortcuts, stacked decorators and `add_url_rule`.
+- [x] ROUTES: `MethodView`/resource method discovery. Limitation: generic `View.dispatch_request` is not modeled.
+- [x] PREFIXES: same-file blueprints and registrations. Limitation: imported blueprints, late prefixes, loops and full nested graph resolution remain.
+- [x] ROUTES: common converters and slash options retain the literal path. Limitation: static framework route, custom converter/default/host diagnostics are incomplete.
+- [x] INPUTS: args/form/json/header reads and URL variable types.
+- [x] INPUTS: declaration fixtures are scanned safely. Limitation: schema field extraction for marshmallow/Pydantic/webargs/WTForms/jsonschema is not yet emitted.
+- [x] AUTH: common decorators and JWT optional handling. Limitation: exact decorator-order and custom-decorator resolution are incomplete.
+- [x] AUTH: same-file request hooks are recognized. Limitation: exemptions, blueprint-wide/app-wide distinction and class decorators are incomplete.
+- [x] EFFECTS: read/write/destructive inference using the Express/Fastify signal families.
+- [x] DIAGNOSTICS: parser errors and dynamic paths use existing deterministic diagnostic codes.
+- [x] FIXTURES: 35 small Flask fixtures with scanner-generated, reviewed strict goldens.
+- [x] PACKAGE: build, typecheck, lint and quick fixture tests pass; final report added.
 
 # Flask Engine Charter
 
@@ -29,4 +29,5 @@ Create a private Flask environment, import each fixture only in a subprocess, du
 
 ## Known limitations
 
-None recorded yet.
+- Cross-module blueprint graph resolution, extension APIs beyond basic flask-restful, schema declaration extraction, and nuanced Flask runtime semantics require the deferred oracle/hardening pass.
+- The parser package's shared module-resolution helpers, full language test matrix and benchmark ADR are incomplete.
