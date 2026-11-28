@@ -20,7 +20,7 @@
 - [x] SAFETY: Kotlin diagnostic, malformed Java (`MT-P001`), and no code execution — Java is parsed through the shared WASM parser, malformed files diagnose `MT-P001`, Kotlin gets a non-fatal unsupported-source diagnostic, and scanner execution only reads files.
 - [x] FIXTURES: at least 30 small fixture apps with reviewed strict `expected.json` goldens — 34 small apps are scanner-generated and enforced with `toStrictEqual`.
 - [x] DOCUMENTATION: supported patterns, PathPattern vs Ant semantics, and limitations
-- [ ] FINAL REPORT and `~/mantis-loop/SPRING_DONE`
+- [x] FINAL REPORT and `~/mantis-loop/SPRING_DONE`
 
 The implementation notes and fixture inventory will be maintained here as each
 checklist item is completed.
