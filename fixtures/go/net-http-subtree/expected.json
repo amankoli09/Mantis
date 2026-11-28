@@ -1,0 +1,165 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/net-http-subtree"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api",
+      "method": "GET",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "POST /api",
+      "method": "POST",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "PUT /api",
+      "method": "PUT",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "PATCH /api",
+      "method": "PATCH",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "DELETE /api",
+      "method": "DELETE",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "OPTIONS /api",
+      "method": "OPTIONS",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "HEAD /api",
+      "method": "HEAD",
+      "path": "/api/",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "/api/"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    }
+  ],
+  "diagnostics": []
+}

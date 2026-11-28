@@ -1,0 +1,10 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/dynamic-route"
+  },
+  "endpoints": [],
+  "diagnostics": []
+}

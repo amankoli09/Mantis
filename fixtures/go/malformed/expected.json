@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/malformed"
+  },
+  "endpoints": [
+    {
+      "id": "GET /broken",
+      "method": "GET",
+      "path": "/broken",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 6,
+        "column": 0,
+        "snippet": "GET /broken"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

@@ -11,7 +11,9 @@ const normalize = (model: unknown) => JSON.parse(JSON.stringify(model).replaceAl
 describe('Go fixture goldens', () => {
   it('matches every scanner-generated, reviewed expected.json', async () => {
     const adapter = new GoAdapter();
-    for (const name of (await readdir(fixtures)).sort()) {
+    const names = (await readdir(fixtures)).sort();
+    expect(names.length).toBeGreaterThanOrEqual(30);
+    for (const name of names) {
       try {
         const fixture = path.join(fixtures, name);
         const expected = JSON.parse(await readFile(path.join(fixture, 'expected.json'), 'utf8'));

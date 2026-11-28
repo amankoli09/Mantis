@@ -1,0 +1,158 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/echo-any"
+  },
+  "endpoints": [
+    {
+      "id": "GET /anything",
+      "method": "GET",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "GET /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /anything",
+      "method": "POST",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "POST /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /anything",
+      "method": "PUT",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "PUT /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /anything",
+      "method": "PATCH",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "PATCH /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /anything",
+      "method": "DELETE",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "DELETE /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /anything",
+      "method": "OPTIONS",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "OPTIONS /anything"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /anything",
+      "method": "HEAD",
+      "path": "/anything",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "HEAD /anything"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

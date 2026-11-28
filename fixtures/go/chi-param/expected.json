@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/chi-param"
+  },
+  "endpoints": [
+    {
+      "id": "GET /items/{id:[0-9]+}",
+      "method": "GET",
+      "path": "/items/{id:[0-9]+}",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "GET /items/{id:[0-9]+}"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

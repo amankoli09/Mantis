@@ -1,0 +1,165 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/net-http-host"
+  },
+  "endpoints": [
+    {
+      "id": "GET /example.com/hosted",
+      "method": "GET",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "POST /example.com/hosted",
+      "method": "POST",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "PUT /example.com/hosted",
+      "method": "PUT",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "PATCH /example.com/hosted",
+      "method": "PATCH",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "DELETE /example.com/hosted",
+      "method": "DELETE",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "OPTIONS /example.com/hosted",
+      "method": "OPTIONS",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    },
+    {
+      "id": "HEAD /example.com/hosted",
+      "method": "HEAD",
+      "path": "example.com/hosted",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "example.com/hosted"
+      },
+      "confidence": "uncertain",
+      "confidenceReason": "MT-R005"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/net-http-factory"
+  },
+  "endpoints": [
+    {
+      "id": "GET /factory",
+      "method": "GET",
+      "path": "/factory",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "GET /factory"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
