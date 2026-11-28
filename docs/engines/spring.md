@@ -4,7 +4,7 @@
 
 - [x] Parser prerequisite (`@mantis/parser-wasm`, Java grammar) — restored from the shared parser foundation; parser tests pass.
 - [x] DETECTION: Maven, Gradle, source/layout, and multi-module discovery — Maven/Gradle manifests and annotated source are recognized; source walking covers nested modules.
-- [ ] ROUTES: controller stereotypes and all mapping methods/path composition
+- [x] ROUTES: controller stereotypes and all mapping methods/path composition — `@Controller`/`@RestController`, class prefixes, `@RequestMapping`, and GET/POST/PUT/PATCH/DELETE/OPTIONS/HEAD mappings.
 - [ ] ROUTES: mapping conditions, path patterns, and controller variants
 - [ ] ROUTES: interfaces, inheritance, and composed meta-annotations
 - [ ] PREFIXES: application config, profiles, placeholders, and ports

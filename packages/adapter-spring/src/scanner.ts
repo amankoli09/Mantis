@@ -40,7 +40,9 @@ function params(signature: string, file: string, line: number): Endpoint['params
   for (let index = 0; index <= signature.length; index++) { const char = signature[index]; if (char === '(' || char === '<') depth++; else if (char === ')' || char === '>') depth--; else if ((char === ',' && depth === 0) || index === signature.length) { pieces.push(signature.slice(start, index).trim()); start = index + 1; } }
   for (const item of pieces.filter(Boolean)) {
     const name = item.match(/([A-Za-z_]\w*)\s*$/)?.[1]; if (!name) continue;
-    const type = item.match(/(?:final\s+)?([\w<>?, .]+)\s+\w+$/)?.[1]?.trim();
+    // Remove parameter annotations before preserving the declared Java type.
+    const declared = item.replace(/@[A-Za-z_]\w*(?:\s*\([^)]*\))?\s*/g, '').replace(/\bfinal\s+/g, '').trim();
+    const type = declared.match(/([\w<>?, .\[\]]+)\s+\w+$/)?.[1]?.trim();
     const ann = item.match(/@(PathVariable|RequestParam|RequestHeader|CookieValue|RequestBody|ModelAttribute|RequestPart|MatrixVariable)\s*(?:\(([^)]*)\))?/);
     if (!ann) { if (type === 'Pageable') out.push(...['page', 'size', 'sort'].map(n => ({ name: n, in: 'query' as const, required: false, provenance: { kind: 'inferred' as const, filePath: file, line, column: 0 } }))); continue; }
     const kind = ann[1]!; const args = ann[2] ?? ''; const wire = clean(args.match(/(?:name|value)\s*=\s*(['"][^'"]+['"])/)?.[1] ?? name);

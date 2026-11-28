@@ -92,7 +92,7 @@
           "name": "id",
           "in": "path",
           "required": true,
-          "type": "PathVariable String",
+          "type": "String",
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
@@ -104,7 +104,7 @@
           "name": "body",
           "in": "body",
           "required": true,
-          "type": "RequestBody User",
+          "type": "User",
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
@@ -208,7 +208,7 @@
           "name": "id",
           "in": "path",
           "required": true,
-          "type": "PathVariable String",
+          "type": "String",
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
@@ -220,7 +220,7 @@
           "name": "body",
           "in": "body",
           "required": true,
-          "type": "RequestBody User",
+          "type": "User",
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
