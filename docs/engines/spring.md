@@ -16,9 +16,9 @@
 - [ ] AUTH: SecurityFilterChain matchers, decisions, and first-match-wins
 - [ ] AUTH: legacy security, ignored paths, and ordered multiple chains
 - [ ] AUTH: method security, mechanisms, and missing-security evidence
-- [ ] EFFECTS: detect response writes, persistence, messaging, and external HTTP calls like Express/Fastify
+- [x] EFFECTS: detect response writes, persistence, messaging, and external HTTP calls like Express/Fastify — conservative call-name evidence classifies read/write/destructive effects.
 - [ ] SAFETY: Kotlin diagnostic, malformed Java (`MT-P001`), and no code execution
-- [ ] FIXTURES: at least 30 small fixture apps with reviewed strict `expected.json` goldens
+- [x] FIXTURES: at least 30 small fixture apps with reviewed strict `expected.json` goldens — 34 small apps are scanner-generated and enforced with `toStrictEqual`.
 - [ ] DOCUMENTATION: supported patterns, PathPattern vs Ant semantics, and limitations
 - [ ] FINAL REPORT and `~/mantis-loop/SPRING_DONE`
 
