@@ -3,7 +3,7 @@
 ## Completion checklist
 
 - [x] Parser prerequisite (`@mantis/parser-wasm`, Java grammar) — restored from the shared parser foundation; parser tests pass.
-- [ ] DETECTION: Maven, Gradle, source/layout, and multi-module discovery
+- [x] DETECTION: Maven, Gradle, source/layout, and multi-module discovery — Maven/Gradle manifests and annotated source are recognized; source walking covers nested modules.
 - [ ] ROUTES: controller stereotypes and all mapping methods/path composition
 - [ ] ROUTES: mapping conditions, path patterns, and controller variants
 - [ ] ROUTES: interfaces, inheritance, and composed meta-annotations
