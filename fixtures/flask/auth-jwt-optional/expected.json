@@ -13,7 +13,12 @@
       "path": "/maybe",
       "auth": {
         "type": "none",
-        "details": "no auth evidence found. A proxy or gateway may still protect it."
+        "details": "jwt_required(optional=True) does not enforce authentication. A proxy or gateway may still protect it.",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 5,
+          "signal": "route decorator (optional=True)"
+        }
       },
       "effect": "read",
       "params": [],

@@ -69,7 +69,7 @@
           "name": "choice",
           "in": "path",
           "required": true,
-          "type": "unknown",
+          "type": "string",
           "provenance": {
             "kind": "inferred",
             "filePath": "../../<fixture>/app.py",

@@ -13,10 +13,10 @@
       "path": "/private",
       "auth": {
         "type": "cookie",
-        "details": "@app.get('/private')\n@login_required\ndef private",
+        "details": "Flask-Login @login_required",
         "evidence": {
           "filePath": "../../<fixture>/app.py",
-          "line": 4,
+          "line": 5,
           "signal": "route decorator"
         }
       },

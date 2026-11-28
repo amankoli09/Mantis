@@ -8,12 +8,12 @@
   },
   "endpoints": [
     {
-      "id": "GET /secret",
+      "id": "GET /api/secret",
       "method": "GET",
-      "path": "/secret",
+      "path": "/api/secret",
       "auth": {
         "type": "custom",
-        "details": "bp before_request auth evidence",
+        "details": "bp before_request hook returns 401/403",
         "evidence": {
           "filePath": "../../<fixture>/app.py",
           "line": 3,

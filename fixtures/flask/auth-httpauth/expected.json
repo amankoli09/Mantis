@@ -13,10 +13,10 @@
       "path": "/admin",
       "auth": {
         "type": "bearer",
-        "details": "@app.get('/admin')\n@auth.login_required(role='admin')\ndef admin",
+        "details": "Flask-HTTPAuth login_required (role=admin)",
         "evidence": {
           "filePath": "../../<fixture>/app.py",
-          "line": 4,
+          "line": 5,
           "signal": "route decorator"
         }
       },

@@ -13,10 +13,10 @@
       "path": "/token",
       "auth": {
         "type": "bearer",
-        "details": "@app.get('/token')\n@token_required\ndef token",
+        "details": "@token_required",
         "evidence": {
           "filePath": "../../<fixture>/app.py",
-          "line": 6,
+          "line": 7,
           "signal": "route decorator"
         }
       },

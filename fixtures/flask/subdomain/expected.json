@@ -28,5 +28,13 @@
       "confidence": "confirmed"
     }
   ],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: subdomain on /host",
+      "file": "../../<fixture>/app.py",
+      "line": 3
+    }
+  ]
 }

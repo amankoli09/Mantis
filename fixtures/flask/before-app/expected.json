@@ -13,7 +13,7 @@
       "path": "/all",
       "auth": {
         "type": "custom",
-        "details": "app before_request auth evidence",
+        "details": "app before_request hook returns 401/403",
         "evidence": {
           "filePath": "../../<fixture>/app.py",
           "line": 3,
