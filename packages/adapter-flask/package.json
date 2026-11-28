@@ -1,0 +1,7 @@
+{
+  "name": "@mantis/adapter-flask", "version": "0.2.0-alpha.0", "private": true, "type": "module",
+  "main": "./dist/index.cjs", "module": "./dist/index.js", "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } } },
+  "files": ["dist"], "dependencies": { "@mantis/core": "workspace:*", "@mantis/parser-wasm": "workspace:*" },
+  "scripts": { "build": "tsup", "typecheck": "tsc --noEmit", "test": "vitest run", "fixtures:generate": "tsx tests/generate-fixtures.mts", "lint": "eslint src tests" }
+}

@@ -1,0 +1,45 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "pydantic",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /pets",
+      "method": "POST",
+      "path": "/pets",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "name",
+          "in": "body",
+          "required": true,
+          "type": "string",
+          "provenance": {
+            "kind": "declared",
+            "filePath": "../../<fixture>/app.py",
+            "line": 5,
+            "column": 1
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 5,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

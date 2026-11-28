@@ -303,6 +303,15 @@ importers:
         specifier: ^7.28.0
         version: 7.28.0
 
+  packages/adapter-flask:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
+
   packages/adapter-hono:
     dependencies:
       '@babel/parser':
@@ -402,9 +411,6 @@ importers:
       '@mantis/adapter-express':
         specifier: workspace:*
         version: link:../adapter-express
-      '@mantis/adapter-fastapi':
-        specifier: workspace:*
-        version: link:../adapter-fastapi
       '@mantis/adapter-fastify':
         specifier: workspace:*
         version: link:../adapter-fastify
@@ -436,6 +442,16 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+
+  packages/parser-wasm:
+    dependencies:
+      web-tree-sitter:
+        specifier: ^0.25.10
+        version: 0.25.10
+    devDependencies:
+      tree-sitter-wasms:
+        specifier: 0.1.13
+        version: 0.1.13
 
   packages/runner:
     dependencies:
@@ -2674,6 +2690,9 @@ packages:
     resolution: {integrity: sha512-L0Orpi8qGpRG//Nd+H90vFB+3iHnue1zSSGmNOOCh1GLJ7rUKVwV2HvijphGQS2UmhUZewS9VgvxYIdgr+fG1A==}
     hasBin: true
 
+  tree-sitter-wasms@0.1.13:
+    resolution: {integrity: sha512-wT+cR6DwaIz80/vho3AvSF0N4txuNx/5bcRKoXouOfClpxh/qqrF4URNLQXbbt8MaAxeksZcZd1j8gcGjc+QxQ==}
+
   ts-api-utils@2.5.0:
     resolution: {integrity: sha512-OJ/ibxhPlqrMM0UiNHJ/0CKQkoKF243/AEmplt3qpRgkW8VG7IfOS41h7V8TjITqdByHzrjcS/2si+y4lIh8NA==}
     engines: {node: '>=18.12'}
@@ -2834,6 +2853,14 @@ packages:
   w3c-xmlserializer@5.0.0:
     resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
     engines: {node: '>=18'}
+
+  web-tree-sitter@0.25.10:
+    resolution: {integrity: sha512-Y09sF44/13XvgVKgO2cNDw5rGk6s26MgoZPXLESvMXeefBf7i6/73eFurre0IsTW6E14Y0ArIzhUMmjoc7xyzA==}
+    peerDependencies:
+      '@types/emscripten': ^1.40.0
+    peerDependenciesMeta:
+      '@types/emscripten':
+        optional: true
 
   webidl-conversions@7.0.0:
     resolution: {integrity: sha512-VwddBukDzu71offAQR975unBIGqfKZpM+8ZX6ySk8nYhVoo5CYaZyzt3YBvYtRtO+aoGlqxPg/B87NGVZ/fu6g==}
@@ -4985,6 +5012,8 @@ snapshots:
 
   tree-kill@1.2.2: {}
 
+  tree-sitter-wasms@0.1.13: {}
+
   ts-api-utils@2.5.0(typescript@5.9.3):
     dependencies:
       typescript: 5.9.3
@@ -5147,6 +5176,8 @@ snapshots:
   w3c-xmlserializer@5.0.0:
     dependencies:
       xml-name-validator: 5.0.0
+
+  web-tree-sitter@0.25.10: {}
 
   webidl-conversions@7.0.0: {}
 

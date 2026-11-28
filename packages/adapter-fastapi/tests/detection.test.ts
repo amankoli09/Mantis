@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { FastApiAdapter } from '../src/index.js';
 import { detectFastApi, discoverFastApiEntries } from '../src/detection.js';
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const detectionFixture = path.resolve(__dirname, '../../../fixtures/fastapi/detection');
+
 describe('FastAPI detection', () => {
   it('detects a FastAPI fixture', async () => {
-    const root = path.resolve('../..', 'fixtures/fastapi/detection');
-    expect(await new FastApiAdapter().detect(root)).toBe(true);
+    expect(await new FastApiAdapter().detect(detectionFixture)).toBe(true);
   });
 
   it('detects FastAPI from requirements.txt', async () => {
-    const root = path.resolve('../..', 'fixtures/fastapi/detection');
-    expect(await detectFastApi(root)).toBe(true);
+    expect(await detectFastApi(detectionFixture)).toBe(true);
   });
 
   it('returns false for empty or unrelated directories', async () => {
-    const root = path.resolve('../core');
+    const root = path.resolve(__dirname, '../../core');
     expect(await detectFastApi(root)).toBe(false);
   });
 

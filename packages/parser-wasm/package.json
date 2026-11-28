@@ -1,0 +1,14 @@
+{
+  "name": "@mantis/parser-wasm",
+  "version": "0.2.0-alpha.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": { ".": { "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" }, "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" } } },
+  "files": ["dist"],
+  "dependencies": { "web-tree-sitter": "^0.25.10" },
+  "devDependencies": { "tree-sitter-wasms": "0.1.13" },
+  "scripts": { "build": "pnpm run copy:wasm && tsup && mkdir -p dist/wasm && cp src/wasm/*.wasm dist/wasm/", "copy:wasm": "mkdir -p src/wasm && cp node_modules/tree-sitter-wasms/out/tree-sitter-{python,java,go}.wasm src/wasm/", "typecheck": "tsc --noEmit", "test": "vitest run", "lint": "eslint src tests" }
+}

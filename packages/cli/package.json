@@ -73,7 +73,6 @@
   "devDependencies": {
     "@mantis/adapter-nestjs": "workspace:*",
     "@mantis/adapter-fastify": "workspace:*",
-    "@mantis/adapter-fastapi": "workspace:*",
     "@mantis/adapter-express": "workspace:*",
     "@mantis/core": "workspace:*",
     "@mantis/runner": "workspace:*"

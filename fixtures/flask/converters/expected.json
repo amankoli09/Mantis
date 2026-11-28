@@ -1,0 +1,93 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "converters",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /x/<int:id>/<uuid:u>/<path:p>/<float:x>/<any(a,b):choice>",
+      "method": "GET",
+      "path": "/x/<int:id>/<uuid:u>/<path:p>/<float:x>/<any(a,b):choice>",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "integer",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "../../<fixture>/app.py",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "name": "u",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "../../<fixture>/app.py",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "name": "p",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "../../<fixture>/app.py",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "name": "x",
+          "in": "path",
+          "required": true,
+          "type": "number",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "../../<fixture>/app.py",
+            "line": 3,
+            "column": 1
+          }
+        },
+        {
+          "name": "choice",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "../../<fixture>/app.py",
+            "line": 3,
+            "column": 1
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 3,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
