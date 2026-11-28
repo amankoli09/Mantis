@@ -15,13 +15,25 @@
         "details": "no auth evidence found; A proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "body",
+          "in": "body",
+          "required": "unknown",
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "main.go",
+            "line": 16,
+            "column": 0
+          }
+        }
+      ],
       "middleware": [],
       "responses": [],
       "provenance": {
         "kind": "literal",
         "filePath": "main.go",
-        "line": 11,
+        "line": 16,
         "column": 0,
         "snippet": "POST /items"
       },

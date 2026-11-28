@@ -20,7 +20,7 @@ async function sources(root: string, relative = ''): Promise<string[]> {
 
 function lineOf(source: string, index: number): number { return source.slice(0, index).split('\n').length; }
 
-function handlerMethods(source: string, handler: string): HttpMethod[] | undefined {
+function handlerBody(source: string, handler: string): string | undefined {
   const declaration = new RegExp(`func\\s+(?:\\([^)]*\\)\\s*)?${handler}\\s*\\(`).exec(source);
   if (!declaration || declaration.index === undefined) return undefined;
   const open = source.indexOf('{', declaration.index);
@@ -30,7 +30,11 @@ function handlerMethods(source: string, handler: string): HttpMethod[] | undefin
     if (source[end] === '{') depth++;
     else if (source[end] === '}' && --depth === 0) break;
   }
-  const body = source.slice(open + 1, end);
+  return source.slice(open + 1, end);
+}
+
+function handlerMethods(source: string, handler: string): HttpMethod[] | undefined {
+  const body = handlerBody(source, handler) ?? '';
   const found = [...body.matchAll(/http\.Method(Get|Post|Put|Patch|Delete|Options|Head)/g)]
     .map((match) => match[1]!.toUpperCase() as HttpMethod);
   return found.length ? [...new Set(found)] : undefined;
@@ -45,9 +49,25 @@ function pattern(raw: string, source: string, handler: string): { path: string; 
 
 function endpoint(file: string, source: string, index: number, rawPath: string, handler: string): Endpoint[] {
   const route = pattern(rawPath, source, handler);
+  const path = route.path.replace(/^\w+\s+/, '');
+  const body = handlerBody(source, handler) ?? '';
+  const params: Endpoint['params'] = [];
+  for (const match of path.matchAll(/\{([A-Za-z_]\w*)(?::[^}]+)?\}|:([A-Za-z_]\w*)/g)) {
+    const name = match[1] ?? match[2]!;
+    params.push({ name, in: 'path', required: true, type: 'string', provenance: { kind: 'literal', filePath: file, line: lineOf(source, index), column: 0 } });
+  }
+  for (const match of body.matchAll(/(?:URL\.Query\(\)\.Get|QueryParam|Query)\(\s*"([^"]+)"/g)) {
+    params.push({ name: match[1]!, in: 'query', required: 'unknown', provenance: { kind: 'inferred', filePath: file, line: lineOf(source, index), column: 0 } });
+  }
+  for (const match of body.matchAll(/(?:Header\.Get|GetHeader)\(\s*"([^"]+)"/g)) {
+    params.push({ name: match[1]!, in: 'header', required: 'unknown', provenance: { kind: 'inferred', filePath: file, line: lineOf(source, index), column: 0 } });
+  }
+  if (/json\.NewDecoder\s*\([^)]*\.Body\)\.Decode|(?:Should)?BindJSON\s*\(/.test(body)) {
+    params.push({ name: 'body', in: 'body', required: 'unknown', provenance: { kind: 'inferred', filePath: file, line: lineOf(source, index), column: 0 } });
+  }
   return route.methods.map((method) => ({
     id: generateEndpointId(method, route.path), method, path: route.path,
-    auth: { type: 'unknown', details: NO_AUTH }, effect: 'unknown', params: [], middleware: [], responses: [],
+    auth: { type: 'unknown', details: NO_AUTH }, effect: 'unknown', params, middleware: [], responses: [],
     provenance: { kind: 'literal', filePath: file, line: lineOf(source, index), column: 0, snippet: rawPath },
     confidence: route.uncertain ? 'uncertain' : 'confirmed',
     ...(route.uncertain ? { confidenceReason: 'MT-R005' as const } : {}),
