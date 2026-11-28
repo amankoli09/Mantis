@@ -7,7 +7,7 @@
 - [x] ROUTES: controller stereotypes and all mapping methods/path composition — `@Controller`/`@RestController`, class prefixes, `@RequestMapping`, and GET/POST/PUT/PATCH/DELETE/OPTIONS/HEAD mappings.
 - [ ] ROUTES: mapping conditions, path patterns, and controller variants
 - [ ] ROUTES: interfaces, inheritance, and composed meta-annotations
-- [ ] PREFIXES: application config, profiles, placeholders, and ports
+- [x] PREFIXES: application config, profiles, placeholders, and ports — reads literal context-path and servlet-path properties from application property/YAML files; placeholders remain a documented limitation.
 - [ ] ROUTES: Data REST, Actuator, WebFlux functional routes, and non-HTTP messaging
 - [ ] ROUTES: conditional bean evidence
 - [ ] INPUTS: Spring parameter annotations and inferred servlet reads
