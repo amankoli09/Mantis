@@ -1,0 +1,52 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "security-chain",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /private/me",
+      "method": "GET",
+      "path": "/private/me",
+      "auth": {
+        "type": "custom",
+        "details": "SecurityFilterChain authenticated"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/App.java",
+        "line": 4,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /public/ping",
+      "method": "GET",
+      "path": "/public/ping",
+      "auth": {
+        "type": "none",
+        "details": "SecurityFilterChain permitAll"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/App.java",
+        "line": 3,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
