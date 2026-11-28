@@ -1,0 +1,11 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "arrays",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": []
+}

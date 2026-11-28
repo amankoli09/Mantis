@@ -1,0 +1,11 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "header",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [],
+  "diagnostics": []
+}

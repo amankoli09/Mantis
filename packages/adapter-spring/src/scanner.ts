@@ -30,7 +30,7 @@ function mapping(raw: string): { methods: HttpMethod[]; paths: string[]; notes: 
   return { methods: method.length ? method : [...METHODS], paths, notes };
 }
 function effect(body: string, file: string, base: number): { effect: Effect; effectEvidence?: Endpoint['effectEvidence'] } {
-  for (const [re, value, signal] of [[/\.(?:delete|remove|unlink)\s*\(/, 'destructive', 'delete'], [/\.(?:save|persist|insert|update|send|publish|post|put|patch)\s*\(/, 'write', 'write']] as const) {
+  for (const [re, value, signal] of [[/\.(?:delete|remove|unlink)\s*\(/, 'destructive', 'delete'], [/\.(?:save|persist|insert|update|send|publish|post|put|patch|setStatus|write)\s*\(/, 'write', 'write'], [/\.(?:find|findById|get|retrieve|exchange)\s*\(/, 'read', 'read']] as const) {
     const hit = re.exec(body); if (hit?.index !== undefined) return { effect: value, effectEvidence: { filePath: file, line: base + lineOf(body, hit.index) - 1, signal: `spring:${signal}` } };
   } return { effect: 'unknown' };
 }
