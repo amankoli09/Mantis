@@ -1,0 +1,26 @@
+# Spring Boot engine
+
+## Completion checklist
+
+- [ ] Parser prerequisite (`@mantis/parser-wasm`, Java grammar)
+- [ ] DETECTION: Maven, Gradle, source/layout, and multi-module discovery
+- [ ] ROUTES: controller stereotypes and all mapping methods/path composition
+- [ ] ROUTES: mapping conditions, path patterns, and controller variants
+- [ ] ROUTES: interfaces, inheritance, and composed meta-annotations
+- [ ] PREFIXES: application config, profiles, placeholders, and ports
+- [ ] ROUTES: Data REST, Actuator, WebFlux functional routes, and non-HTTP messaging
+- [ ] ROUTES: conditional bean evidence
+- [ ] INPUTS: Spring parameter annotations and inferred servlet reads
+- [ ] INPUTS: DTO resolution, records, Lombok, generics, inheritance, and enums
+- [ ] INPUTS: Bean Validation and Jackson wire-name metadata
+- [ ] AUTH: SecurityFilterChain matchers, decisions, and first-match-wins
+- [ ] AUTH: legacy security, ignored paths, and ordered multiple chains
+- [ ] AUTH: method security, mechanisms, and missing-security evidence
+- [ ] EFFECTS: detect response writes, persistence, messaging, and external HTTP calls like Express/Fastify
+- [ ] SAFETY: Kotlin diagnostic, malformed Java (`MT-P001`), and no code execution
+- [ ] FIXTURES: at least 30 small fixture apps with reviewed strict `expected.json` goldens
+- [ ] DOCUMENTATION: supported patterns, PathPattern vs Ant semantics, and limitations
+- [ ] FINAL REPORT and `~/mantis-loop/SPRING_DONE`
+
+The implementation notes and fixture inventory will be maintained here as each
+checklist item is completed.
