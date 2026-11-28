@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/echo-routes"
+  },
+  "endpoints": [
+    {
+      "id": "POST /v1/users/:id",
+      "method": "POST",
+      "path": "/v1/users/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 8,
+        "column": 0,
+        "snippet": "POST /v1/users/:id"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
