@@ -372,6 +372,15 @@ importers:
         specifier: workspace:*
         version: link:../core
 
+  packages/adapter-spring:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
+
   packages/cli:
     dependencies:
       '@babel/parser':
