@@ -78,12 +78,32 @@ function netHTTP(file: string, source: string): Endpoint[] {
   return output;
 }
 
+function join(prefix: string, value: string): string { return `${prefix}/${value.replace(/^\//, '')}`.replace(/\/+/g, '/'); }
+
+function gin(file: string, source: string): Endpoint[] {
+  const prefixes = new Map<string, string>();
+  for (const match of source.matchAll(/\b(\w+)\s*:=\s*gin\.(?:Default|New)\s*\(/g)) prefixes.set(match[1]!, '');
+  for (const match of source.matchAll(/\b(\w+)\s*:=\s*(\w+)\.Group\s*\(\s*"([^"]+)"/g)) {
+    prefixes.set(match[1]!, join(prefixes.get(match[2]!) ?? '', match[3]!));
+  }
+  const output: Endpoint[] = [];
+  const calls = /\b(\w+)\.(GET|POST|PUT|PATCH|DELETE|OPTIONS|HEAD|Any)\s*\(\s*"([^"]+)"\s*,\s*([^,\)\n]+)/g;
+  for (const match of source.matchAll(calls)) {
+    if (!prefixes.has(match[1]!)) continue;
+    const methods = match[2] === 'Any' ? METHODS : [match[2] as HttpMethod];
+    const handler = match[4]!.trim().match(/\w+/)?.[0] ?? '';
+    for (const method of methods) output.push(...endpoint(file, source, match.index ?? 0, `${method} ${join(prefixes.get(match[1]!)!, match[3]!)}`, handler));
+  }
+  return output;
+}
+
 export async function scanGo(root: string): Promise<ApiModel> {
   const absolute = path.resolve(root);
   const endpoints: Endpoint[] = [];
   for (const relative of await sources(absolute)) {
     const source = await fs.readFile(path.join(absolute, relative), 'utf8');
-    endpoints.push(...netHTTP(relative.split(path.sep).join('/'), source));
+    const file = relative.split(path.sep).join('/');
+    endpoints.push(...netHTTP(file, source), ...gin(file, source));
   }
   const unique = new Map<string, Endpoint>();
   for (const item of endpoints) unique.set(item.id, item);

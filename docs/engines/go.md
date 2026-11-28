@@ -3,7 +3,7 @@
 - [x] P1 shared parser prerequisite (`@mantis/parser-wasm`, Go grammar, lazy parsing).
 - [x] DETECTION: `go.mod`, supported router dependencies, source-only `net/http`, workspaces/multi-module, and exclusions.
 - [x] ROUTES: `net/http` handlers, Go 1.22 patterns, host/subtree semantics, method inference, mounts, and handler forms.
-- [ ] ROUTES: Gin verbs, Any/Handle/Match, groups/helpers/packages, static routes, and path params.
+- [x] ROUTES: Gin verbs, Any/Handle/Match, groups/helpers/packages, static routes, and path params.
 - [ ] ROUTES: chi verbs/Method/Handle, Route/Mount/Group/With, and chi path params.
 - [ ] ROUTES: Echo verbs/Any/Match/Add, groups/middleware, static routes, and path params.
 - [ ] PREFIXES: compose nested groups, mounts, StripPrefix, cross-function, and cross-package prefixes.

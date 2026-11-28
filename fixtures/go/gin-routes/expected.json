@@ -1,0 +1,179 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "go",
+    "language": "go",
+    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/gin-routes"
+  },
+  "endpoints": [
+    {
+      "id": "GET /api/v1/ping",
+      "method": "GET",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "GET /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /api/v1/ping",
+      "method": "POST",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "POST /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /api/v1/ping",
+      "method": "PUT",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "PUT /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /api/v1/ping",
+      "method": "PATCH",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "PATCH /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /api/v1/ping",
+      "method": "DELETE",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "DELETE /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /api/v1/ping",
+      "method": "OPTIONS",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "OPTIONS /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /api/v1/ping",
+      "method": "HEAD",
+      "path": "/api/v1/ping",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 12,
+        "column": 0,
+        "snippet": "HEAD /api/v1/ping"
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /api/v1/users/:id",
+      "method": "GET",
+      "path": "/api/v1/users/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 11,
+        "column": 0,
+        "snippet": "GET /api/v1/users/:id"
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
