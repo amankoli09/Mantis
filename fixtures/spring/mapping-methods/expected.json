@@ -22,7 +22,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -42,7 +42,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -62,7 +62,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -82,7 +82,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -102,7 +102,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -122,7 +122,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -142,7 +142,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 14,
+        "line": 13,
         "column": 0
       },
       "confidence": "confirmed"
@@ -162,7 +162,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -182,7 +182,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -205,7 +205,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-            "line": 8,
+            "line": 7,
             "column": 0
           }
         }
@@ -215,7 +215,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 8,
+        "line": 7,
         "column": 0
       },
       "confidence": "confirmed"
@@ -238,7 +238,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-            "line": 10,
+            "line": 9,
             "column": 0
           }
         }
@@ -248,7 +248,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 10,
+        "line": 9,
         "column": 0
       },
       "confidence": "confirmed"
@@ -276,7 +276,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-            "line": 12,
+            "line": 11,
             "column": 0
           }
         }
@@ -286,7 +286,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/MappingController.java",
-        "line": 12,
+        "line": 11,
         "column": 0
       },
       "confidence": "confirmed"

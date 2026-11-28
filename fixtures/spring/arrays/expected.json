@@ -6,6 +6,87 @@
     "language": "java",
     "root": "<fixture>"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "GET /a/one",
+      "method": "GET",
+      "path": "/a/one",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /a/two",
+      "method": "GET",
+      "path": "/a/two",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /b/one",
+      "method": "GET",
+      "path": "/b/one",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /b/two",
+      "method": "GET",
+      "path": "/b/two",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }

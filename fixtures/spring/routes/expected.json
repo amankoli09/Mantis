@@ -25,7 +25,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 6,
+            "line": 5,
             "column": 0
           }
         }
@@ -35,7 +35,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -58,7 +58,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 6,
+            "line": 5,
             "column": 0
           }
         }
@@ -68,7 +68,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -96,7 +96,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 8,
+            "line": 7,
             "column": 0
           }
         },
@@ -108,7 +108,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 8,
+            "line": 7,
             "column": 0
           }
         }
@@ -118,7 +118,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 8,
+        "line": 7,
         "column": 0
       },
       "confidence": "confirmed"
@@ -141,7 +141,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 6,
+            "line": 5,
             "column": 0
           }
         }
@@ -151,7 +151,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -174,7 +174,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 6,
+            "line": 5,
             "column": 0
           }
         }
@@ -184,7 +184,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 6,
+        "line": 5,
         "column": 0
       },
       "confidence": "confirmed"
@@ -212,7 +212,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 8,
+            "line": 7,
             "column": 0
           }
         },
@@ -224,7 +224,7 @@
           "provenance": {
             "kind": "literal",
             "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-            "line": 8,
+            "line": 7,
             "column": 0
           }
         }
@@ -234,7 +234,7 @@
       "provenance": {
         "kind": "literal",
         "filePath": "<fixture>/src/main/java/demo/UsersController.java",
-        "line": 8,
+        "line": 7,
         "column": 0
       },
       "confidence": "confirmed"

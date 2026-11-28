@@ -6,6 +6,61 @@
     "language": "java",
     "root": "<fixture>"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "GET /pages",
+      "method": "GET",
+      "path": "/pages",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "page",
+          "in": "query",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        },
+        {
+          "name": "size",
+          "in": "query",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        },
+        {
+          "name": "sort",
+          "in": "query",
+          "required": false,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }

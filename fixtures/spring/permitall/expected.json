@@ -6,6 +6,27 @@
     "language": "java",
     "root": "<fixture>"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "GET /public",
+      "method": "GET",
+      "path": "/public",
+      "auth": {
+        "type": "none",
+        "details": "method @PermitAll"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }

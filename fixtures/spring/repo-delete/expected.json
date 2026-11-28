@@ -6,6 +6,27 @@
     "language": "java",
     "root": "<fixture>"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "DELETE /remove",
+      "method": "DELETE",
+      "path": "/remove",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }

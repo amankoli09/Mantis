@@ -6,6 +6,32 @@
     "language": "java",
     "root": "<fixture>"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "POST /reply",
+      "method": "POST",
+      "path": "/reply",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "write",
+      "effectEvidence": {
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "signal": "spring:write"
+      },
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }
