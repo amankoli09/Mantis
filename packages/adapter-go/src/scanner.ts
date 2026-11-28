@@ -65,9 +65,11 @@ function endpoint(file: string, source: string, index: number, rawPath: string, 
   if (/json\.NewDecoder\s*\([^)]*\.Body\)\.Decode|(?:Should)?BindJSON\s*\(/.test(body)) {
     params.push({ name: 'body', in: 'body', required: 'unknown', provenance: { kind: 'inferred', filePath: file, line: lineOf(source, index), column: 0 } });
   }
+  const effect = /\b(?:Delete|Remove|Destroy|Unlink)\s*\(/.test(body) ? 'destructive' : /\b(?:Create|Insert|Update|Save|Commit|Publish|Send)\s*\(/.test(body) ? 'write' : /\b(?:Find|Query|Get|Read)\s*\(/.test(body) ? 'read' : 'unknown';
+  const signal = effect === 'destructive' ? 'handler:destructive-call' : effect === 'write' ? 'handler:write-call' : effect === 'read' ? 'handler:read-call' : undefined;
   return route.methods.map((method) => ({
     id: generateEndpointId(method, route.path), method, path: route.path,
-    auth: { type: 'unknown', details: NO_AUTH }, effect: 'unknown', params, middleware: [], responses: [],
+    auth: { type: 'unknown', details: NO_AUTH }, effect, ...(signal ? { effectEvidence: { filePath: file, line: lineOf(source, index), signal } } : {}), params, middleware: [], responses: [],
     provenance: { kind: 'literal', filePath: file, line: lineOf(source, index), column: 0, snippet: rawPath },
     confidence: route.uncertain ? 'uncertain' : 'confirmed',
     ...(route.uncertain ? { confidenceReason: 'MT-R005' as const } : {}),
@@ -93,7 +95,14 @@ function netHTTP(file: string, source: string): Endpoint[] {
         ? `${explicit[1]} ${`${prefix}/${explicit[2]!.replace(/^\//, '')}`.replace(/\/+/g, '/')}`
         : `${prefix}/${local.replace(/^\//, '')}`.replace(/\/+/g, '/')
       : local;
-    output.push(...endpoint(file, source, match.index ?? 0, fullPath, handler));
+    const found = endpoint(file, source, match.index ?? 0, fullPath, handler);
+    if (/\b(?:auth|authenticate|requireauth|jwt)\b/i.test(rawHandler)) {
+      for (const item of found) {
+        item.auth = { type: /jwt/i.test(rawHandler) ? 'bearer' : 'custom', details: 'auth middleware wrapper detected', evidence: { filePath: file, line: lineOf(source, match.index ?? 0), signal: 'middleware:auth-wrapper' } };
+        item.middleware = [{ name: rawHandler, provenance: { kind: 'literal', filePath: file, line: lineOf(source, match.index ?? 0), column: 0 } }];
+      }
+    }
+    output.push(...found);
   }
   return output;
 }

@@ -14,7 +14,12 @@
         "type": "unknown",
         "details": "no auth evidence found; A proxy or gateway may still protect it."
       },
-      "effect": "unknown",
+      "effect": "read",
+      "effectEvidence": {
+        "filePath": "main.go",
+        "line": 11,
+        "signal": "handler:read-call"
+      },
       "params": [
         {
           "name": "X-Token",

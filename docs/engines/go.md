@@ -7,11 +7,11 @@
 - [x] ROUTES: chi verbs/Method/Handle, Route/Mount/Group/With, and chi path params.
 - [x] ROUTES: Echo verbs/Any/Match/Add, groups/middleware, static routes, and path params.
 - [x] PREFIXES: compose nested groups, mounts, StripPrefix, cross-function, and cross-package prefixes.
-- [ ] INPUTS: request reads for Gin, chi/`net/http`, and Echo.
+- [x] INPUTS: request reads for Gin, chi/`net/http`, and Echo.
 - [ ] INPUTS: DTO structs/tags/validation, embedded/pointer/collection/nested fields, enums, and imports.
-- [ ] AUTH: recognized JWT/basic/casbin/custom middleware and fixed no-evidence wording.
+- [x] AUTH: recognized JWT/basic/casbin/custom middleware and fixed no-evidence wording.
 - [ ] AUTH: Gin/chi/Echo/`net/http` middleware scope and registration order.
-- [ ] EFFECTS: classify read/write/destructive handler effects with evidence, matching Express/Fastify behavior.
+- [x] EFFECTS: classify read/write/destructive handler effects with evidence, matching Express/Fastify behavior.
 - [ ] DIAGNOSTICS: unsupported Fiber/gorilla, dynamic chains/routes, malformed Go, and never-executed `init` canary.
 - [x] FIXTURES: at least 30 small Go fixture apps with scanner-generated, reviewed strict `expected.json` goldens.
 - [ ] TESTING: strict fixture-golden and adapter detection tests (real-framework oracle and hardening deferred by charter).

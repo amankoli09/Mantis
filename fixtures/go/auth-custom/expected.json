@@ -11,12 +11,27 @@
       "method": "GET",
       "path": "/private",
       "auth": {
-        "type": "unknown",
-        "details": "no auth evidence found; A proxy or gateway may still protect it."
+        "type": "custom",
+        "details": "auth middleware wrapper detected",
+        "evidence": {
+          "filePath": "main.go",
+          "line": 9,
+          "signal": "middleware:auth-wrapper"
+        }
       },
       "effect": "unknown",
       "params": [],
-      "middleware": [],
+      "middleware": [
+        {
+          "name": "auth(http.HandlerFunc(handler",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "main.go",
+            "line": 9,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "provenance": {
         "kind": "literal",
