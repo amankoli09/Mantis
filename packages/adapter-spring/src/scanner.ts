@@ -36,7 +36,9 @@ function effect(body: string, file: string, base: number): { effect: Effect; eff
 }
 function params(signature: string, file: string, line: number): Endpoint['params'] {
   const out: Endpoint['params'] = [];
-  for (const item of signature.split(',').map(x => x.trim()).filter(Boolean)) {
+  const pieces: string[] = []; let depth = 0; let start = 0;
+  for (let index = 0; index <= signature.length; index++) { const char = signature[index]; if (char === '(' || char === '<') depth++; else if (char === ')' || char === '>') depth--; else if ((char === ',' && depth === 0) || index === signature.length) { pieces.push(signature.slice(start, index).trim()); start = index + 1; } }
+  for (const item of pieces.filter(Boolean)) {
     const name = item.match(/([A-Za-z_]\w*)\s*$/)?.[1]; if (!name) continue;
     const type = item.match(/(?:final\s+)?([\w<>?, .]+)\s+\w+$/)?.[1]?.trim();
     const ann = item.match(/@(PathVariable|RequestParam|RequestHeader|CookieValue|RequestBody|ModelAttribute|RequestPart|MatrixVariable)\s*(?:\(([^)]*)\))?/);
@@ -48,7 +50,7 @@ function params(signature: string, file: string, line: number): Endpoint['params
   } return out;
 }
 async function walk(root: string, dir = ''): Promise<string[]> { let entries: import('node:fs').Dirent[]; try { entries = await fs.readdir(path.join(root, dir), { withFileTypes: true }); } catch { return []; } const out: string[] = []; for (const e of entries) { const rel = path.join(dir, e.name); if (e.isDirectory() && !ignored.has(e.name)) out.push(...await walk(root, rel)); else if (e.isFile() && e.name.endsWith('.java')) out.push(rel); } return out; }
-export async function detectSpring(root: string): Promise<boolean> { const files = await walk(path.resolve(root)); for (const candidate of ['pom.xml', 'build.gradle', 'build.gradle.kts']) { try { if (/spring-boot-starter-web|spring-boot-starter-webflux|spring-webmvc/.test(await readBoundedFile(path.join(root, candidate), 'manifest', CONFIG_FILE_BYTES))) return true; } catch { /* absent */ } } return files.some(async f => /@SpringBootApplication|@(Rest)?Controller\b/.test(await readBoundedFile(path.join(root, f), 'source', CONFIG_FILE_BYTES))); }
+export async function detectSpring(root: string): Promise<boolean> { const files = await walk(path.resolve(root)); for (const candidate of ['pom.xml', 'build.gradle', 'build.gradle.kts']) { try { if (/spring-boot-starter-web|spring-boot-starter-webflux|spring-webmvc/.test(await readBoundedFile(path.join(root, candidate), 'manifest', CONFIG_FILE_BYTES))) return true; } catch { /* absent */ } } for (const file of files) { try { if (/@SpringBootApplication|@(Rest)?Controller\b/.test(await readBoundedFile(path.join(root, file), 'source', CONFIG_FILE_BYTES))) return true; } catch { /* unreadable */ } } return false; }
 export async function scanSpring(root: string): Promise<ApiModel> {
   root = path.resolve(root); const endpoints: Endpoint[] = []; const diagnostics: Diagnostic[] = []; const files = await walk(root); const springSecurity = await Promise.all(['pom.xml', 'build.gradle', 'build.gradle.kts'].map(async f => { try { return /spring-security/.test(await readBoundedFile(path.join(root, f), 'manifest', CONFIG_FILE_BYTES)); } catch { return false; } })).then(x => x.some(Boolean));
   for (const rel of files) { const source = await readBoundedFile(path.join(root, rel), 'source', CONFIG_FILE_BYTES); const file = display(root, rel); try { const parsed = await parseSource('java', file, source); for (const err of parsed.errors) diagnostics.push(createDiagnostic('MT-P001', { file, reason: err.reason }, { file, line: err.line, column: err.column })); } catch { /* extraction remains safe when WASM cannot initialise */ }

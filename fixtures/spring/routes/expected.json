@@ -16,7 +16,20 @@
         "details": "no auth evidence found; a proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/UsersController.java",
+            "line": 6,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
@@ -36,7 +49,20 @@
         "details": "no auth evidence found; a proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/UsersController.java",
+            "line": 6,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
@@ -106,7 +132,20 @@
         "details": "no auth evidence found; a proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/UsersController.java",
+            "line": 6,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
@@ -126,7 +165,20 @@
         "details": "no auth evidence found; a proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "q",
+          "in": "query",
+          "required": false,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/UsersController.java",
+            "line": 6,
+            "column": 0
+          }
+        }
+      ],
       "responses": [],
       "middleware": [],
       "provenance": {
