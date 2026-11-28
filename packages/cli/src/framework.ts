@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import type { FrameworkAdapter } from '@mantis/core';
 
-export type ProjectFramework = 'express' | 'fastify' | 'nestjs';
+export type ProjectFramework = 'express' | 'fastify' | 'nestjs' | 'go';
 export type FrameworkDetection =
   | { status: 'selected'; framework: ProjectFramework }
   | { status: 'ambiguous' }
@@ -70,6 +70,10 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
       visit(ast.program);
     } catch { /* Unreadable or unparseable entry: preserve manifest evidence. */ }
   }
+  try {
+    const { GoAdapter } = await import('@mantis/adapter-go');
+    if (await new GoAdapter().detect(resolved)) found.add('go');
+  } catch { /* The optional Go adapter remains lazily loaded. */ }
   if (found.size > 1) return { status: 'ambiguous' };
   const framework = [...found][0];
   if (framework) return { status: 'selected', framework };
@@ -90,6 +94,10 @@ export async function loadProjectAdapter(root: string): Promise<FrameworkAdapter
   if (detection.framework === 'fastify') {
     const { FastifyAdapter } = await import('@mantis/adapter-fastify');
     return new FastifyAdapter();
+  }
+  if (detection.framework === 'go') {
+    const { GoAdapter } = await import('@mantis/adapter-go');
+    return new GoAdapter();
   }
   const { ExpressAdapter } = await import('@mantis/adapter-express');
   return new ExpressAdapter();

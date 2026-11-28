@@ -414,6 +414,9 @@ importers:
       '@mantis/adapter-fastify':
         specifier: workspace:*
         version: link:../adapter-fastify
+      '@mantis/adapter-go':
+        specifier: workspace:*
+        version: link:../adapter-go
       '@mantis/adapter-nestjs':
         specifier: workspace:*
         version: link:../adapter-nestjs
