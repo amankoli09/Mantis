@@ -1,0 +1,83 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "django",
+    "language": "python",
+    "root": "fixtures/django/routes"
+  },
+  "endpoints": [
+    {
+      "id": "GET /health",
+      "method": "GET",
+      "path": "/health",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /items/:id",
+      "method": "GET",
+      "path": "/items/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /items/:id",
+      "method": "POST",
+      "path": "/items/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
