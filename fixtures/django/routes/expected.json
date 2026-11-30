@@ -39,7 +39,13 @@
         {
           "name": "id",
           "in": "path",
-          "required": true
+          "required": true,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "views.py",
+            "line": 7,
+            "column": 0
+          }
         }
       ],
       "responses": [],
@@ -65,7 +71,13 @@
         {
           "name": "id",
           "in": "path",
-          "required": true
+          "required": true,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "views.py",
+            "line": 7,
+            "column": 0
+          }
         }
       ],
       "responses": [],
