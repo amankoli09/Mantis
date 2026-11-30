@@ -11,7 +11,7 @@
 - [x] INPUTS — path/query/body/header reads, serializer fields, model serializers/models, forms, pagination/filter query parameters, and uncertainty. Limitation: serializer/model/form declarations are not expanded yet; direct request accesses are source-evidenced.
 - [x] AUTH — DRF permissions/authentication/defaults/composition/action branches, Django decorators/mixins/middleware, and fixed no-evidence wording. Limitation: direct decorator/class evidence is supported; settings and permission-composition resolution remain unknown.
 - [x] EFFECTS — response writes, database reads/writes, external HTTP, file-system, queue/cache effects, with Express/Fastify-equivalent evidence. Limitation: evidence is conservative lexical static analysis and does not follow aliases/call graphs.
-- [ ] SAFETY — malformed Python diagnostic and non-execution canary.
+- [x] SAFETY — malformed Python diagnostic and non-execution canary. Limitation: parser facade detects delimiter/string structural errors; full Python grammar diagnostics await a bundled grammar.
 - [ ] FIXTURES — at least 30 small Django/DRF fixture apps with scanner-generated, source-reviewed strict `expected.json` goldens.
 - [ ] INTEGRATION — adapter registration, CLI selection, package build/typecheck, and focused fixture tests.
 - [ ] LIMITATIONS — record unsupported dynamic/external/ORM cases without overstating certainty.

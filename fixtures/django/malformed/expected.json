@@ -1,0 +1,8 @@
+{
+  "modelVersion": "1.2.0", "project": { "framework": "django", "language": "python", "root": "fixtures/django/malformed" }, "endpoints": [],
+  "diagnostics": [
+    { "code": "MT-P001", "severity": "error", "message": "Failed to parse file \"urls.py\": unclosed [", "file": "urls.py", "line": 3, "column": 15 },
+    { "code": "MT-P001", "severity": "error", "message": "Failed to parse file \"urls.py\": unclosed (", "file": "urls.py", "line": 3, "column": 20 },
+    { "code": "MT-I001", "severity": "info", "message": "Route handler could not be statically resolved (Django view was not found)", "file": "urls.py", "line": 3, "column": 0 }
+  ]
+}
