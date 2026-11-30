@@ -1,0 +1,22 @@
+# Django & Django REST Framework Engine
+
+## Completion checklist
+
+- [x] PARSER PREREQUISITE — `@mantis/parser-wasm`, Python parsing entry point, lazy/runtime-free loading. Limitation: the promised `tree-sitter-python.wasm` and its P1 build instructions were absent from this checkout/spec path, so the package provides a non-executing structural fallback behind the intended API.
+- [ ] DETECTION — manifests, Django/DRF settings and entrypoint hints, split-settings inheritance and uncertainty.
+- [ ] ROUTES — `urlpatterns`, `path`, `re_path`, includes, namespaces, i18n/static/admin provenance, converters, regex groups, and dynamic-pattern diagnostics.
+- [ ] VIEWS — Django function decorators, unrestricted functions, CBVs/generic views, APIView, DRF generic views, and method evidence.
+- [ ] PREFIXES — recursive dotted includes, `include((module, namespace))`, app discovery, and route-path provenance.
+- [ ] DRF ROUTERS — simple/default/nested routers, viewset/mixin actions, custom actions, lookup settings, slash/root/format suffix handling.
+- [ ] INPUTS — path/query/body/header reads, serializer fields, model serializers/models, forms, pagination/filter query parameters, and uncertainty.
+- [ ] AUTH — DRF permissions/authentication/defaults/composition/action branches, Django decorators/mixins/middleware, and fixed no-evidence wording.
+- [ ] EFFECTS — response writes, database reads/writes, external HTTP, file-system, queue/cache effects, with Express/Fastify-equivalent evidence.
+- [ ] SAFETY — malformed Python diagnostic and non-execution canary.
+- [ ] FIXTURES — at least 30 small Django/DRF fixture apps with scanner-generated, source-reviewed strict `expected.json` goldens.
+- [ ] INTEGRATION — adapter registration, CLI selection, package build/typecheck, and focused fixture tests.
+- [ ] LIMITATIONS — record unsupported dynamic/external/ORM cases without overstating certainty.
+- [ ] FINAL REPORT — under 25 lines in `docs/engines/django-final-report.md`; create `~/mantis-loop/DJANGO_DONE`.
+
+## Scope
+
+This adapter statically analyses Django and Django REST Framework projects without importing or executing target Python code. The real-framework oracle and hardening are intentionally deferred.
