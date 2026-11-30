@@ -9,7 +9,7 @@
 - [x] PREFIXES — recursive dotted includes, `include((module, namespace))`, app discovery, and route-path provenance. Limitation: tuple include syntax and namespace metadata do not alter endpoint paths and are not modeled.
 - [ ] DRF ROUTERS — simple/default/nested routers, viewset/mixin actions, custom actions, lookup settings, slash/root/format suffix handling.
 - [x] INPUTS — path/query/body/header reads, serializer fields, model serializers/models, forms, pagination/filter query parameters, and uncertainty. Limitation: serializer/model/form declarations are not expanded yet; direct request accesses are source-evidenced.
-- [ ] AUTH — DRF permissions/authentication/defaults/composition/action branches, Django decorators/mixins/middleware, and fixed no-evidence wording.
+- [x] AUTH — DRF permissions/authentication/defaults/composition/action branches, Django decorators/mixins/middleware, and fixed no-evidence wording. Limitation: direct decorator/class evidence is supported; settings and permission-composition resolution remain unknown.
 - [ ] EFFECTS — response writes, database reads/writes, external HTTP, file-system, queue/cache effects, with Express/Fastify-equivalent evidence.
 - [ ] SAFETY — malformed Python diagnostic and non-execution canary.
 - [ ] FIXTURES — at least 30 small Django/DRF fixture apps with scanner-generated, source-reviewed strict `expected.json` goldens.
