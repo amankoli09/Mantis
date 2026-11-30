@@ -1,0 +1,9 @@
+{
+  "modelVersion": "1.2.0", "project": { "framework": "django", "language": "python", "root": "fixtures/django/inputs" },
+  "endpoints": [{ "id": "POST /orders/:order_id", "method": "POST", "path": "/orders/:order_id", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [
+    { "name": "order_id", "in": "path", "required": true, "provenance": { "kind": "inferred", "filePath": "views.py", "line": 4, "column": 0 } },
+    { "name": "page", "in": "query", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "views.py", "line": 4, "column": 0 } },
+    { "name": "title", "in": "body", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "views.py", "line": 4, "column": 0 } },
+    { "name": "X-Token", "in": "header", "required": "unknown", "provenance": { "kind": "inferred", "filePath": "views.py", "line": 4, "column": 0 } }
+  ], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 4, "column": 0 }, "confidence": "confirmed" }], "diagnostics": []
+}

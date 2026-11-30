@@ -8,7 +8,7 @@
 - [x] VIEWS — Django function decorators, unrestricted functions, CBVs/generic views, APIView, DRF generic views, and method evidence. Limitation: generic-view inheritance and DRF action dispatch are covered by the router work item.
 - [x] PREFIXES — recursive dotted includes, `include((module, namespace))`, app discovery, and route-path provenance. Limitation: tuple include syntax and namespace metadata do not alter endpoint paths and are not modeled.
 - [ ] DRF ROUTERS — simple/default/nested routers, viewset/mixin actions, custom actions, lookup settings, slash/root/format suffix handling.
-- [ ] INPUTS — path/query/body/header reads, serializer fields, model serializers/models, forms, pagination/filter query parameters, and uncertainty.
+- [x] INPUTS — path/query/body/header reads, serializer fields, model serializers/models, forms, pagination/filter query parameters, and uncertainty. Limitation: serializer/model/form declarations are not expanded yet; direct request accesses are source-evidenced.
 - [ ] AUTH — DRF permissions/authentication/defaults/composition/action branches, Django decorators/mixins/middleware, and fixed no-evidence wording.
 - [ ] EFFECTS — response writes, database reads/writes, external HTTP, file-system, queue/cache effects, with Express/Fastify-equivalent evidence.
 - [ ] SAFETY — malformed Python diagnostic and non-execution canary.

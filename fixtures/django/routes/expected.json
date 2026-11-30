@@ -43,7 +43,7 @@
           "provenance": {
             "kind": "inferred",
             "filePath": "views.py",
-            "line": 7,
+            "line": 8,
             "column": 0
           }
         }
@@ -75,7 +75,7 @@
           "provenance": {
             "kind": "inferred",
             "filePath": "views.py",
-            "line": 7,
+            "line": 8,
             "column": 0
           }
         }

@@ -35,7 +35,7 @@ function methodFromDecorators(decorators: string): HttpMethod[] | undefined {
 function handlersFor(record: RecordFile): Map<string, Handler> {
   const out = new Map<string, Handler>(); const source = record.source;
   const fn = /((?:^[ \t]*@[^\n]+\n)*)^[ \t]*(?:async\s+)?def\s+([A-Za-z_]\w*)\s*\([^\n]*\)\s*:/gm;
-  for (const hit of source.matchAll(fn)) { const line = lineOf(source, hit.index!); const decorators = hit[1] ?? ''; out.set(hit[2]!, { name: hit[2]!, methods: methodFromDecorators(decorators) ?? METHODS, body: indentedBlock(record.lines, line), line, decorators }); }
+  for (const hit of source.matchAll(fn)) { const line = lineOf(source, hit.index! + hit[0]!.lastIndexOf('def ')); const decorators = hit[1] ?? ''; out.set(hit[2]!, { name: hit[2]!, methods: methodFromDecorators(decorators) ?? METHODS, body: indentedBlock(record.lines, line), line, decorators }); }
   const cls = /^[ \t]*class\s+([A-Za-z_]\w*)\s*(?:\([^)]*\))?[ \t]*:/gm;
   for (const hit of source.matchAll(cls)) {
     const classLine = lineOf(source, hit.index!); const block = indentedBlock(record.lines, classLine);
