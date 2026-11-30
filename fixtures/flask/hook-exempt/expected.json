@@ -1,0 +1,57 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "hook-exempt",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /private",
+      "method": "GET",
+      "path": "/private",
+      "auth": {
+        "type": "custom",
+        "details": "app before_request hook returns 401/403",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 3,
+          "signal": "hook returns 401/403"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 9,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /public",
+      "method": "GET",
+      "path": "/public",
+      "auth": {
+        "type": "none",
+        "details": "no auth evidence found. A proxy or gateway may still protect it."
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 7,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

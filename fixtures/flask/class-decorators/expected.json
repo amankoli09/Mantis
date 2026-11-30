@@ -1,0 +1,37 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "class-decorators",
+    "framework": "flask",
+    "language": "python",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /secure",
+      "method": "GET",
+      "path": "/secure",
+      "auth": {
+        "type": "cookie",
+        "details": "Class MethodView decorators = [login_required]",
+        "evidence": {
+          "filePath": "../../<fixture>/app.py",
+          "line": 8,
+          "signal": "class decorators attribute"
+        }
+      },
+      "effect": "read",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "../../<fixture>/app.py",
+        "line": 8,
+        "column": 1
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

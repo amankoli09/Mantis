@@ -74,7 +74,7 @@ async function parseTree(kind: ParserLanguage, source: string) {
 export function decodeStringLiteral(value: string, language: ParserLanguage): string | undefined {
   const text = value.trim();
   if (language === 'go' && text.startsWith('`') && text.endsWith('`')) return text.slice(1, -1);
-  const match = text.match(/^(?:[rRbBfF]{0,2})?(\"\"\"|'''|\"|')([\s\S]*)\1$/);
+  const match = text.match(/^(?:[rRbBfF]{0,2})?("""|'''|"|')([\s\S]*)\1$/);
   if (!match) return undefined;
-  const raw = /^[rR]/.test(text); return raw ? match[2] : match[2]!.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\([\\'\"])/g, '$1');
+  const raw = /^[rR]/.test(text); return raw ? match[2] : match[2]!.replace(/\\n/g, '\n').replace(/\\t/g, '\t').replace(/\\([\\'"])/g, '$1');
 }
