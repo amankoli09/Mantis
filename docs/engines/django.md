@@ -3,7 +3,7 @@
 ## Completion checklist
 
 - [x] PARSER PREREQUISITE — `@mantis/parser-wasm`, Python parsing entry point, lazy/runtime-free loading. Limitation: the promised `tree-sitter-python.wasm` and its P1 build instructions were absent from this checkout/spec path, so the package provides a non-executing structural fallback behind the intended API.
-- [ ] DETECTION — manifests, Django/DRF settings and entrypoint hints, split-settings inheritance and uncertainty.
+- [x] DETECTION — requirements/manifest dependencies and `DJANGO_SETTINGS_MODULE` entrypoint hints. Limitation: settings inheritance and conflict uncertainty are deferred until the settings resolver is added with route extraction.
 - [ ] ROUTES — `urlpatterns`, `path`, `re_path`, includes, namespaces, i18n/static/admin provenance, converters, regex groups, and dynamic-pattern diagnostics.
 - [ ] VIEWS — Django function decorators, unrestricted functions, CBVs/generic views, APIView, DRF generic views, and method evidence.
 - [ ] PREFIXES — recursive dotted includes, `include((module, namespace))`, app discovery, and route-path provenance.

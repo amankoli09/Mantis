@@ -1,0 +1,10 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "framework": "django",
+    "language": "python",
+    "root": "fixtures/django/detection"
+  },
+  "endpoints": [],
+  "diagnostics": []
+}

@@ -259,6 +259,15 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/adapter-django:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
+
   packages/adapter-express:
     dependencies:
       '@babel/parser':
@@ -433,6 +442,8 @@ importers:
       fastify:
         specifier: 5.12.8
         version: 5.12.8
+
+  packages/parser-wasm: {}
 
   packages/runner:
     dependencies:
