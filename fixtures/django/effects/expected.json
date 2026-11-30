@@ -1,0 +1,4 @@
+{
+  "modelVersion": "1.2.0", "project": { "framework": "django", "language": "python", "root": "fixtures/django/effects" },
+  "endpoints": [{ "id": "POST /notes", "method": "POST", "path": "/notes", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "write", "effectEvidence": { "filePath": "views.py", "line": 4, "signal": "database:write" }, "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 4, "column": 0 }, "confidence": "confirmed" }], "diagnostics": []
+}
