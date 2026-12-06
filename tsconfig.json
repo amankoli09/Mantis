@@ -2,6 +2,8 @@
   "files": [],
   "references": [
     { "path": "./packages/core" },
+    { "path": "./packages/parser-wasm" },
+    { "path": "./packages/adapter-django" },
     { "path": "./packages/adapter-express" },
     { "path": "./packages/adapter-fastify" },
     { "path": "./packages/runner" },

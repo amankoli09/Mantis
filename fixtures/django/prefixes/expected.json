@@ -1,0 +1,11 @@
+{
+  "modelVersion": "1.2.0",
+  "project": { "framework": "django", "language": "python", "root": "fixtures/django/prefixes" },
+  "endpoints": [{
+    "id": "GET /api/v1/me", "method": "GET", "path": "/api/v1/me",
+    "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." },
+    "effect": "unknown", "params": [], "responses": [], "middleware": [],
+    "provenance": { "kind": "literal", "filePath": "users/urls.py", "line": 4, "column": 0 },
+    "mountChain": [{ "filePath": "urls.py", "line": 3 }], "confidence": "confirmed"
+  }], "diagnostics": []
+}

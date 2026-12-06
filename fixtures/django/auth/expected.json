@@ -1,0 +1,4 @@
+{
+  "modelVersion": "1.2.0", "project": { "framework": "django", "language": "python", "root": "fixtures/django/auth" },
+  "endpoints": [{ "id": "GET /account", "method": "GET", "path": "/account", "auth": { "type": "custom", "details": "authentication evidence: login_required", "evidence": { "filePath": "views.py", "line": 6, "signal": "login_required" } }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 4, "column": 0 }, "confidence": "confirmed" }], "diagnostics": []
+}
