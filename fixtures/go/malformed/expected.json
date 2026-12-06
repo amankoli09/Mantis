@@ -28,5 +28,14 @@
       "confidence": "confirmed"
     }
   ],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"main.go\": missing syntax node",
+      "file": "main.go",
+      "line": 6,
+      "column": 80
+    }
+  ]
 }

@@ -23,7 +23,7 @@
       "params": [],
       "middleware": [
         {
-          "name": "auth(http.HandlerFunc(handler",
+          "name": "auth",
           "provenance": {
             "kind": "literal",
             "filePath": "main.go",

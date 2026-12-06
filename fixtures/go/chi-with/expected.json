@@ -5,6 +5,38 @@
     "language": "go",
     "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/chi-with"
   },
-  "endpoints": [],
+  "endpoints": [
+    {
+      "id": "GET /scoped",
+      "method": "GET",
+      "path": "/scoped",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "middleware": [
+        {
+          "name": "func() {}",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "main.go",
+            "line": 7,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "main.go",
+        "line": 7,
+        "column": 0,
+        "snippet": "GET /scoped"
+      },
+      "confidence": "confirmed"
+    }
+  ],
   "diagnostics": []
 }

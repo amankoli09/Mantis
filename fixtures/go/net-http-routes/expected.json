@@ -15,7 +15,20 @@
         "details": "no auth evidence found; A proxy or gateway may still protect it."
       },
       "effect": "unknown",
-      "params": [],
+      "params": [
+        {
+          "name": "path",
+          "in": "path",
+          "required": true,
+          "type": "string",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "main.go",
+            "line": 12,
+            "column": 0
+          }
+        }
+      ],
       "middleware": [],
       "responses": [],
       "provenance": {

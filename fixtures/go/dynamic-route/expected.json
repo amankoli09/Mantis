@@ -6,5 +6,14 @@
     "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/dynamic-route"
   },
   "endpoints": [],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "MT-R003",
+      "severity": "info",
+      "message": "Route path uses dynamic runtime expression: path",
+      "file": "main.go",
+      "line": 7,
+      "column": 2
+    }
+  ]
 }
