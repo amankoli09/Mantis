@@ -1,0 +1,45 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "modelattribute",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /search",
+      "method": "GET",
+      "path": "/search",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "filter",
+          "in": "query",
+          "required": true,
+          "type": "Filter",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

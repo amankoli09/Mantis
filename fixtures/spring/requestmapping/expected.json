@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "requestmapping",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /items",
+      "method": "POST",
+      "path": "/items",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

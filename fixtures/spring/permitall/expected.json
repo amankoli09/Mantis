@@ -1,0 +1,32 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "permitall",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /public",
+      "method": "GET",
+      "path": "/public",
+      "auth": {
+        "type": "none",
+        "details": "method @PermitAll"
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

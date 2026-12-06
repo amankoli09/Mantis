@@ -1,0 +1,45 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "multipart",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /part",
+      "method": "POST",
+      "path": "/part",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "file",
+          "in": "body",
+          "required": true,
+          "type": "Object",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

@@ -1,0 +1,45 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "body",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "POST /body",
+      "method": "POST",
+      "path": "/body",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "payload",
+          "in": "body",
+          "required": true,
+          "type": "Payload",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/Controller.java",
+            "line": 2,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/Controller.java",
+        "line": 2,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}

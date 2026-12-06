@@ -1,0 +1,296 @@
+{
+  "modelVersion": "1.2.0",
+  "project": {
+    "name": "mapping-methods",
+    "framework": "spring",
+    "language": "java",
+    "root": "<fixture>"
+  },
+  "endpoints": [
+    {
+      "id": "GET /things/any",
+      "method": "GET",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /things/any",
+      "method": "POST",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /things/any",
+      "method": "PUT",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /things/any",
+      "method": "PATCH",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /things/any",
+      "method": "DELETE",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "OPTIONS /things/any",
+      "method": "OPTIONS",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /things/any",
+      "method": "HEAD",
+      "path": "/things/any",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /things/batch",
+      "method": "GET",
+      "path": "/things/batch",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "HEAD /things/batch",
+      "method": "HEAD",
+      "path": "/things/batch",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PUT /things/{id}",
+      "method": "PUT",
+      "path": "/things/{id}",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+            "line": 7,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 7,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "PATCH /things/{id}",
+      "method": "PATCH",
+      "path": "/things/{id}",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+            "line": 9,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 9,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /things/{id}",
+      "method": "DELETE",
+      "path": "/things/{id}",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; a proxy or gateway may still protect it."
+      },
+      "effect": "destructive",
+      "effectEvidence": {
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 13,
+        "signal": "spring:delete"
+      },
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "type": "String",
+          "provenance": {
+            "kind": "literal",
+            "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+            "line": 11,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "<fixture>/src/main/java/demo/MappingController.java",
+        "line": 11,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
+  ],
+  "diagnostics": []
+}
