@@ -53,7 +53,7 @@ To preserve trust, Mantis clearly defines its current architectural boundaries (
 
 - **Dynamic Route Array Loops**: Applications that mount routes by iterating runtime arrays (e.g. `routes.forEach(r => router.use(r.path, r.route))`) cannot resolve subrouter prefixes statically without executing JavaScript. Such routes are extracted with root paths and tagged `confidence: "uncertain"` (`MT-R002` / `MT-R004`).
 - **Dynamic Filesystem Barrel Exports**: Patterns using `fs.readdirSync()` to dynamically `require()` all route files at startup cannot be resolved statically.
-- **Non-Express Frameworks**: Phase 1 exclusively supports **Express.js**. Fastify, NestJS, Koa, and Hono are not yet supported.
+- **Supported frameworks**: Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, and Flask adapters are available through the static scan and export/audit commands.
 - **Arbitrary Relational Database Fixtures**: Mantis generates baseline and boundary payloads from AST inspection and schemas, but does not inspect live database tables or synthesize relational foreign keys.
 - **Unattended Destructive Operations**: `DELETE` and destructive mutation tests are disabled by default and require explicit configuration plus `--allow-destructive` / `--yes` CLI authorization.
 

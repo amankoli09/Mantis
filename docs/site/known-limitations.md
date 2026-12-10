@@ -54,7 +54,7 @@ Types requiring multi-step type algebra, conditional distributive types, or comp
 
 ### E. Frameworks Beyond Express (Fastify, Koa, NestJS)
 
-Fastify, Koa, Hapi, and NestJS backends are not yet supported by `@mantis/adapter-express`.
+Hapi backends are not supported. Fastify, Koa, NestJS, Hono, Next.js, FastAPI, and Flask use their dedicated adapters; each adapter retains framework-specific static-analysis limitations.
 
 - **Roadmap**: Additional framework adapters will be introduced in subsequent phases utilizing the framework-agnostic `@mantis/core` interfaces.
 

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { scanProject } from '@mantis/adapter-express';
+import { scanProjectWithAdapter } from '../framework.js';
 import {
   type RunnerConfig,
   type AllowedEffect,
@@ -136,7 +136,7 @@ export async function baselineCreateCommand(
   // 1. Scan target codebase
   let model;
   try {
-    model = await scanProject(resolvedTarget);
+    model = await scanProjectWithAdapter(resolvedTarget);
   } catch (err) {
     console.error(`Error scanning target: ${(err as Error).message}`);
     return 2;
@@ -245,7 +245,7 @@ export async function baselinePruneCommand(
   // 1. Scan codebase for current diagnostics
   let model;
   try {
-    model = await scanProject(resolvedTarget);
+    model = await scanProjectWithAdapter(resolvedTarget);
   } catch (err) {
     console.error(`Error scanning target: ${(err as Error).message}`);
     return 2;

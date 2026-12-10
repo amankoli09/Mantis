@@ -10,8 +10,8 @@ import {
   formatBundleJson,
   redactConfigObject,
 } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath, redactExecutionResult } from '@mantis/runner';
+import { scanProjectWithAdapter } from '../framework.js';
 
 // Bodies can echo credentials not identifiable from their field names. Preserve
 // their structure while withholding all scalar values in an exported excerpt.
@@ -93,18 +93,10 @@ export async function bundleCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedTarget);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetPath}". Mantis supports Node.js + Express apps.`
-    );
-    return 2;
-  }
-
   // 2. Scan project statically (0 network calls)
   let model: ApiModel;
   try {
-    model = await scanProject(resolvedTarget);
+    model = await scanProjectWithAdapter(resolvedTarget);
   } catch (err) {
     console.error(`Scan Error: ${(err as Error).message}`);
     return 3;

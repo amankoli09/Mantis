@@ -72,6 +72,7 @@ export async function detectFastApi(root: string): Promise<boolean> {
   // 6. Lock files (poetry.lock, uv.lock, Pipfile.lock)
   if (await checkFileContent(path.join(absolute, 'poetry.lock'), LOCK_FASTAPI_REGEX)) return true;
   if (await checkFileContent(path.join(absolute, 'uv.lock'), LOCK_FASTAPI_REGEX)) return true;
+  if (await checkFileContent(path.join(absolute, 'Pipfile.lock'), LOCK_FASTAPI_REGEX)) return true;
 
   // 7. Python source files check
   return await scanForPythonImports(absolute);

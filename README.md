@@ -90,7 +90,7 @@ To preserve trust, Mantis clearly defines its current architectural boundaries (
 - **Destructured Loader Parameters**: Loader functions taking destructured Express app instances (`({ app }: { app: Application }) => ...`) do not statically bind without object binding tracking.
 - **Runtime Helper Path Constants**: Route paths returned by unexecuted runtime helper functions (e.g. `ep(USERS, '/all', 'GET')`) are extracted with `<EXPRESSION>` and marked `uncertain` (`MT-R003`) to maintain zero target code execution.
 - **Complex Mapped & Conditional Types**: Types requiring full compiler type-checker evaluation without AST literals emit `MT-T002` and fall back to conservative inference.
-- **Non-Express Frameworks**: Phase 1 and Phase 2 exclusively support **Express.js**. Fastify, NestJS, Koa, and Hono are not yet supported.
+- **Supported frameworks**: static adapters are available for Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, and Flask. Spring Boot, Go, and Django/DRF adapters are not implemented yet.
 - **Arbitrary Relational Database Fixtures**: Mantis generates baseline and boundary payloads from AST inspection and schemas, but does not inspect live database tables or synthesize relational foreign keys.
 - **Unattended Destructive Operations**: `DELETE` and destructive mutation tests are disabled by default and require explicit configuration plus `--allow-destructive` / `--yes` CLI authorization.
 

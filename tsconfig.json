@@ -6,6 +6,13 @@
     { "path": "./packages/adapter-django" },
     { "path": "./packages/adapter-express" },
     { "path": "./packages/adapter-fastify" },
+    { "path": "./packages/adapter-hono" },
+    { "path": "./packages/adapter-koa" },
+    { "path": "./packages/adapter-nestjs" },
+    { "path": "./packages/adapter-nextjs" },
+    { "path": "./packages/adapter-fastapi" },
+    { "path": "./packages/adapter-flask" },
+    { "path": "./packages/parser-wasm" },
     { "path": "./packages/runner" },
     { "path": "./packages/cli" }
   ]

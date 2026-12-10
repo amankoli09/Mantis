@@ -77,7 +77,7 @@ function localModule(record: RecordFile, value: string): string | undefined {
 
 export async function scanDjango(root: string): Promise<ApiModel> {
   const absolute = path.resolve(root), diagnostics: Diagnostic[] = [], records = new Map<string, RecordFile>();
-  for (const file of await pythonFiles(absolute)) { const source = await fs.readFile(path.join(absolute, file), 'utf8'); const parsed = parseSource('python', source); records.set(file, { file, source, lines: source.split('\n') }); for (const error of parsed.errors) diagnostics.push(createDiagnostic('MT-P001', { file, reason: error.reason }, { file, line: error.line, column: error.column })); }
+  for (const file of await pythonFiles(absolute)) { const source = await fs.readFile(path.join(absolute, file), 'utf8'); const parsed = await parseSource('python', file, source); records.set(file, { file, source, lines: source.split('\n') }); for (const error of parsed.errors) diagnostics.push(createDiagnostic('MT-P001', { file, reason: error.reason }, { file, line: error.line, column: error.column })); }
   const handlers = new Map<string, Handler>(); for (const record of records.values()) for (const [name, handler] of handlersFor(record)) { handlers.set(`${record.file}:${name}`, handler); if (!handlers.has(name)) handlers.set(name, handler); }
   const endpoints: Endpoint[] = []; const visit = (file: string, prefix = '', chain: Array<{ filePath: string; line: number }> = [], seen = new Set<string>()) => {
     if (seen.has(`${file}:${prefix}`)) return; seen.add(`${file}:${prefix}`); const record = records.get(file); if (!record) return;

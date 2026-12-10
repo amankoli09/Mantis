@@ -6,8 +6,8 @@ import {
   exportOpenApi,
   type ExportFormat,
 } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
+import { scanProjectWithAdapter } from '../framework.js';
 
 export interface ExportCliOptions {
   format?: string;
@@ -67,17 +67,9 @@ export async function exportCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedPath);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetDir}". Mantis supports Node.js + Express apps.`
-    );
-    return 2;
-  }
-
   // 2. Perform static analysis
   try {
-    const model = await scanProject(resolvedPath);
+    const model = await scanProjectWithAdapter(resolvedPath);
 
     let output = '';
     if (formatLower === 'postman') {

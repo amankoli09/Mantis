@@ -2,13 +2,13 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import type { FrameworkAdapter } from '@mantis/core';
 
-export type ProjectFramework = 'express' | 'fastify' | 'nestjs' | 'go';
+export type ProjectFramework = 'express' | 'fastify' | 'hono' | 'koa' | 'nestjs' | 'nextjs' | 'fastapi' | 'flask' | 'django' | 'spring' | 'go';
 export type FrameworkDetection =
   | { status: 'selected'; framework: ProjectFramework }
   | { status: 'ambiguous' }
   | { status: 'not-found' };
 
-export const NO_FRAMEWORK_MESSAGE = 'No Express or Fastify project found here. Try: mantis scan <path-to-your-backend>';
+export const NO_FRAMEWORK_MESSAGE = 'No supported API framework project found here. Try: mantis scan <path-to-your-backend>';
 export const MIXED_FRAMEWORK_MESSAGE = 'Multiple frameworks were detected. Scan a framework-specific app subfolder; automatic selection would be ambiguous.';
 
 /** Lightweight selection; framework scanner modules are imported only after selection. */
@@ -21,13 +21,14 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
     const pkg = JSON.parse(await fs.readFile(path.join(resolved, 'package.json'), 'utf8')) as {
       dependencies?: Record<string, unknown>; devDependencies?: Record<string, unknown>; main?: string; module?: string;
     };
-    for (const framework of ['express', 'fastify'] as const) {
+    for (const framework of ['express', 'fastify', 'hono', 'koa'] as const) {
       if (typeof pkg.dependencies?.[framework] === 'string' || typeof pkg.devDependencies?.[framework] === 'string') found.add(framework);
     }
     if (typeof pkg.dependencies?.['@nestjs/core'] === 'string' || typeof pkg.devDependencies?.['@nestjs/core'] === 'string' ||
         typeof pkg.dependencies?.['@nestjs/common'] === 'string' || typeof pkg.devDependencies?.['@nestjs/common'] === 'string') {
       found.add('nestjs');
     }
+    if (typeof pkg.dependencies?.['next'] === 'string' || typeof pkg.devDependencies?.['next'] === 'string') found.add('nextjs');
     for (const entry of [pkg.main, pkg.module]) if (typeof entry === 'string') entries.add(entry);
   } catch { /* Source-only projects remain detectable. */ }
   for (const dir of ['', 'src/']) for (const file of ['app', 'server', 'index']) {
@@ -50,14 +51,14 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
         const node = value as Record<string, unknown>;
         if (node.type === 'ImportDeclaration' && node.importKind !== 'type') {
           const specifier = (node.source as { value?: unknown })?.value;
-          if (specifier === 'express' || specifier === 'fastify') found.add(specifier);
+          if (specifier === 'express' || specifier === 'fastify' || specifier === 'hono' || specifier === 'koa') found.add(specifier);
           if (specifier === '@nestjs/common' || specifier === '@nestjs/core') found.add('nestjs');
         }
         if (node.type === 'CallExpression') {
           const callee = node.callee as { type?: string; name?: string };
           const first = (node.arguments as Array<{ type?: string; value?: unknown }>)?.[0];
           if (callee?.type === 'Identifier' && callee.name === 'require' && first?.type === 'StringLiteral') {
-            if (first.value === 'express' || first.value === 'fastify') found.add(first.value);
+            if (first.value === 'express' || first.value === 'fastify' || first.value === 'hono' || first.value === 'koa') found.add(first.value);
             if (first.value === '@nestjs/common' || first.value === '@nestjs/core') found.add('nestjs');
           }
         }
@@ -70,13 +71,26 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
       visit(ast.program);
     } catch { /* Unreadable or unparseable entry: preserve manifest evidence. */ }
   }
-  try {
-    const { GoAdapter } = await import('@mantis/adapter-go');
-    if (await new GoAdapter().detect(resolved)) found.add('go');
-  } catch { /* The optional Go adapter remains lazily loaded. */ }
   if (found.size > 1) return { status: 'ambiguous' };
   const framework = [...found][0];
   if (framework) return { status: 'selected', framework };
+  // Python, Java (Spring), and Go adapters use source/manifest-level detection
+  // because they do not have a package.json. Keep this lazy so JS projects do
+  // not load their parsers unless their normal entry-point scan found nothing.
+  try {
+    const [{ scanFastApi }, { detectFlask }, { detectDjango }, { detectSpring }, { detectGo }] = await Promise.all([
+      import('@mantis/adapter-fastapi'),
+      import('@mantis/adapter-flask'),
+      import('@mantis/adapter-django'),
+      import('@mantis/adapter-spring'),
+      import('@mantis/adapter-go'),
+    ]);
+    if (await scanFastApi(resolved, { detectOnly: true })) return { status: 'selected', framework: 'fastapi' };
+    if (await detectFlask(resolved)) return { status: 'selected', framework: 'flask' };
+    if (await detectDjango(resolved)) return { status: 'selected', framework: 'django' };
+    if (await detectSpring(resolved)) return { status: 'selected', framework: 'spring' };
+    if (await detectGo(resolved)) return { status: 'selected', framework: 'go' };
+  } catch { /* Preserve the normal not-found result for incomplete projects. */ }
   if (parsedEntry) return { status: 'not-found' };
   // Retain Express's existing source-walk fallback for nonstandard entry layouts.
   const { detectExpress } = await import('@mantis/adapter-express');
@@ -95,10 +109,44 @@ export async function loadProjectAdapter(root: string): Promise<FrameworkAdapter
     const { FastifyAdapter } = await import('@mantis/adapter-fastify');
     return new FastifyAdapter();
   }
+  if (detection.framework === 'hono') {
+    const { HonoAdapter } = await import('@mantis/adapter-hono');
+    return new HonoAdapter();
+  }
+  if (detection.framework === 'koa') {
+    const { KoaAdapter } = await import('@mantis/adapter-koa');
+    return new KoaAdapter();
+  }
+  if (detection.framework === 'nextjs') {
+    const { NextjsAdapter } = await import('@mantis/adapter-nextjs');
+    return new NextjsAdapter();
+  }
+  if (detection.framework === 'fastapi') {
+    const { FastApiAdapter } = await import('@mantis/adapter-fastapi');
+    return new FastApiAdapter();
+  }
+  if (detection.framework === 'flask') {
+    const { FlaskAdapter } = await import('@mantis/adapter-flask');
+    return new FlaskAdapter();
+  }
+  if (detection.framework === 'django') {
+    const { DjangoAdapter } = await import('@mantis/adapter-django');
+    return new DjangoAdapter();
+  }
+  if (detection.framework === 'spring') {
+    const { SpringAdapter } = await import('@mantis/adapter-spring');
+    return new SpringAdapter();
+  }
   if (detection.framework === 'go') {
     const { GoAdapter } = await import('@mantis/adapter-go');
     return new GoAdapter();
   }
   const { ExpressAdapter } = await import('@mantis/adapter-express');
   return new ExpressAdapter();
+}
+
+/** Detect and scan any adapter shipped with the CLI. */
+export async function scanProjectWithAdapter(root: string) {
+  const adapter = await loadProjectAdapter(root);
+  return adapter.scan(root);
 }

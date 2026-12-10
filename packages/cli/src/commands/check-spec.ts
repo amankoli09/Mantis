@@ -10,8 +10,8 @@ import {
   parseBaseline,
   type Baseline,
 } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
+import { scanProjectWithAdapter } from '../framework.js';
 
 export interface CheckSpecCliOptions {
   json?: boolean;
@@ -83,18 +83,10 @@ export async function checkSpecCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedTarget);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetDir}". Mantis Phase 1 supports Node.js + Express apps.`
-    );
-    return 2;
-  }
-
   // 3. Statically scan codebase (zero network requests)
   let model;
   try {
-    model = await scanProject(resolvedTarget);
+    model = await scanProjectWithAdapter(resolvedTarget);
   } catch (err) {
     console.error(`Error scanning codebase: ${(err as Error).message}`);
     return 3;

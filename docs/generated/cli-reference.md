@@ -229,7 +229,7 @@ Re-render a recorded test session or report without network traffic
 
 ### `mantis scan <path>`
 
-Statically scan an Express or Fastify codebase
+Statically scan a supported API codebase
 
 #### Arguments
 

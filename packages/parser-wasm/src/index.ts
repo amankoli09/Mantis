@@ -1,5 +1,6 @@
 /** Lazy, runtime-free Tree-sitter facade shared by non-JS adapters. */
 import { Parser, Language, type Node as TreeSitterNode } from 'web-tree-sitter';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export type ParserLanguage = 'python' | 'java' | 'go';
 export type ParseDiagnostic = { code: 'MT-P001'; file: string; line: number; column: number; reason: string };
@@ -12,8 +13,12 @@ async function language(kind: ParserLanguage): Promise<Language> {
   await initialized;
   let loaded = languages.get(kind);
   if (!loaded) {
-    const wasm = new URL(`./wasm/tree-sitter-${kind}.wasm`, import.meta.url);
-    loaded = Language.load(wasm.pathname);
+    // `import.meta.url` is correct for ESM, while bundled CJS output exposes
+    // the asset relative to the generated module's __filename. Convert through
+    // the URL helpers so Windows drive letters and URL escaping are handled.
+    const moduleUrl = typeof __filename === 'string' ? pathToFileURL(__filename) : import.meta.url;
+    const wasm = new URL(`./wasm/tree-sitter-${kind}.wasm`, moduleUrl);
+    loaded = Language.load(fileURLToPath(wasm));
     languages.set(kind, loaded);
   }
   return loaded;

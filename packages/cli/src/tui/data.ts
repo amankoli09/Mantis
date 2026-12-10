@@ -94,7 +94,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
 
   try {
     const detection = await detectProjectFramework(resolvedPath);
-    if (detection.status === 'selected' && detection.framework === 'fastify') frameworkName = 'Fastify';
+    if (detection.status === 'selected') frameworkName = detection.framework;
     model = await (await loadProjectAdapter(resolvedPath)).scan(resolvedPath);
   } catch (err: unknown) {
     scanError = (err as Error).message || 'Failed to scan project';
@@ -125,7 +125,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   }
 
   const lang = model.project?.language === 'typescript' ? 'TypeScript' : 'JavaScript';
-  const stack = `${model.project?.framework === 'fastify' ? 'Fastify' : 'Express'} · ${lang}`;
+  const stack = `${model.project?.framework ?? frameworkName} · ${lang}`;
 
   const routesCount = model.endpoints.length;
   const confirmedCount = model.endpoints.filter((e) => e.confidence === 'confirmed').length;

@@ -49,7 +49,7 @@ export async function scanCommand(
 
   const resolvedPath = path.resolve(targetPath);
 
-  // 1. Check directory existence and detect Express
+  // 1. Check directory existence and detect the project framework
   try {
     const stat = await fs.stat(resolvedPath);
     if (!stat.isDirectory()) {
@@ -70,10 +70,12 @@ export async function scanCommand(
   // 2. Run static scan
   let model: ApiModel;
   const adapter = await loadProjectAdapter(resolvedPath);
-  if (detection.framework === 'fastify') {
-    try { model = await adapter.scan(resolvedPath); }
-    catch (err) { console.error((err as Error).message); return 2; }
-  } else model = await adapter.scan(resolvedPath);
+  try {
+    model = await adapter.scan(resolvedPath);
+  } catch (err) {
+    console.error((err as Error).message);
+    return 2;
+  }
 
   // 3. Filter diagnostics against baseline (unless --no-baseline is specified)
   let baselinedDiagnosticsCount = 0;

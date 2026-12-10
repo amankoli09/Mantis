@@ -39,7 +39,7 @@ export async function initCommand(options: { out?: string } = {}): Promise<numbe
     console.log(`Created starter configuration file: ${path.basename(targetFile)}`);
     try {
       const detected = await detectProjectFramework(process.cwd());
-      if (detected.status === 'selected') console.log(`Detected framework: ${detected.framework === 'fastify' ? 'Fastify (route extraction pending)' : 'Express'}`);
+      if (detected.status === 'selected') console.log(`Detected framework: ${detected.framework}`);
     } catch { /* Config creation does not require a detected project. */ }
     return 0;
   } catch (err: unknown) {

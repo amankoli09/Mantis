@@ -253,7 +253,7 @@ Empirical validation on real-world open-source Express repositories (benchmarked
 ### 3. Non-Express Frameworks
 
 - **Limitation**:
-  Phase 1 exclusively supports **Express.js** applications. Other frameworks (Fastify, NestJS, Koa, Hono) are not yet supported and are planned for subsequent phases via pluggable adapters.
+  Static scanning supports Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, and Flask through pluggable adapters. Spring Boot, Go, and Django/DRF are not implemented yet.
 
 ### 4. Relational Database Fixture Generation
 

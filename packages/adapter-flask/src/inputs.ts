@@ -71,6 +71,11 @@ export function extractHandlerInputs(options: {
     }
   }
 
+  if (/\brequest\.data\b/.test(body) && !seen.has('body:*')) {
+    seen.add('body:*');
+    params.push({ name: '*', in: 'body', required: 'unknown', type: 'string', provenance: { kind: 'inferred', filePath, line, column: 1 } });
+  }
+
   // 2. Marshmallow: e.g. Pet().load(request.json) or schema.load(request.json)
   const marshmallowMatch = body.match(/([A-Za-z_]\w*)(?:\(\))?\.load\s*\(\s*request\.(?:json|get_json|args|form)/);
   if (marshmallowMatch) {

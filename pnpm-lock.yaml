@@ -259,6 +259,15 @@ importers:
         specifier: ^5.7.3
         version: 5.9.3
 
+  packages/adapter-django:
+    dependencies:
+      '@mantis/core':
+        specifier: workspace:*
+        version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
+
   packages/adapter-express:
     dependencies:
       '@babel/parser':
@@ -410,6 +419,9 @@ importers:
       '@babel/types':
         specifier: ^7.29.8
         version: 7.29.8
+      '@termuijs/ui':
+        specifier: ^0.1.7
+        version: 0.1.7
       commander:
         specifier: ^13.1.0
         version: 13.1.0
@@ -426,18 +438,39 @@ importers:
         specifier: ^3.24.2
         version: 3.25.76
     devDependencies:
+      '@mantis/adapter-django':
+        specifier: workspace:*
+        version: link:../adapter-django
       '@mantis/adapter-express':
         specifier: workspace:*
         version: link:../adapter-express
+      '@mantis/adapter-fastapi':
+        specifier: workspace:*
+        version: link:../adapter-fastapi
       '@mantis/adapter-fastify':
         specifier: workspace:*
         version: link:../adapter-fastify
+      '@mantis/adapter-flask':
+        specifier: workspace:*
+        version: link:../adapter-flask
       '@mantis/adapter-go':
         specifier: workspace:*
         version: link:../adapter-go
+      '@mantis/adapter-hono':
+        specifier: workspace:*
+        version: link:../adapter-hono
+      '@mantis/adapter-koa':
+        specifier: workspace:*
+        version: link:../adapter-koa
       '@mantis/adapter-nestjs':
         specifier: workspace:*
         version: link:../adapter-nestjs
+      '@mantis/adapter-nextjs':
+        specifier: workspace:*
+        version: link:../adapter-nextjs
+      '@mantis/adapter-spring':
+        specifier: workspace:*
+        version: link:../adapter-spring
       '@mantis/core':
         specifier: workspace:*
         version: link:../core
@@ -1436,8 +1469,35 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
+
   '@swc/helpers@0.5.15':
     resolution: {integrity: sha512-JQ5TuMi45Owi4/BIMAJBoSQoOJu12oOk/gADqlcUL9JEdHB8vyjUSsxqeNXnmXHjYKMi2WcYtezGEEhqUI/E2g==}
+
+  '@termuijs/core@0.1.7':
+    resolution: {integrity: sha512-gVFlizo4+gyvC1DY/RhREkNW157R4tvL4Z2S5I+JGuCbLFfdf07q6hGp3KpbMHO48s6Nny+6hS2QKVQb3QJP/g==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
+
+  '@termuijs/jsx@0.1.7':
+    resolution: {integrity: sha512-oTL1AQGZwUM8k12sV8PT2DAuuolFqTaJ3A+wgltdrtRR0kreODq0EDjHQ6iZWb4BQV3/5VyBHHykK/9yGkMr4w==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
+
+  '@termuijs/motion@0.1.7':
+    resolution: {integrity: sha512-j+gCcBYNFYw3RmC2zETXRT2AyJf5TxHV6hf0QQv3H2nvyZAxEyduhDcPlVwFzlhfRvSdXdPI9JtMLaHbLyRnFg==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
+
+  '@termuijs/tss@0.1.7':
+    resolution: {integrity: sha512-9xs1kQti0XtCOLT878BEluiwO0fEkzO3ls6Q3Nz/6PV1ijxjaUIEHBnd4+ORekMTxLhUMMofQ3hv5t9t7/UBag==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
+
+  '@termuijs/ui@0.1.7':
+    resolution: {integrity: sha512-2SknlX8hCvauxBcdZXQvF0m1/cgqhiDfR3jw28J8EKO4a786wveMLV1IqUTIhZ8BJzaXTBS67V9s8TflPDLwoA==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
+
+  '@termuijs/widgets@0.1.7':
+    resolution: {integrity: sha512-Duo/hEzkWXa5yTuIlK6cBxgPyni1UoaqAXkMwIsJS0Mut3AqoJ/E0us9Ca1P+RphDfFLRcuqQebbS0LPdfFM+w==}
+    engines: {bun: '>=1.3.0', node: '>=18.0.0'}
 
   '@types/babel__traverse@7.28.0':
     resolution: {integrity: sha512-8PvcXf70gTDZBgt9ptxJ8elBeBjcLOAcOtoO/mPJjtji1+CdGbHgm77om1GrsPxsiE+uXIpNSK64UYaIwQXd4Q==}
@@ -3655,9 +3715,42 @@ snapshots:
   '@rollup/rollup-win32-x64-msvc@4.63.5':
     optional: true
 
+  '@standard-schema/spec@1.1.0': {}
+
   '@swc/helpers@0.5.15':
     dependencies:
       tslib: 2.8.1
+
+  '@termuijs/core@0.1.7': {}
+
+  '@termuijs/jsx@0.1.7':
+    dependencies:
+      '@termuijs/core': 0.1.7
+      '@termuijs/motion': 0.1.7
+      '@termuijs/widgets': 0.1.7
+
+  '@termuijs/motion@0.1.7':
+    dependencies:
+      '@termuijs/core': 0.1.7
+
+  '@termuijs/tss@0.1.7':
+    dependencies:
+      '@termuijs/core': 0.1.7
+      '@termuijs/jsx': 0.1.7
+      '@termuijs/widgets': 0.1.7
+
+  '@termuijs/ui@0.1.7':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@termuijs/core': 0.1.7
+      '@termuijs/jsx': 0.1.7
+      '@termuijs/tss': 0.1.7
+      '@termuijs/widgets': 0.1.7
+
+  '@termuijs/widgets@0.1.7':
+    dependencies:
+      '@termuijs/core': 0.1.7
+      '@termuijs/motion': 0.1.7
 
   '@types/babel__traverse@7.28.0':
     dependencies:

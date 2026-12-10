@@ -1,7 +1,7 @@
 {
   "name": "mantis",
   "version": "0.2.0-alpha.0",
-  "description": "Safe, static-first API contract testing and vulnerability scanner for Express.js",
+  "description": "Safe, static-first API contract testing and vulnerability scanner for supported API frameworks",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -64,6 +64,7 @@
     "@babel/parser": "^7.29.9",
     "@babel/traverse": "^7.29.8",
     "@babel/types": "^7.29.8",
+    "@termuijs/ui": "^0.1.7",
     "commander": "^13.1.0",
     "picocolors": "^1.1.1",
     "undici": "^6.21.1",
@@ -71,10 +72,17 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@mantis/adapter-nestjs": "workspace:*",
-    "@mantis/adapter-fastify": "workspace:*",
-    "@mantis/adapter-go": "workspace:*",
+    "@mantis/adapter-django": "workspace:*",
     "@mantis/adapter-express": "workspace:*",
+    "@mantis/adapter-fastapi": "workspace:*",
+    "@mantis/adapter-fastify": "workspace:*",
+    "@mantis/adapter-flask": "workspace:*",
+    "@mantis/adapter-go": "workspace:*",
+    "@mantis/adapter-hono": "workspace:*",
+    "@mantis/adapter-koa": "workspace:*",
+    "@mantis/adapter-nestjs": "workspace:*",
+    "@mantis/adapter-nextjs": "workspace:*",
+    "@mantis/adapter-spring": "workspace:*",
     "@mantis/core": "workspace:*",
     "@mantis/runner": "workspace:*"
   }

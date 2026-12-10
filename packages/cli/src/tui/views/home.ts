@@ -1,8 +1,5 @@
 import type { AppState } from '../state.js';
 import {
-  MANTIS_LOGO_LINES,
-  MANTIS_LOGO_WIDTH,
-  MANTIS_LOGO_CAPTION,
   MANTIS_WORDMARK_LINES,
   MANTIS_TAGLINE,
 } from '../logo.js';
@@ -31,9 +28,13 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   // Styling helpers honoring noColor
   const bold = noColor ? (s: string) => s : (s: string) => `\x1b[1m${s}\x1b[0m`;
   const dim = noColor ? (s: string) => s : (s: string) => `\x1b[2m${s}\x1b[0m`;
-  const green = noColor ? (s: string) => s : (s: string) => `\x1b[32m${s}\x1b[0m`;
   const brightGreen = noColor ? (s: string) => s : (s: string) => `\x1b[92m${s}\x1b[0m`;
+  const cyan = noColor ? (s: string) => s : (s: string) => `\x1b[36m${s}\x1b[0m`;
+  const brightCyan = noColor ? (s: string) => s : (s: string) => `\x1b[96m${s}\x1b[0m`;
+  const blue = noColor ? (s: string) => s : (s: string) => `\x1b[34m${s}\x1b[0m`;
+  const magenta = noColor ? (s: string) => s : (s: string) => `\x1b[35m${s}\x1b[0m`;
   const yellow = noColor ? (s: string) => s : (s: string) => `\x1b[33m${s}\x1b[0m`;
+  const white = noColor ? (s: string) => s : (s: string) => `\x1b[97m${s}\x1b[0m`;
   const reverse = (s: string) => `\x1b[7m${s}\x1b[27m`;
 
   // 1. Minimum size guard
@@ -48,42 +49,43 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   }
 
   const d = state.data;
-  const twoColumn = width >= 100;
-
   // Header line (Row 1)
-  const leftHead = `${bold('mantis')} ${dim('0.2.0-alpha')}`;
+  const leftHead = `${brightGreen(bold('mantis'))} ${dim('0.2.0-alpha')}`;
   const badgeText = state.run.phase === 'idle' ? 'SAFE · read-only · no requests sent' : 'SAFE · read-only';
   const badge = noColor
     ? `[${badgeText}]`
-    : `\x1b[42;30m ${badgeText} \x1b[0m`;
+    : `\x1b[48;5;22m\x1b[97m ${badgeText} \x1b[0m`;
 
   const headerSpacing = Math.max(1, width - stringWidth(leftHead) - stringWidth(badge));
   const row1 = `${leftHead}${' '.repeat(headerSpacing)}${badge}`;
 
-  // Build Right Column Boxes
-  const rightWidth = twoColumn ? width - MANTIS_LOGO_WIDTH - 3 : width;
+  // Build full-width information boxes. The home screen intentionally keeps
+  // the interface focused on scan status and actions rather than decorative art.
+  const rightWidth = width;
 
-  function renderBox(title: string, rows: string[]): string[] {
+  function renderBox(title: string, rows: string[], accent: (s: string) => string): string[] {
     const boxLines: string[] = [];
-    const titleDecorated = green(bold(title));
+    const titleDecorated = accent(bold(title));
     const rawTitleLen = title.length;
     const remainingBorder = Math.max(0, rightWidth - rawTitleLen - 6);
     const leftDash = Math.floor(remainingBorder / 2);
     const rightDash = remainingBorder - leftDash;
 
-    boxLines.push(`╭─${'─'.repeat(leftDash)} ${titleDecorated} ${'─'.repeat(rightDash)}─╮`);
+    const top = `╭─${'─'.repeat(leftDash)} ${titleDecorated} ${'─'.repeat(rightDash)}─╮`;
+    const bottom = `╰${'─'.repeat(Math.max(0, rightWidth - 2))}╯`;
+    boxLines.push(accent(top));
     for (const r of rows) {
       const visibleW = stringWidth(r);
       const padding = Math.max(0, rightWidth - visibleW - 4);
-      boxLines.push(`│  ${r}${' '.repeat(padding)}│`);
+      boxLines.push(`${accent('│')}  ${r}${' '.repeat(padding)}${accent('│')}`);
     }
-    boxLines.push(`╰${'─'.repeat(Math.max(0, rightWidth - 2))}╯`);
+    boxLines.push(accent(bottom));
     return boxLines;
   }
 
   function formatRow(label: string, value: string): string {
     const paddedLabel = padWidth(label, 9, 'left');
-    return `${brightGreen(bold(paddedLabel))} ${value}`;
+    return `${brightCyan(bold(paddedLabel))} ${white(value)}`;
   }
 
   // 1. Project Box
@@ -161,16 +163,16 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   }
 
   // Combine right-column content
-  const safetyBox = renderBox('Safety', safetyRows);
+  const safetyBox = renderBox('Safety', safetyRows, yellow);
   const rightColumnLines: string[] = [
-    ...MANTIS_WORDMARK_LINES.map((l) => green(bold(l))),
+    ...MANTIS_WORDMARK_LINES.map((l) => brightGreen(bold(l))),
     '',
-    dim(MANTIS_TAGLINE),
+    `${dim('◆')} ${cyan(MANTIS_TAGLINE)}`,
     '',
-    ...renderBox('Project', projectRows),
-    ...renderBox('Scan', scanRows),
+    ...renderBox('Project', projectRows, cyan),
+    ...renderBox('Scan', scanRows, blue),
     ...(height >= 29 ? safetyBox : [dim('Safety: read-only · writes off · remote blocked')]),
-    ...renderBox('Start', startRows),
+    ...renderBox('Start', startRows, magenta),
   ];
 
   // Compose overall page
@@ -178,24 +180,8 @@ export function viewHome(state: AppState, options: ViewOptions = {}): string[] {
   fullPageLines.push(row1);
   fullPageLines.push(''); // blank row 2
 
-  if (twoColumn) {
-    // Build left column lines
-    const leftColumnLines: string[] = [
-      '', // top vertical offset
-      ...MANTIS_LOGO_LINES.map((l) => green(l)),
-      dim(padWidth(MANTIS_LOGO_CAPTION, MANTIS_LOGO_WIDTH, 'center')),
-    ];
-
-    const bodyRowCount = Math.max(leftColumnLines.length, rightColumnLines.length);
-    for (let i = 0; i < bodyRowCount; i++) {
-      const leftPart = padWidth(leftColumnLines[i] ?? '', MANTIS_LOGO_WIDTH, 'left');
-      const rightPart = rightColumnLines[i] ?? '';
-      fullPageLines.push(`${leftPart}   ${rightPart}`);
-    }
-  } else {
-    for (const r of rightColumnLines) {
-      fullPageLines.push(r);
-    }
+  for (const r of rightColumnLines) {
+    fullPageLines.push(r);
   }
 
   // Help overlay if active

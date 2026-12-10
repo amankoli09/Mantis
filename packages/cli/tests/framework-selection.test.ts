@@ -18,6 +18,17 @@ describe('framework selection', () => {
   it.each(['express', 'fastify'] as const)('detects %s from package dependencies', async framework => {
     expect(await detectProjectFramework(await fixture({ [framework]: '*' }))).toMatchObject({ status: 'selected', framework });
   });
+  it.each([
+    [{ hono: '*' }, 'hono'],
+    [{ koa: '*', '@koa/router': '*' }, 'koa'],
+    [{ next: '*' }, 'nextjs'],
+    [{ fastapi: '*' }, 'fastapi'],
+    [{ flask: '*' }, 'flask'],
+  ] as const)('detects and loads %s', async (dependencies, framework) => {
+    const root = await fixture(dependencies);
+    expect(await detectProjectFramework(root)).toMatchObject({ status: 'selected', framework });
+    expect((await loadProjectAdapter(root)).name).toBe(`adapter-${framework}` === 'adapter-nextjs' ? 'adapter-nextjs' : `adapter-${framework}`);
+  });
   it('refuses a mixed project and gives subfolder guidance', async () => {
     const root = await fixture({ express: '*', fastify: '*' });
     await expect(loadProjectAdapter(root)).rejects.toThrow('framework-specific app subfolder');

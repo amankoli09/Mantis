@@ -7,8 +7,8 @@ import {
   formatAuditTerminal,
   type RunnerConfig,
 } from '@mantis/core';
-import { detectExpress, scanProject } from '@mantis/adapter-express';
 import { loadConfig, resolveSafeOutputPath } from '@mantis/runner';
+import { scanProjectWithAdapter } from '../framework.js';
 
 export interface AuditCliOptions {
   config?: string;
@@ -56,14 +56,6 @@ export async function auditCommand(
     return 2;
   }
 
-  const detection = await detectExpress(resolvedPath);
-  if (!detection.detected) {
-    console.error(
-      `Error: No Express backend detected at "${targetDir}". Mantis Phase 1 supports Node.js + Express apps.`,
-    );
-    return 2;
-  }
-
   // 2. Load runner configuration if available
   let config: RunnerConfig | null = null;
   try {
@@ -95,7 +87,7 @@ export async function auditCommand(
   // 3. Statically scan application code (zero network traffic)
   let model;
   try {
-    model = await scanProject(resolvedPath);
+    model = await scanProjectWithAdapter(resolvedPath);
   } catch (err) {
     console.error(`Scan Error: ${(err as Error).message}`);
     return 3;

@@ -6,10 +6,11 @@ Fixture counts and oracle results are NOT VERIFIED unless explicitly recorded.
 
 | Engine | Tier | Branch | Status | Fixtures | Oracle | Startup median | Tarball | Known limitations |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Express JS/TS | Existing | integration/all-engines | Existing implementation; new tier gates not verified | NOT VERIFIED | NOT VERIFIED | 128.84 ms baseline | 292.3 KB baseline | See README limitations |
-| Fastify | In progress | integration/all-engines | Direct routes and local plugins on main; imported plugins in PR #120 | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Full extraction, oracle and integration gates remain |
-| Hono, Koa, Next.js, NestJS | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
-| FastAPI, Flask, Spring Boot, Go, Django/DRF | Not assessed | — | Pending | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | No support claim |
+| Express JS/TS | Supported | integration/all-engines | Static extraction and CLI integration | NOT VERIFIED | NOT VERIFIED | 128.84 ms baseline | 292.3 KB baseline | See adapter tests and known limitations |
+| Fastify | Supported | integration/all-engines | Static extraction with conservative incomplete-discovery diagnostics | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Runtime oracle and full extraction coverage remain |
+| Hono, Koa, Next.js, NestJS | Supported | integration/all-engines | Static adapters integrated into CLI selection and scan/export/audit flows | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Framework-specific edge cases remain documented in adapter tests |
+| FastAPI, Flask | Supported | integration/all-engines | Static Python adapters integrated into CLI selection and scan/export/audit flows | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED | Schema and advanced class/factory cases remain |
+| Spring Boot, Go, Django/DRF | Not implemented | — | No adapter package exists yet | — | — | — | — | Requires new language/framework adapters |
 
 ## Decision log
 

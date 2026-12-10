@@ -556,7 +556,12 @@ export async function scanFastApi(root: string, options: ScanOptions = {}): Prom
     }
   };
 
-  const roots = [...routers.values()].filter((router) => /(?:^|:)app$/.test(`${router.file.file}:${router.name}`));
+  // FastAPI applications are not required to be named `app` (and projects
+  // commonly use `api`, `application`, or a factory result). Treat every
+  // router that is not mounted beneath another discovered router as a root;
+  // mounted routers are reached recursively from their parent.
+  const mounted = new Set(mounts.map((mount) => `${mount.file.file}:${mount.target}`));
+  const roots = [...routers.values()].filter((router) => !mounted.has(`${router.file.file}:${router.name}`));
   for (const router of roots) {
     build(router, '', [], []);
   }

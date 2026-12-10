@@ -9,8 +9,8 @@ import {
   type ApiModel,
   type ApiModelDiff,
 } from '@mantis/core';
-import { scanProject, detectExpress } from '@mantis/adapter-express';
 import { resolveSafeOutputPath } from '@mantis/runner';
+import { scanProjectWithAdapter } from '../framework.js';
 import {
   diffApiModels,
   diffReports,
@@ -359,16 +359,7 @@ async function handleGitDiff(
         const materialized = await materializeGitRef(cwd, baseRef!, subpath);
         baseCleanup = materialized.cleanup;
 
-        // Verify Express backend detection in extracted directory
-        const detection = await detectExpress(materialized.extractedPath);
-        if (!detection.detected) {
-          console.error(
-            `Error: No Express backend detected at base ref "${baseRef}" (subpath: "${subpath ?? '.'}").`
-          );
-          return 2;
-        }
-
-        baseModel = await scanProject(materialized.extractedPath);
+        baseModel = await scanProjectWithAdapter(materialized.extractedPath);
         // Normalize base model endpoint provenance filePaths from materialized tempDir to repository relative paths
         const baseExtractedDir = materialized.extractedPath;
         for (const ep of baseModel.endpoints) {
@@ -401,15 +392,7 @@ async function handleGitDiff(
         const materialized = await materializeGitRef(cwd, headRef, subpath);
         headCleanup = materialized.cleanup;
 
-        const detection = await detectExpress(materialized.extractedPath);
-        if (!detection.detected) {
-          console.error(
-            `Error: No Express backend detected at head ref "${headRef}" (subpath: "${subpath ?? '.'}").`
-          );
-          return 2;
-        }
-
-        headModel = await scanProject(materialized.extractedPath);
+        headModel = await scanProjectWithAdapter(materialized.extractedPath);
         // Normalize head model endpoint provenance filePaths from materialized tempDir to repository relative paths
         const headExtractedDir = materialized.extractedPath;
         for (const ep of headModel.endpoints) {
@@ -427,15 +410,7 @@ async function handleGitDiff(
       headLabel = workingTreeSummary ? 'working tree (dirty)' : 'working tree';
       const scanDir = subpath ? path.resolve(cwd, subpath) : cwd;
 
-      const detection = await detectExpress(scanDir);
-      if (!detection.detected) {
-        console.error(
-          `Error: No Express backend detected at working tree (subpath: "${subpath ?? '.'}").`
-        );
-        return 2;
-      }
-
-      headModel = await scanProject(scanDir);
+      headModel = await scanProjectWithAdapter(scanDir);
     }
   } finally {
     if (headCleanup) {

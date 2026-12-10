@@ -62,7 +62,7 @@ describe('TUI Pure View Functions', () => {
     expect(fullText).not.toContain('( O )');
   });
 
-  it('renders two-column layout with logo at 100x28 and 120x30 (100+ cols)', () => {
+  it('renders the full-width layout at 100x28 and 120x30', () => {
     const state = { ...createInitialState(100, 28), data: sampleData };
     const lines = viewHome(state, { noColor: false });
     expect(lines.length).toBe(28);
@@ -75,8 +75,8 @@ describe('TUI Pure View Functions', () => {
     const fullText = lines.map(stripAnsi).join('\n');
     // Contains header badge
     expect(fullText).toContain('SAFE · read-only · no requests sent');
-    // Contains ASCII logo
-    expect(fullText).toContain('( O )');
+    // Decorative mascot is intentionally omitted from the home screen.
+    expect(fullText).not.toContain('( O )');
     // Contains wordmark tagline
     expect(fullText).toContain('Find the API risks hiding in your code');
     // Contains panels
@@ -124,9 +124,9 @@ describe('TUI Pure View Functions', () => {
     expect(viewHome(state).map(stripAnsi).join('\n')).toContain(`${count} ${count === 1 ? 'finding' : 'findings'}`);
   });
 
-  it('shows the mascot at 100 columns but not 99', () => {
-    expect(viewHome(createInitialState(100, 30)).map(stripAnsi).join('\n')).toContain('( O )');
-    expect(viewHome(createInitialState(99, 30)).map(stripAnsi).join('\n')).not.toContain('( O )');
+  it('does not render the decorative mascot at any supported width', () => {
+    expect(viewHome(createInitialState(100, 30)).map(stripAnsi).join('\n')).not.toContain('( O )');
+    expect(viewHome(createInitialState(120, 30)).map(stripAnsi).join('\n')).not.toContain('( O )');
   });
 
   it('separates wordmark and tagline and fills the selected menu row', () => {
