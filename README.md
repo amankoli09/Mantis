@@ -1,4 +1,4 @@
-<img width="1429" height="804" alt="Banner" src="https://github.com/user-attachments/assets/47de3c04-60a1-45b0-885c-121e993101b0" />
+<img width="1672" height="941" alt="Banner2" src="https://github.com/user-attachments/assets/18dd3566-2ff4-4574-aeff-231cc53d40c8" />
 
 # Mantis
 
