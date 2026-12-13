@@ -15,6 +15,9 @@ export * from './recorder.js';
 // Runner orchestrator
 export * from './runner.js';
 
+// Automatic server lifecycle management
+export * from './server-manager.js';
+
 import type { RunnerConfig, RequestPlan, ExecutionResult, TestRunnerEngine } from '@mantis/core';
 import { executeRequest } from './http-client.js';
 import { redactExecutionResult } from './recorder.js';

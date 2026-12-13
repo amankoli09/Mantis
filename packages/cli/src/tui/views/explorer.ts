@@ -4,6 +4,19 @@ import { summarizeResults } from '../run-coordinator.js';
 
 export interface ViewOptions { noColor?: boolean }
 
+function methodPill(method: string, noColor?: boolean): string {
+  const m = method.toUpperCase();
+  if (noColor) return m;
+  switch (m) {
+    case 'GET': return `\x1b[42m\x1b[30m\x1b[1m${m}\x1b[0m`;
+    case 'POST': return `\x1b[44m\x1b[97m\x1b[1m${m}\x1b[0m`;
+    case 'PUT':
+    case 'PATCH': return `\x1b[43m\x1b[30m\x1b[1m${m}\x1b[0m`;
+    case 'DELETE': return `\x1b[41m\x1b[97m\x1b[1m${m}\x1b[0m`;
+    default: return `\x1b[48;5;240m\x1b[97m\x1b[1m${m}\x1b[0m`;
+  }
+}
+
 export function viewExplorer(state: AppState, options: ViewOptions = {}): string[] {
   void options;
   const { width, height } = state;
@@ -71,18 +84,65 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
   const filled = total ? Math.min(10, Math.floor(completed * 10 / total)) : 0;
   const progress = state.run.phase === 'running' || state.run.phase === 'cancelling'
     ? `Running ${completed}/${total} [${'='.repeat(filled)}${' '.repeat(10 - filled)}] · ${counts.findings} findings · ${counts.skipped} skipped` : '';
-  const lines = [fit(progress || `Routes explorer · ${routes.length} ${routes.length === 1 ? 'route' : 'routes'}   Esc back`), fit(`Filter: ${state.filter}${state.filtering ? '▏' : ''}`), fit(`${start ? `↑ ${start} more` : ''}`)];
+  const noColor = options.noColor;
+  const dim = (s: string) => (noColor ? s : `\x1b[90m${s}\x1b[0m`);
+  const bold = (s: string) => (noColor ? s : `\x1b[1m\x1b[97m${s}\x1b[0m`);
+  const cyan = (s: string) => (noColor ? s : `\x1b[36m${s}\x1b[0m`);
+
+  const headerText = progress || `>_ Routes explorer · ${routes.length} ${routes.length === 1 ? 'route' : 'routes'}   Esc back`;
+  const lines = [
+    bold(fit(headerText)),
+    cyan(fit(`Filter: ${state.filter}${state.filtering ? '▏' : ''}`)),
+    dim(fit(`${start ? `↑ ${start} more` : '─'.repeat(width)}`)),
+  ];
   for (let i = 0; i < rows; i++) {
     const route = routes[start + i];
     const icon = route ? ({ passed: '✓', finding: '✗', error: '!', skipped: '-' } as const)[state.run.results[route.id]?.status] ?? ' ' : ' ';
     const mark = route && state.markedRouteIds.includes(route.id) ? '*' : ' ';
-    const label = route ? fit(`${icon} ${route.method} ${route.path}${mark === '*' ? ' *' : ''}`, listWidth) : ' '.repeat(listWidth);
-    const marked = route && start + i === selected ? `\x1b[7m${label}\x1b[27m` : label;
-    lines.push(`${marked} │ ${fit(details[scroll + i] ?? '', detailWidth)}`);
+    const plainLabel = route ? fit(`${icon} ${route.method} ${route.path}${mark === '*' ? ' *' : ''}`, listWidth) : ' '.repeat(listWidth);
+    const isSelected = Boolean(route && start + i === selected);
+    let renderedLabel = plainLabel;
+    if (isSelected) {
+      renderedLabel = `\x1b[7m${plainLabel}\x1b[27m`;
+    } else if (route && !noColor) {
+      const pill = methodPill(route.method, noColor);
+      renderedLabel = plainLabel.replace(route.method, pill);
+    }
+    const rawDetail = details[scroll + i] ?? '';
+    const detailText = fit(rawDetail, detailWidth);
+    let styledDetail = detailText;
+    if (!noColor && rawDetail) {
+      if (scroll + i === 0 && endpoint) {
+        const pill = methodPill(endpoint.method, noColor);
+        styledDetail = detailText.replace(endpoint.method, pill);
+      } else if (rawDetail.endsWith(':') && !rawDetail.startsWith(' ')) {
+        styledDetail = `\x1b[1m\x1b[36m${detailText}\x1b[0m`;
+      } else if (rawDetail.startsWith('Confidence: confirmed')) {
+        styledDetail = detailText.replace('confirmed', '\x1b[32mconfirmed\x1b[0m');
+      } else if (rawDetail.startsWith('Confidence: uncertain')) {
+        styledDetail = detailText.replace('uncertain', '\x1b[33muncertain\x1b[0m');
+      } else if (rawDetail.startsWith('Uncertain:') || rawDetail.startsWith('Reason:')) {
+        styledDetail = `\x1b[33m${detailText}\x1b[0m`;
+      } else if (rawDetail.startsWith('Effect: destructive')) {
+        styledDetail = detailText.replace('destructive', '\x1b[31mdestructive\x1b[0m');
+      } else if (rawDetail.startsWith('Effect: write')) {
+        styledDetail = detailText.replace('write', '\x1b[33mwrite\x1b[0m');
+      } else if (rawDetail.startsWith('Effect: read')) {
+        styledDetail = detailText.replace('read', '\x1b[32mread\x1b[0m');
+      } else if (
+        rawDetail.startsWith('Source:') ||
+        rawDetail === '  none found' ||
+        rawDetail === '  unknown' ||
+        rawDetail === 'A proxy or gateway may still protect it.'
+      ) {
+        styledDetail = `\x1b[90m${detailText}\x1b[0m`;
+      }
+    }
+    lines.push(`${renderedLabel} ${dim('│')} ${styledDetail}`);
   }
   const below = routes.length - start - rows;
   const more = Math.max(0, details.length - scroll - rows);
-  lines.push(fit(`${below > 0 ? `↓ ${below} more` : ''}${more ? `   … ${more} more lines` : ''}`));
-  lines.push(fit('↑↓ routes   / filter   Space mark   R run   S summary   J/K evidence   Esc back   q quit'));
+  lines.push(dim(fit(`${below > 0 ? `↓ ${below} more` : ''}${more ? `   … ${more} more lines` : ''}`)));
+  lines.push(dim(fit('↑↓ routes   / filter   Space mark   R run   S summary   J/K evidence   Esc back   q quit')));
   return lines.slice(0, height);
 }

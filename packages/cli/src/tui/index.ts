@@ -9,7 +9,7 @@ import { viewBaseUrl, viewPreflightError, viewRunSummary, summaryRouteIds } from
 import { runModelRoutes, type RouteRunResult } from './run-coordinator.js';
 import { combineReports, createRunConfig, preflightTarget, saveRunSession } from './run-project.js';
 import { exportRunReport, type ExportFormat } from './export.js';
-import { createTestRunner } from '@mantis/runner';
+import { createTestRunner, ensureServerRunning, type ManagedServer } from '@mantis/runner';
 import { promises as fs } from 'node:fs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -102,8 +102,9 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       if (!model || !model.endpoints.length) { dispatch({ type: 'SHOW_TOAST', message: 'No routes available to run.' }); return; }
       const ids = routeIds ?? (state.markedRouteIds.length ? state.markedRouteIds : model.endpoints.map((endpoint) => endpoint.id));
       dispatch({ type: 'RUN_PREFLIGHT', routeIds: ids });
-      const url = state.baseUrl || state.data?.baseUrl;
-      if (!url) { dispatch({ type: 'OPEN_SCREEN', screen: 'url' }); return; }
+      const fw = model.project?.framework;
+      const defaultPort = fw === 'fastapi' || fw === 'flask' || fw === 'django' ? 8000 : fw === 'go' || fw === 'spring' ? 8080 : 3000;
+      const url = state.baseUrl || state.data?.baseUrl || `http://127.0.0.1:${defaultPort}`;
       dispatch({ type: 'SET_BASE_URL', value: url });
       void runAfterPreflight(ids);
     }
@@ -112,8 +113,16 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       const sequence = ++preflightSequence;
       const root = path.resolve(options.projectPath ?? '.');
       let started = false;
+      let managedServer: ManagedServer | undefined;
       try {
         const config = await createRunConfig(root, state.baseUrl);
+        if (typeof ensureServerRunning === 'function') {
+          managedServer = await ensureServerRunning({
+            projectRoot: root,
+            baseUrl: config.baseUrl,
+            framework: state.data?.model?.project?.framework,
+          });
+        }
         const check = await preflightTarget(config.baseUrl);
         if (sequence !== preflightSequence || resolved) return;
         if (!check.ok) { dispatch({ type: 'PREFLIGHT_ERROR', message: check.error ?? 'Target unreachable' }); return; }
@@ -160,6 +169,8 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
         if (resolved || sequence !== preflightSequence) return;
         if (started) fatal(error);
         else dispatch({ type: 'PREFLIGHT_ERROR', message: error instanceof Error ? error.message : String(error) });
+      } finally {
+        await managedServer?.stop();
       }
     }
 

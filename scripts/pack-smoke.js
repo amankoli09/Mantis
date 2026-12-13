@@ -97,8 +97,8 @@ try {
 
   console.log(`   ✓ Whitelist enforced: ${tarList.length} items verified with 0 forbidden files.`);
 
-  // Size budget check (compressed size budget: 350 KB)
-  const MAX_COMPRESSED_KB = 350;
+  // The package includes the Tree-sitter runtime and three language grammars.
+  const MAX_COMPRESSED_KB = 850;
   if (sizeKb > MAX_COMPRESSED_KB) {
     throw new Error(
       `Tarball size (${sizeKb.toFixed(1)} KB) exceeds budget of ${MAX_COMPRESSED_KB} KB`,
@@ -164,6 +164,30 @@ module.exports = app;
     throw new Error(`Unexpected scan output:\n${scanOutput}`);
   }
   console.log('   ✓ npx mantis scan succeeded and discovered endpoints');
+
+  // Exercise the installed package, not workspace source, including all WASM grammars.
+  for (const [framework, fixture, endpoint] of [
+    ['Fastify', 'packages/oracle-fixtures/fastify-app', '/health'],
+    ['Hono', 'fixtures/hono/simple', '/api/users'],
+    ['Koa', 'packages/adapter-koa/tests/fixtures/detection', '/detected'],
+    ['Nestjs', 'fixtures/nestjs/routes', '/users'],
+    ['Nextjs', 'fixtures/nextjs/detection/valid', 'src/app/route.ts'],
+    ['Fastapi', 'fixtures/fastapi/routes-get', '/users'],
+    ['Flask', 'fixtures/flask/routes-stacked', '/a'],
+    ['Django', 'fixtures/django/routes', '/health'],
+    ['Spring', 'fixtures/spring/routes', '/api/users'],
+    ['Go', 'fixtures/go/net-http-host', 'example.com/hosted'],
+  ]) {
+    const fixtureDir = path.join(consumerDir, `fixture-${framework.toLowerCase()}`);
+    fs.cpSync(path.join(repoRoot, fixture), fixtureDir, { recursive: true });
+    const output = execFileSync(process.execPath, [path.join(consumerDir, 'node_modules/mantis/dist/bin.js'), 'scan', '.'], {
+      cwd: fixtureDir,
+      encoding: 'utf-8',
+      env: { ...process.env, NO_COLOR: '1' },
+    });
+    if (!output.includes(`Framework: ${framework} `) || !output.includes(endpoint)) throw new Error(`${framework} scan did not discover ${endpoint}:\n${output}`);
+    console.log(`   ✓ Installed ${framework} engine discovered ${endpoint}`);
+  }
 
   // 7. Run publint & @arethetypeswrong/cli
   console.log('7. Running publint verification...');

@@ -34,6 +34,7 @@ import {
   preflightCheck,
   resolveSafeOutputPath,
   createTestRunner,
+  ensureServerRunning,
   saveSession,
   executeRequest,
   redactExecutionResult,
@@ -467,7 +468,21 @@ export async function testCommand(
   // 8. Live Execution
   const runner = createTestRunner(config);
   const minConfidence = options.minConfidence ?? 'medium';
-  const report: Report = await runTests({ model, config, runner, minConfidence });
+  const managedServer = await ensureServerRunning({
+    projectRoot: resolvedTarget,
+    baseUrl: config.baseUrl,
+    framework: model.project?.framework,
+  });
+  if (managedServer.started) {
+    console.log(`Started target server (${managedServer.command ?? 'auto-detected'}) at ${config.baseUrl}`);
+  }
+
+  let report: Report;
+  try {
+    report = await runTests({ model, config, runner, minConfidence });
+  } finally {
+    await managedServer.stop();
+  }
 
   // 9. Load baseline and filter findings (unless --no-baseline is specified)
   let baseline: Baseline | undefined;
