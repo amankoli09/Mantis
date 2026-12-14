@@ -43,7 +43,7 @@ describe('CLI mantis export command', () => {
     const code = await exportCommand(nestedRoutersDir, { format: 'postman' });
     expect(code).toBe(0);
 
-    const loggedOutput = logSpy.mock.calls.map((c) => c[0]).join('\n');
+    const loggedOutput = logSpy.mock.calls.map((c: unknown[]) => c[0]).join('\n');
     const parsed = JSON.parse(loggedOutput);
 
     const isValid = validatePostmanSchema(parsed);
@@ -56,7 +56,7 @@ describe('CLI mantis export command', () => {
     const code = await exportCommand(nestedRoutersDir, { format: 'http' });
     expect(code).toBe(0);
 
-    const loggedOutput = logSpy.mock.calls.map((c) => c[0]).join('\n');
+    const loggedOutput = logSpy.mock.calls.map((c: unknown[]) => c[0]).join('\n');
     expect(loggedOutput).toContain('@baseUrl = http://localhost:3000');
     expect(loggedOutput).toContain('@authToken = your-auth-token-here');
     expect(loggedOutput).toContain('### /api/admin');
@@ -69,7 +69,7 @@ describe('CLI mantis export command', () => {
     const code = await exportCommand(nestedRoutersDir, { format: 'openapi' });
     expect(code).toBe(0);
 
-    const loggedOutput = logSpy.mock.calls.map((c) => c[0]).join('\n');
+    const loggedOutput = logSpy.mock.calls.map((c: unknown[]) => c[0]).join('\n');
     const parsed = JSON.parse(loggedOutput);
 
     const validated = (await SwaggerParser.validate(
@@ -112,7 +112,7 @@ describe('CLI mantis export command', () => {
     const code = await exportCommand(notExpressDir, { format: 'openapi' });
     expect(code).toBe(2);
     expect(errorSpy).toHaveBeenCalledWith(
-      expect.stringContaining('No Express backend detected')
+      expect.stringContaining('No supported API framework project found')
     );
   });
 

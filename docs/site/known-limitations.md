@@ -52,15 +52,13 @@ Types requiring multi-step type algebra, conditional distributive types, or comp
 
 - **Handling**: Emits diagnostic `MT-T002` (Unsupported TypeScript Type), marking the parameter schema as unknown while extracting standard declared primitive types. If handler code disagrees with declared types, diagnostic `MT-T001` (Type Disagreement) is emitted.
 
-### E. Frameworks Beyond Express (Fastify, Koa, NestJS)
+### E. Supported Framework Adapters
 
-Hapi backends are not supported. Fastify, Koa, NestJS, Hono, Next.js, FastAPI, and Flask use their dedicated adapters; each adapter retains framework-specific static-analysis limitations.
+Mantis includes static adapters for Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, and Go HTTP frameworks. Hapi and other frameworks are not currently supported. Each adapter has framework-specific extraction limits and reports uncertain results with diagnostics.
 
-- **Roadmap**: Additional framework adapters will be introduced in subsequent phases utilizing the framework-agnostic `@mantis/core` interfaces.
+### F. Non-JavaScript Languages (Python, Go, Java)
 
-### F. Non-JavaScript Languages (Python, Go, Java, Rust)
-
-Mantis is strictly tailored to Node.js backend runtimes in Phase 1 and 2. It does not parse Python (FastAPI/Flask), Go (Gin/Echo), or Java (Spring Boot) ASTs.
+Mantis parses Python, Go, and Java projects through dedicated adapters. Rust and other languages do not currently have adapters.
 
 ### G. Complex Multi-Step Stateful Workflows
 

@@ -3,7 +3,7 @@
   "project": {
     "framework": "go",
     "language": "go",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/echo-param"
+    "root": "<fixture>/echo-param"
   },
   "endpoints": [
     {

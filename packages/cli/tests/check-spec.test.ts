@@ -160,7 +160,7 @@ describe('M3-07 mantis check-spec CLI integration tests', () => {
 
     const exitCode = await checkSpecCommand(SPEC_PATH, emptyDir);
     expect(exitCode).toBe(2);
-    expect(stderrChunks.join('\n')).toContain('No Express backend detected');
+    expect(stderrChunks.join('\n')).toContain('No supported API framework project found');
   });
 
   it('integrates through runCli argv parser for "mantis check-spec openapi.yaml --json"', async () => {

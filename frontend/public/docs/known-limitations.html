@@ -435,13 +435,10 @@
 <ul class="docs-list">
 <li><strong>Handling</strong>: Emits diagnostic <code>MT-T002</code> (Unsupported TypeScript Type), marking the parameter schema as unknown while extracting standard declared primitive types. If handler code disagrees with declared types, diagnostic <code>MT-T001</code> (Type Disagreement) is emitted.</li>
 </ul>
-<h3 id="e-frameworks-beyond-express-fastify-koa-nestjs" class="docs-heading"><a href="#e-frameworks-beyond-express-fastify-koa-nestjs" class="anchor-link" aria-hidden="true">#</a> E. Frameworks Beyond Express (Fastify, Koa, NestJS)</h3>
-<p class="docs-p">Fastify, Koa, Hapi, and NestJS backends are not yet supported by <code>@mantis/adapter-express</code>.</p>
-<ul class="docs-list">
-<li><strong>Roadmap</strong>: Additional framework adapters will be introduced in subsequent phases utilizing the framework-agnostic <code>@mantis/core</code> interfaces.</li>
-</ul>
-<h3 id="f-non-javascript-languages-python-go-java-rust" class="docs-heading"><a href="#f-non-javascript-languages-python-go-java-rust" class="anchor-link" aria-hidden="true">#</a> F. Non-JavaScript Languages (Python, Go, Java, Rust)</h3>
-<p class="docs-p">Mantis is strictly tailored to Node.js backend runtimes in Phase 1 and 2. It does not parse Python (FastAPI/Flask), Go (Gin/Echo), or Java (Spring Boot) ASTs.</p>
+<h3 id="e-supported-framework-adapters" class="docs-heading"><a href="#e-supported-framework-adapters" class="anchor-link" aria-hidden="true">#</a> E. Supported Framework Adapters</h3>
+<p class="docs-p">Mantis includes static adapters for Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, Flask, Django, Spring Boot, and Go HTTP frameworks. Hapi and other frameworks are not currently supported. Each adapter has framework-specific extraction limits and reports uncertain results with diagnostics.</p>
+<h3 id="f-non-javascript-languages-python-go-java" class="docs-heading"><a href="#f-non-javascript-languages-python-go-java" class="anchor-link" aria-hidden="true">#</a> F. Non-JavaScript Languages (Python, Go, Java)</h3>
+<p class="docs-p">Mantis parses Python, Go, and Java projects through dedicated adapters. Rust and other languages do not currently have adapters.</p>
 <h3 id="g-complex-multi-step-stateful-workflows" class="docs-heading"><a href="#g-complex-multi-step-stateful-workflows" class="anchor-link" aria-hidden="true">#</a> G. Complex Multi-Step Stateful Workflows</h3>
 <p class="docs-p">Mantis tests individual endpoints and generates inputs targeting input validation, parameter boundaries, and authentication boundaries.</p>
 <ul class="docs-list">

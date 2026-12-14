@@ -22,7 +22,7 @@ export const RequestPlanSchema = z.object({
   endpointId: z.string(),
   method: HttpMethodSchema,
   url: z.string().url(),
-  headers: z.record(z.string()),
+  headers: z.record(z.string(), z.string()),
   body: z.string().optional(),
   effect: EffectSchema,
 });
@@ -31,7 +31,7 @@ export type RequestPlan = z.infer<typeof RequestPlanSchema>;
 export const ResponseResultSchema = z.object({
   status: z.number().int(),
   statusText: z.string(),
-  headers: z.record(z.string()),
+  headers: z.record(z.string(), z.string()),
   body: z.string(),
   truncated: z.boolean(),
   byteLength: z.number().int().nonnegative(),
@@ -134,7 +134,7 @@ export const SuppressionSchema = z.object({
   endpoint: z.string().optional(),
   fingerprint: z.string().optional(),
   reason: z
-    .string({ required_error: 'Suppression reason is required' })
+    .string('Suppression reason is required')
     .min(1, 'Suppression reason is required'),
   expires: z.string().optional(),
 }).strict();
@@ -192,10 +192,10 @@ export const RunnerConfigSchema = z.object({
     .default(['read'])
     .describe('Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag.'),
   pathParamSamples: z
-    .record(z.union([z.string(), z.number()]))
+    .record(z.string(), z.union([z.string(), z.number()]))
     .default({})
     .describe('Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint.'),
-  limits: RunnerLimitsSchema.default({}).describe('Safety resource limits for request timeouts, concurrency, max response size, and retries.'),
+  limits: RunnerLimitsSchema.prefault({}).describe('Safety resource limits for request timeouts, concurrency, max response size, and retries.'),
   allowRemote: z
     .boolean()
     .default(false)

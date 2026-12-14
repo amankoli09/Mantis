@@ -7,12 +7,13 @@ import { scanKoa } from '../src/scanner.js';
 
 const fixtures = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures');
 const fixtureNames = (await readdir(fixtures)).sort();
+const normalize = (value: unknown) => JSON.parse(JSON.stringify(value).replaceAll('packages/adapter-koa/', ''));
 
 describe('Koa fixture goldens', () => {
   for (const name of fixtureNames) {
     it(name, async () => {
       const root = path.join(fixtures, name);
-      expect(await scanKoa(root)).toEqual(JSON.parse(await readFile(path.join(root, 'expected.json'), 'utf8')));
+      expect(normalize(await scanKoa(root))).toEqual(JSON.parse(await readFile(path.join(root, 'expected.json'), 'utf8')));
     });
   }
 });

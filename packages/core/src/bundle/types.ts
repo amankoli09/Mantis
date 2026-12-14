@@ -11,7 +11,7 @@ export type BundleEnvironment = z.infer<typeof BundleEnvironmentSchema>;
 
 export const BundleProjectMetadataSchema = z.object({
   framework: z.string(),
-  dependencies: z.record(z.string()).default({}),
+  dependencies: z.record(z.string(), z.string()).default({}),
   hasConfig: z.boolean(),
   sanitizedProjectName: z.string().optional(),
 });
@@ -49,12 +49,12 @@ export const BundleFindingExcerptSchema = z.object({
   sanitizedRequest: z.object({
     method: z.string(),
     url: z.string(),
-    headers: z.record(z.string()),
+    headers: z.record(z.string(), z.string()),
     body: z.unknown().optional(),
   }).optional(),
   sanitizedResponse: z.object({
     status: z.number(),
-    headers: z.record(z.string()),
+    headers: z.record(z.string(), z.string()),
     body: z.unknown().optional(),
   }).optional(),
 });
@@ -66,7 +66,7 @@ export const DebugBundleSchema = z.object({
   environment: BundleEnvironmentSchema,
   project: BundleProjectMetadataSchema,
   anonymized: z.boolean(),
-  redactedConfig: z.record(z.unknown()).optional(),
+  redactedConfig: z.record(z.string(), z.unknown()).optional(),
   endpoints: z.array(BundleEndpointSummarySchema),
   diagnostics: z.array(BundleDiagnosticSummarySchema),
   findingExcerpt: BundleFindingExcerptSchema.optional(),

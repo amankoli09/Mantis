@@ -1,4 +1,4 @@
-import { zodToJsonSchema } from 'zod-to-json-schema';
+import { z } from 'zod';
 import { ApiModelSchema } from './model.js';
 import { ReportSchema } from './test-engine.js';
 import { RunnerConfigSchema } from './runner.js';
@@ -7,20 +7,14 @@ import { RunnerConfigSchema } from './runner.js';
  * Returns the OpenAPI/JSON Schema (draft-07) representation of ApiModel.
  */
 export function getApiModelJsonSchema(): Record<string, unknown> {
-  return zodToJsonSchema(ApiModelSchema, {
-    name: 'ApiModel',
-    $refStrategy: 'none',
-  }) as Record<string, unknown>;
+  return namedSchema('ApiModel', ApiModelSchema);
 }
 
 /**
  * Returns the OpenAPI/JSON Schema (draft-07) representation of Report.
  */
 export function getReportJsonSchema(): Record<string, unknown> {
-  return zodToJsonSchema(ReportSchema, {
-    name: 'Report',
-    $refStrategy: 'none',
-  }) as Record<string, unknown>;
+  return namedSchema('Report', ReportSchema);
 }
 
 /**
@@ -30,8 +24,18 @@ export function getReportJsonSchema(): Record<string, unknown> {
  * be regenerated via `pnpm --filter @mantis/runner gen:schema`.
  */
 export function getRunnerConfigJsonSchema(): Record<string, unknown> {
-  return zodToJsonSchema(RunnerConfigSchema, {
-    name: 'RunnerConfig',
-    $refStrategy: 'none',
+  return namedSchema('RunnerConfig', RunnerConfigSchema);
+}
+
+function namedSchema(name: string, schema: z.ZodType): Record<string, unknown> {
+  const generated = z.toJSONSchema(schema, {
+    target: 'draft-07',
+    reused: 'inline',
+    unrepresentable: 'any',
   }) as Record<string, unknown>;
+
+  return {
+    $ref: `#/definitions/${name}`,
+    definitions: { [name]: generated },
+  };
 }

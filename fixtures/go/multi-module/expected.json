@@ -3,7 +3,7 @@
   "project": {
     "framework": "go",
     "language": "go",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/multi-module"
+    "root": "<fixture>/multi-module"
   },
   "endpoints": [
     {

@@ -24,7 +24,7 @@ vi.mock('../src/tui/run-project.js', () => ({
 }));
 vi.mock('../src/tui/export.js', () => ({ exportRunReport: mocks.exportReport }));
 vi.mock('../src/tui/run-coordinator.js', async (importOriginal) => ({ ...(await importOriginal()), runModelRoutes: mocks.run }));
-vi.mock('@mantis/runner', () => ({ createTestRunner: () => ({ execute: vi.fn() }) }));
+vi.mock('@mantis/runner', () => ({ createTestRunner: () => ({ execute: vi.fn() }), ensureServerRunning: async () => undefined }));
 
 describe('TUI run interaction', () => {
   it('marks a route, runs it in process, shows a summary and exports JSON', async () => {

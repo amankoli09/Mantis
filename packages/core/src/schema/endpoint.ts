@@ -60,7 +60,7 @@ export const ParamDefinitionSchema = z.object({
   in: ParamLocationSchema,
   required: z.union([z.boolean(), z.literal('unknown')]).default('unknown'),
   type: z.string().optional(),
-  schema: z.record(z.unknown()).optional(),
+  schema: z.record(z.string(), z.unknown()).optional(),
   description: z.string().optional(),
   provenance: ProvenanceSchema.optional(),
 });
@@ -74,7 +74,7 @@ export type MountEntry = z.infer<typeof MountEntrySchema>;
 
 export const RequestBodyDefinitionSchema = z.object({
   contentType: z.string().default('application/json'),
-  schema: z.record(z.unknown()).optional(),
+  schema: z.record(z.string(), z.unknown()).optional(),
   required: z.boolean().default(false),
   description: z.string().optional(),
   provenance: ProvenanceSchema.optional(),
@@ -84,7 +84,7 @@ export type RequestBodyDefinition = z.infer<typeof RequestBodyDefinitionSchema>;
 export const ResponseDefinitionSchema = z.object({
   statusCode: z.number().int().min(100).max(599),
   description: z.string().optional(),
-  schema: z.record(z.unknown()).optional(),
+  schema: z.record(z.string(), z.unknown()).optional(),
   contentType: z.string().optional(),
 });
 export type ResponseDefinition = z.infer<typeof ResponseDefinitionSchema>;
@@ -110,7 +110,7 @@ export const EndpointSchema = z
   .superRefine((data, ctx) => {
     if (data.confidence === 'uncertain' && !data.confidenceReason) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Endpoints with confidence "uncertain" must specify a confidenceReason',
         path: ['confidenceReason'],
       });

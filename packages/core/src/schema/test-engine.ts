@@ -43,14 +43,14 @@ export type TestResult = z.infer<typeof TestResultSchema>;
 export const FindingRequestExcerptSchema = z.object({
   method: HttpMethodSchema,
   path: z.string(),
-  headers: z.record(z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
   body: z.string().optional(),
 });
 export type FindingRequestExcerpt = z.infer<typeof FindingRequestExcerptSchema>;
 
 export const FindingResponseExcerptSchema = z.object({
   status: z.number().int().optional(),
-  headers: z.record(z.string()).optional(),
+  headers: z.record(z.string(), z.string()).optional(),
   bodySnippet: z.string().optional(),
 });
 export type FindingResponseExcerpt = z.infer<typeof FindingResponseExcerptSchema>;

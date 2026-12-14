@@ -3,7 +3,7 @@
   "project": {
     "framework": "django",
     "language": "python",
-    "root": "fixtures/django/routes"
+    "root": "<fixture>"
   },
   "endpoints": [
     {

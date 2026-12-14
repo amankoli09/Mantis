@@ -5,14 +5,15 @@ import os from 'node:os';
 import { actionReportCommand } from '../src/commands/action-report.js';
 import * as actionReporterModule from '../src/ci/action-reporter.js';
 import { MANTIS_REPORT_MARKER } from '../src/ci/github.js';
+import type { GitHubCommentApi } from '../src/ci/github.js';
 import type { ApiModelDiff } from '@mantis/core';
 
 describe('actionReportCommand Integration Sandbox', () => {
   let tempDir: string;
   let existingComments: Array<{ id: number; body: string }> = [];
-  let updateCommentSpy: ReturnType<typeof vi.fn>;
-  let createCommentSpy: ReturnType<typeof vi.fn>;
-  let listCommentsSpy: ReturnType<typeof vi.fn>;
+  let updateCommentSpy: ReturnType<typeof vi.fn<GitHubCommentApi['updateComment']>>;
+  let createCommentSpy: ReturnType<typeof vi.fn<GitHubCommentApi['createComment']>>;
+  let listCommentsSpy: ReturnType<typeof vi.fn<GitHubCommentApi['listComments']>>;
 
   const sampleDiff: ApiModelDiff = {
     kind: 'api-model',

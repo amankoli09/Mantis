@@ -1,10 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, type Mock } from 'vitest';
 import { PassThrough } from 'node:stream';
 import { TerminalSession, guardTuiOperation } from '../src/tui/terminal.js';
 
-interface MockReadStream extends NodeJS.ReadStream {
-  setRawMode: ReturnType<typeof vi.fn>;
-}
+type MockReadStream = PassThrough & {
+  isTTY: boolean;
+  setRawMode: Mock<(mode: boolean) => PassThrough>;
+};
 
 interface MockWriteStream extends NodeJS.WriteStream {
   columns: number;
@@ -15,7 +16,7 @@ describe('TUI Terminal Lifecycle & Restore', () => {
   it('enters alternate screen, hides cursor, and restores on clean exit', () => {
     const rawStream = new PassThrough();
     const fakeStdin = rawStream as unknown as MockReadStream;
-    fakeStdin.setRawMode = vi.fn();
+    fakeStdin.setRawMode = vi.fn<(mode: boolean) => PassThrough>();
     fakeStdin.isTTY = true;
 
     const outputChunks: string[] = [];
@@ -29,7 +30,7 @@ describe('TUI Terminal Lifecycle & Restore', () => {
     fakeStdout.rows = 28;
 
     const term = new TerminalSession({
-      stdin: fakeStdin,
+      stdin: fakeStdin as unknown as NodeJS.ReadStream,
       stdout: fakeStdout,
     });
 
@@ -51,7 +52,7 @@ describe('TUI Terminal Lifecycle & Restore', () => {
   it('restore is idempotent when called multiple times', () => {
     const rawStream = new PassThrough();
     const fakeStdin = rawStream as unknown as MockReadStream;
-    fakeStdin.setRawMode = vi.fn();
+    fakeStdin.setRawMode = vi.fn<(mode: boolean) => PassThrough>();
     fakeStdin.isTTY = true;
 
     const outputChunks: string[] = [];
@@ -63,7 +64,7 @@ describe('TUI Terminal Lifecycle & Restore', () => {
     fakeStdout.isTTY = true;
 
     const term = new TerminalSession({
-      stdin: fakeStdin,
+      stdin: fakeStdin as unknown as NodeJS.ReadStream,
       stdout: fakeStdout,
     });
 
@@ -79,11 +80,11 @@ describe('TUI Terminal Lifecycle & Restore', () => {
 
   it.each(['reducer', 'view', 'runner callback'])('restores the terminal when the %s throws', () => {
     const stdin = new PassThrough() as unknown as MockReadStream;
-    stdin.setRawMode = vi.fn();
+    stdin.setRawMode = vi.fn<(mode: boolean) => PassThrough>();
     const stdout = new PassThrough() as unknown as MockWriteStream;
     const chunks: string[] = [];
     stdout.on('data', (chunk) => chunks.push(String(chunk)));
-    const terminal = new TerminalSession({ stdin, stdout });
+    const terminal = new TerminalSession({ stdin: stdin as unknown as NodeJS.ReadStream, stdout });
     const fatal = vi.fn();
     terminal.enter();
     guardTuiOperation(terminal, fatal, () => { throw new Error('injected'); });

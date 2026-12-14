@@ -26,7 +26,7 @@ export const DiagnosticSchema = z.object({
   line: z.number().int().nonnegative('Line number must be non-negative').optional(),
   column: z.number().int().nonnegative('Column number must be non-negative').optional(),
   provenance: ProvenanceSchema.optional(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type Diagnostic = z.infer<typeof DiagnosticSchema>;

@@ -4,10 +4,10 @@
     "name": "cookies",
     "framework": "nextjs",
     "language": "typescript",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+    "root": "<fixture>"
   },
   "metadata": {
-    "rootDir": "/Users/amankoli/Mantis/.worktrees/engines-nextjs/<fixture>"
+    "rootDir": "<fixture>"
   },
   "endpoints": [
     {

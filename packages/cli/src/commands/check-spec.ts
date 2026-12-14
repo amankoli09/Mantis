@@ -11,7 +11,7 @@ import {
   type Baseline,
 } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
-import { scanProjectWithAdapter } from '../framework.js';
+import { MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE, scanProjectWithAdapter } from '../framework.js';
 
 export interface CheckSpecCliOptions {
   json?: boolean;
@@ -88,8 +88,9 @@ export async function checkSpecCommand(
   try {
     model = await scanProjectWithAdapter(resolvedTarget);
   } catch (err) {
-    console.error(`Error scanning codebase: ${(err as Error).message}`);
-    return 3;
+    const message = (err as Error).message;
+    console.error(`Error scanning codebase: ${message}`);
+    return message === NO_FRAMEWORK_MESSAGE || message === MIXED_FRAMEWORK_MESSAGE ? 2 : 3;
   }
 
   // 4. Compare OpenAPI specification with extracted API model

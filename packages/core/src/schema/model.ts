@@ -29,7 +29,7 @@ export const ApiModelSchema = z
   .superRefine((data, ctx) => {
     if (!data.project && !data.metadata?.rootDir) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'ApiModel must specify either "project.root" or "metadata.rootDir"',
         path: ['project'],
       });
@@ -59,7 +59,7 @@ export function validateModel(data: unknown): ValidationResult<ApiModel> {
     };
   }
 
-  const errors: ValidationErrorItem[] = result.error.errors.map((issue) => ({
+  const errors: ValidationErrorItem[] = result.error.issues.map((issue) => ({
     path: issue.path.length > 0 ? issue.path.join('.') : 'root',
     message: issue.message,
     code: issue.code,

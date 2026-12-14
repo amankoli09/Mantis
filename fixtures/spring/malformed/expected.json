@@ -7,5 +7,22 @@
     "root": "<fixture>"
   },
   "endpoints": [],
-  "diagnostics": []
+  "diagnostics": [
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"<fixture>/src/main/java/demo/Controller.java\": missing syntax node",
+      "file": "<fixture>/src/main/java/demo/Controller.java",
+      "line": 2,
+      "column": 73
+    },
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"<fixture>/src/main/java/demo/Controller.java\": missing syntax node",
+      "file": "<fixture>/src/main/java/demo/Controller.java",
+      "line": 2,
+      "column": 90
+    }
+  ]
 }

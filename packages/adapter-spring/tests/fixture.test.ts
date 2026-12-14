@@ -17,7 +17,7 @@ describe('Spring fixture goldens', () => {
       const fixture = path.resolve(__dirname, '../../../fixtures/spring', fixtureName);
       const model = await new SpringAdapter().scan(fixture);
       const relative = path.relative(process.cwd(), fixture).split(path.sep).join('/');
-      const normalized = JSON.parse(JSON.stringify(model).split(relative).join('<fixture>').split(fixture.split(path.sep).join('/')).join('<fixture>'));
+      const normalized = JSON.parse(JSON.stringify(model).split(fixture.split(path.sep).join('/')).join('<fixture>').split(relative).join('<fixture>'));
       const golden = path.join(fixture, 'expected.json');
       if (process.env.UPDATE_GOLDENS === '1') await writeFile(golden, `${JSON.stringify(normalized, null, 2)}\n`);
       expect(normalized).toStrictEqual(JSON.parse(await readFile(golden, 'utf8')));

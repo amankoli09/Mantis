@@ -557,11 +557,24 @@ export async function scanFastApi(root: string, options: ScanOptions = {}): Prom
   };
 
   // FastAPI applications are not required to be named `app` (and projects
-  // commonly use `api`, `application`, or a factory result). Treat every
-  // router that is not mounted beneath another discovered router as a root;
-  // mounted routers are reached recursively from their parent.
-  const mounted = new Set(mounts.map((mount) => `${mount.file.file}:${mount.target}`));
-  const roots = [...routers.values()].filter((router) => !mounted.has(`${router.file.file}:${router.name}`));
+  // commonly use `api`, `application`, or a factory result). Emit only actual
+  // FastAPI application roots; APIRouter routes are reachable only when mounted.
+  const mounted = new Set<string>();
+  for (const mount of mounts) {
+    let child = routers.get(`${mount.file.file}:${mount.target}`);
+    if (!child) {
+      const importedModule = imports.get(mount.file.file)?.get(mount.target);
+      const candidate = importedModule?.replace(/\./g, '/') + '.py';
+      if (candidate) {
+        child =
+          routers.get(`${candidate}:${mount.target}`) ??
+          [...routers.values()].find((value) => value.name === mount.target && value.file.file.endsWith(candidate));
+      }
+    }
+    if (child) mounted.add(`${child.file.file}:${child.name}`);
+    else mounted.add(`${mount.file.file}:${mount.target}`);
+  }
+  const roots = [...routers.values()].filter((router) => router.isSubApp && !mounted.has(`${router.file.file}:${router.name}`));
   for (const router of roots) {
     build(router, '', [], []);
   }

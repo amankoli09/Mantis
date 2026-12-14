@@ -3,7 +3,7 @@
   "project": {
     "framework": "go",
     "language": "go",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/net-http-mount"
+    "root": "<fixture>/net-http-mount"
   },
   "endpoints": [
     {

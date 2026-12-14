@@ -8,9 +8,14 @@ import {
   BUILTIN_ORACLES,
   analyzeAuthAudit,
 } from '@mantis/core';
-import { detectProjectFramework, loadProjectAdapter } from '../framework.js';
+import { detectProjectFramework, loadProjectAdapter, type ProjectFramework } from '../framework.js';
 import { loadConfig, loadSession, findLatestSession } from '@mantis/runner';
 import type { ProjectSummary } from './state.js';
+
+const FRAMEWORK_LABELS: Record<ProjectFramework, string> = {
+  express: 'Express', fastify: 'Fastify', hono: 'Hono', koa: 'Koa', nestjs: 'NestJS',
+  nextjs: 'Next.js', fastapi: 'FastAPI', flask: 'Flask', django: 'Django', spring: 'Spring', go: 'Go',
+};
 
 function cleanSource(bytes: number[]): string {
   return [...Buffer.from(bytes).toString('utf8')].filter((character) => {
@@ -91,10 +96,18 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   let model: ApiModel | undefined;
   let scanError: string | undefined;
   let frameworkName = 'Express';
+  let frameworkLanguage = 'JavaScript';
 
   try {
     const detection = await detectProjectFramework(resolvedPath);
-    if (detection.status === 'selected') frameworkName = detection.framework;
+    if (detection.status === 'selected') {
+      frameworkName = FRAMEWORK_LABELS[detection.framework];
+      frameworkLanguage = detection.framework === 'fastapi' || detection.framework === 'flask' || detection.framework === 'django' ? 'Python'
+        : detection.framework === 'spring' ? 'Java'
+        : detection.framework === 'go' ? 'Go'
+        : detection.framework === 'nestjs' || detection.framework === 'nextjs' ? 'TypeScript'
+        : 'JavaScript';
+    }
     model = await (await loadProjectAdapter(resolvedPath)).scan(resolvedPath);
   } catch (err: unknown) {
     scanError = (err as Error).message || 'Failed to scan project';
@@ -105,7 +118,7 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   if (!model) {
     return {
       projectName,
-      stack: `${frameworkName} · JavaScript`,
+      stack: `${frameworkName} · ${frameworkLanguage}`,
       folder: resolvedPath,
       routesCount: 0,
       confirmedCount: 0,
@@ -124,8 +137,10 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
     };
   }
 
-  const lang = model.project?.language === 'typescript' ? 'TypeScript' : 'JavaScript';
-  const stack = `${model.project?.framework ?? frameworkName} · ${lang}`;
+  const modelFramework = model.project?.framework as ProjectFramework | undefined;
+  const modelLanguage = model.project?.language;
+  const lang = modelLanguage === 'typescript' ? 'TypeScript' : modelLanguage === 'python' ? 'Python' : modelLanguage === 'java' ? 'Java' : modelLanguage === 'go' ? 'Go' : 'JavaScript';
+  const stack = `${modelFramework && modelFramework in FRAMEWORK_LABELS ? FRAMEWORK_LABELS[modelFramework] : frameworkName} · ${lang}`;
 
   const routesCount = model.endpoints.length;
   const confirmedCount = model.endpoints.filter((e) => e.confidence === 'confirmed').length;

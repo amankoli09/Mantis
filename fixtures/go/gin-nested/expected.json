@@ -3,7 +3,7 @@
   "project": {
     "framework": "go",
     "language": "go",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/gin-nested"
+    "root": "<fixture>/gin-nested"
   },
   "endpoints": [
     {

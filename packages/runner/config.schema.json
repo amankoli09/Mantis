@@ -2,11 +2,12 @@
   "$ref": "#/definitions/RunnerConfig",
   "definitions": {
     "RunnerConfig": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
       "properties": {
         "$schema": {
-          "type": "string",
-          "description": "JSON Schema URI for configuration validation and editor autocompletion."
+          "description": "JSON Schema URI for configuration validation and editor autocompletion.",
+          "type": "string"
         },
         "baseUrl": {
           "type": "string",
@@ -14,34 +15,41 @@
           "description": "Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true."
         },
         "auth": {
+          "description": "Optional authentication credentials for authenticated test generation.",
           "type": "object",
           "properties": {
             "header": {
-              "type": "string",
               "default": "Authorization",
-              "description": "Header name to attach credentials to."
+              "description": "Header name to attach credentials to.",
+              "type": "string"
             },
             "value": {
-              "type": "string",
-              "description": "Static token value (prefer envVar to avoid committing secrets)."
+              "description": "Static token value (prefer envVar to avoid committing secrets).",
+              "type": "string"
             },
             "envVar": {
-              "type": "string",
-              "description": "Environment variable name holding secret token (read at runtime, redacted from reports)."
+              "description": "Environment variable name holding secret token (read at runtime, redacted from reports).",
+              "type": "string"
             }
           },
-          "additionalProperties": false,
-          "description": "Optional authentication credentials for authenticated test generation."
+          "required": [
+            "header"
+          ],
+          "additionalProperties": false
         },
         "skip": {
+          "default": [],
+          "description": "List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing.",
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "default": [],
-          "description": "List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing."
+          }
         },
         "allowedEffects": {
+          "default": [
+            "read"
+          ],
+          "description": "Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag.",
           "type": "array",
           "items": {
             "type": "string",
@@ -50,85 +58,97 @@
               "write",
               "destructive"
             ]
-          },
-          "default": [
-            "read"
-          ],
-          "description": "Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag."
+          }
         },
         "pathParamSamples": {
+          "default": {},
+          "description": "Concrete sample values for dynamic path parameters (e.g. {\"id\": \"1\", \"slug\": \"demo\"}). Missing samples safely skip the endpoint.",
           "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
           "additionalProperties": {
             "type": [
               "string",
               "number"
             ]
-          },
-          "default": {},
-          "description": "Concrete sample values for dynamic path parameters (e.g. {\"id\": \"1\", \"slug\": \"demo\"}). Missing samples safely skip the endpoint."
+          }
         },
         "limits": {
+          "description": "Safety resource limits for request timeouts, concurrency, max response size, and retries.",
           "type": "object",
           "properties": {
             "timeoutMs": {
+              "default": 5000,
+              "description": "Maximum request duration in milliseconds before aborting.",
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 5000,
-              "description": "Maximum request duration in milliseconds before aborting."
+              "maximum": 9007199254740991
             },
             "maxResponseBytes": {
+              "default": 1048576,
+              "description": "Maximum response body bytes before truncating stream.",
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 1048576,
-              "description": "Maximum response body bytes before truncating stream."
+              "maximum": 9007199254740991
             },
             "maxRequests": {
+              "default": 50,
+              "description": "Maximum number of HTTP requests allowed per session.",
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 50,
-              "description": "Maximum number of HTTP requests allowed per session."
+              "maximum": 9007199254740991
             },
             "concurrency": {
+              "default": 5,
+              "description": "Maximum concurrent in-flight HTTP requests.",
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 5,
-              "description": "Maximum concurrent in-flight HTTP requests."
+              "maximum": 9007199254740991
             },
             "retries": {
+              "default": 0,
+              "description": "Number of automated retries on network errors.",
               "type": "integer",
               "minimum": 0,
-              "default": 0,
-              "description": "Number of automated retries on network errors."
+              "maximum": 9007199254740991
             },
             "maxConsecutiveFailures": {
+              "description": "Trip circuit breaker after N consecutive network/connection failures.",
+              "default": 3,
               "type": "integer",
               "exclusiveMinimum": 0,
-              "default": 3,
-              "description": "Trip circuit breaker after N consecutive network/connection failures."
+              "maximum": 9007199254740991
             }
           },
-          "additionalProperties": false,
-          "default": {},
-          "description": "Safety resource limits for request timeouts, concurrency, max response size, and retries."
+          "required": [
+            "timeoutMs",
+            "maxResponseBytes",
+            "maxRequests",
+            "concurrency",
+            "retries"
+          ],
+          "additionalProperties": false
         },
         "allowRemote": {
-          "type": "boolean",
           "default": false,
-          "description": "Permit testing remote, non-loopback base URLs (disables local-only Host Guard)."
+          "description": "Permit testing remote, non-loopback base URLs (disables local-only Host Guard).",
+          "type": "boolean"
         },
         "followRedirects": {
-          "type": "boolean",
           "default": false,
-          "description": "Follow HTTP redirects. When enabled, redirects are strictly constrained to the same host."
+          "description": "Follow HTTP redirects. When enabled, redirects are strictly constrained to the same host.",
+          "type": "boolean"
         },
         "probePaths": {
+          "description": "List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code).",
           "type": "array",
           "items": {
             "type": "string"
-          },
-          "description": "List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code)."
+          }
         },
         "suppressions": {
+          "description": "Optional finding suppressions, matched by rule, endpoint, or fingerprint, with a required reason and optional expiration.",
           "type": "array",
           "items": {
             "type": "object",
@@ -154,10 +174,10 @@
               "reason"
             ],
             "additionalProperties": false
-          },
-          "description": "Optional finding suppressions, matched by rule, endpoint, or fingerprint, with a required reason and optional expiration."
+          }
         },
         "public": {
+          "description": "Optional public endpoint declarations, provided as endpoint strings or objects with a reason.",
           "type": "array",
           "items": {
             "anyOf": [
@@ -183,15 +203,19 @@
                 "additionalProperties": false
               }
             ]
-          },
-          "description": "Optional public endpoint declarations, provided as endpoint strings or objects with a reason."
+          }
         }
       },
       "required": [
-        "baseUrl"
+        "baseUrl",
+        "skip",
+        "allowedEffects",
+        "pathParamSamples",
+        "limits",
+        "allowRemote",
+        "followRedirects"
       ],
       "additionalProperties": false
     }
-  },
-  "$schema": "http://json-schema.org/draft-07/schema#"
+  }
 }

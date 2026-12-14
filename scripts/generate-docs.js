@@ -115,32 +115,35 @@ export function inspectZodProperty(schema) {
   let defaultValue = undefined;
   let hasDefault = false;
 
+  const kind = (value) => value?._def?.typeName ?? value?._def?.type;
   while (s && s._def) {
-    if (s._def.typeName === 'ZodOptional') {
+    const currentKind = kind(s);
+    if (currentKind === 'ZodOptional' || currentKind === 'optional') {
       isOptional = true;
       s = s._def.innerType;
-    } else if (s._def.typeName === 'ZodDefault') {
+    } else if (currentKind === 'ZodDefault' || currentKind === 'default' || currentKind === 'prefault') {
       hasDefault = true;
-      defaultValue = s._def.defaultValue();
+      defaultValue = typeof s._def.defaultValue === 'function' ? s._def.defaultValue() : s._def.defaultValue;
       s = s._def.innerType;
     } else {
       break;
     }
   }
 
-  const typeName = s?._def?.typeName;
+  const typeName = kind(s);
   let formattedType = 'unknown';
 
-  if (typeName === 'ZodString') {
-    const isUrl = s._def.checks?.some((c) => c.kind === 'url');
+  if (typeName === 'ZodString' || typeName === 'string') {
+    const isUrl = s._def.checks?.some((c) => c.kind === 'url' || c._zod?.def?.check === 'string_format' && c._zod?.def?.format === 'url');
     formattedType = isUrl ? '`string` (URL)' : '`string`';
-  } else if (typeName === 'ZodNumber') {
+  } else if (typeName === 'ZodNumber' || typeName === 'number') {
     formattedType = '`number`';
-  } else if (typeName === 'ZodBoolean') {
+  } else if (typeName === 'ZodBoolean' || typeName === 'boolean') {
     formattedType = '`boolean`';
-  } else if (typeName === 'ZodArray') {
-    const inner = inspectZodProperty(s._def.type);
-    if (s._def.type?._def?.typeName === 'ZodEnum') {
+  } else if (typeName === 'ZodArray' || typeName === 'array') {
+    const element = s._def.element ?? s._def.type;
+    const inner = inspectZodProperty(element);
+    if (kind(element) === 'ZodEnum' || kind(element) === 'enum') {
       formattedType = '`(' + inner.formattedType.replace(/`/g, '') + ')[]`';
     } else {
       formattedType =
@@ -148,15 +151,15 @@ export function inspectZodProperty(schema) {
           ? inner.formattedType.replace(/`$/, '[]`')
           : inner.formattedType + '[]';
     }
-  } else if (typeName === 'ZodRecord') {
+  } else if (typeName === 'ZodRecord' || typeName === 'record') {
     const valType = inspectZodProperty(s._def.valueType);
     formattedType = '`Record<string, ' + valType.formattedType.replace(/`/g, '') + '>`';
-  } else if (typeName === 'ZodEnum') {
-    const values = s._def.values;
+  } else if (typeName === 'ZodEnum' || typeName === 'enum') {
+    const values = s._def.values ?? Object.values(s._def.entries ?? {});
     formattedType = values.map((v) => '"' + v + '"').join(' | ');
-  } else if (typeName === 'ZodObject') {
+  } else if (typeName === 'ZodObject' || typeName === 'object') {
     formattedType = '`object`';
-  } else if (typeName === 'ZodUnion') {
+  } else if (typeName === 'ZodUnion' || typeName === 'union') {
     formattedType = s._def.options
       .map((opt) => inspectZodProperty(opt).formattedType.replace(/`/g, ''))
       .join(' | ');

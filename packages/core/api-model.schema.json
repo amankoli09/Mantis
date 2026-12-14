@@ -2,16 +2,17 @@
   "$ref": "#/definitions/ApiModel",
   "definitions": {
     "ApiModel": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
       "properties": {
         "modelVersion": {
+          "default": "1.2.0",
           "type": "string",
           "enum": [
             "1.0.0",
             "1.1.0",
             "1.2.0"
-          ],
-          "default": "1.2.0"
+          ]
         },
         "project": {
           "type": "object",
@@ -20,12 +21,12 @@
               "type": "string"
             },
             "framework": {
-              "type": "string",
-              "default": "express"
+              "default": "express",
+              "type": "string"
             },
             "language": {
-              "type": "string",
-              "default": "javascript"
+              "default": "javascript",
+              "type": "string"
             },
             "root": {
               "type": "string",
@@ -33,6 +34,8 @@
             }
           },
           "required": [
+            "framework",
+            "language",
             "root"
           ],
           "additionalProperties": false
@@ -83,6 +86,9 @@
                 "type": "string"
               },
               "auth": {
+                "default": {
+                  "type": "unknown"
+                },
                 "type": "object",
                 "properties": {
                   "type": {
@@ -107,7 +113,8 @@
                       },
                       "line": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "signal": {
                         "type": "string"
@@ -124,20 +131,17 @@
                 "required": [
                   "type"
                 ],
-                "additionalProperties": false,
-                "default": {
-                  "type": "unknown"
-                }
+                "additionalProperties": false
               },
               "effect": {
+                "default": "unknown",
                 "type": "string",
                 "enum": [
                   "read",
                   "write",
                   "destructive",
                   "unknown"
-                ],
-                "default": "unknown"
+                ]
               },
               "effectEvidence": {
                 "type": "object",
@@ -147,7 +151,8 @@
                   },
                   "line": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "signal": {
                     "type": "string"
@@ -161,6 +166,7 @@
                 "additionalProperties": false
               },
               "params": {
+                "default": [],
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -179,6 +185,7 @@
                       ]
                     },
                     "required": {
+                      "default": "unknown",
                       "anyOf": [
                         {
                           "type": "boolean"
@@ -187,14 +194,16 @@
                           "type": "string",
                           "const": "unknown"
                         }
-                      ],
-                      "default": "unknown"
+                      ]
                     },
                     "type": {
                       "type": "string"
                     },
                     "schema": {
                       "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
                       "additionalProperties": {}
                     },
                     "description": {
@@ -219,11 +228,13 @@
                         },
                         "line": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         },
                         "column": {
                           "type": "integer",
-                          "minimum": 0
+                          "minimum": 0,
+                          "maximum": 9007199254740991
                         },
                         "snippet": {
                           "type": "string"
@@ -239,26 +250,29 @@
                   },
                   "required": [
                     "name",
-                    "in"
+                    "in",
+                    "required"
                   ],
                   "additionalProperties": false
-                },
-                "default": []
+                }
               },
               "requestBody": {
                 "type": "object",
                 "properties": {
                   "contentType": {
-                    "type": "string",
-                    "default": "application/json"
+                    "default": "application/json",
+                    "type": "string"
                   },
                   "schema": {
                     "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
                     "additionalProperties": {}
                   },
                   "required": {
-                    "type": "boolean",
-                    "default": false
+                    "default": false,
+                    "type": "boolean"
                   },
                   "description": {
                     "type": "string"
@@ -282,11 +296,13 @@
                       },
                       "line": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "column": {
                         "type": "integer",
-                        "minimum": 0
+                        "minimum": 0,
+                        "maximum": 9007199254740991
                       },
                       "snippet": {
                         "type": "string"
@@ -300,9 +316,14 @@
                     "additionalProperties": false
                   }
                 },
+                "required": [
+                  "contentType",
+                  "required"
+                ],
                 "additionalProperties": false
               },
               "responses": {
+                "default": [],
                 "type": "array",
                 "items": {
                   "type": "object",
@@ -317,6 +338,9 @@
                     },
                     "schema": {
                       "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
                       "additionalProperties": {}
                     },
                     "contentType": {
@@ -327,10 +351,10 @@
                     "statusCode"
                   ],
                   "additionalProperties": false
-                },
-                "default": []
+                }
               },
               "middleware": {
+                "default": [],
                 "type": "array",
                 "items": {
                   "anyOf": [
@@ -363,11 +387,13 @@
                             },
                             "line": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             },
                             "column": {
                               "type": "integer",
-                              "minimum": 0
+                              "minimum": 0,
+                              "maximum": 9007199254740991
                             },
                             "snippet": {
                               "type": "string"
@@ -387,8 +413,7 @@
                       "additionalProperties": false
                     }
                   ]
-                },
-                "default": []
+                }
               },
               "mountChain": {
                 "type": "array",
@@ -400,7 +425,8 @@
                     },
                     "line": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 0,
+                      "maximum": 9007199254740991
                     }
                   },
                   "required": [
@@ -429,11 +455,13 @@
                   },
                   "line": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "column": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "snippet": {
                     "type": "string"
@@ -447,12 +475,12 @@
                 "additionalProperties": false
               },
               "confidence": {
+                "default": "confirmed",
                 "type": "string",
                 "enum": [
                   "confirmed",
                   "uncertain"
-                ],
-                "default": "confirmed"
+                ]
               },
               "confidenceReason": {
                 "anyOf": [
@@ -481,12 +509,19 @@
               "id",
               "method",
               "path",
-              "provenance"
+              "auth",
+              "effect",
+              "params",
+              "responses",
+              "middleware",
+              "provenance",
+              "confidence"
             ],
             "additionalProperties": false
           }
         },
         "diagnostics": {
+          "default": [],
           "type": "array",
           "items": {
             "type": "object",
@@ -523,11 +558,13 @@
               },
               "line": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "column": {
                 "type": "integer",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "provenance": {
                 "type": "object",
@@ -548,11 +585,13 @@
                   },
                   "line": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "column": {
                     "type": "integer",
-                    "minimum": 0
+                    "minimum": 0,
+                    "maximum": 9007199254740991
                   },
                   "snippet": {
                     "type": "string"
@@ -567,6 +606,9 @@
               },
               "details": {
                 "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {}
               }
             },
@@ -576,15 +618,15 @@
               "message"
             ],
             "additionalProperties": false
-          },
-          "default": []
+          }
         }
       },
       "required": [
-        "endpoints"
+        "modelVersion",
+        "endpoints",
+        "diagnostics"
       ],
       "additionalProperties": false
     }
-  },
-  "$schema": "http://json-schema.org/draft-07/schema#"
+  }
 }

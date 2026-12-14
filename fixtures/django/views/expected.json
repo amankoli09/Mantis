@@ -1,12 +1,135 @@
 {
   "modelVersion": "1.2.0",
-  "project": { "framework": "django", "language": "python", "root": "fixtures/django/views" },
+  "project": {
+    "framework": "django",
+    "language": "python",
+    "root": "<fixture>"
+  },
   "endpoints": [
-    { "id": "GET /plain", "method": "GET", "path": "/plain", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 5, "column": 0 }, "confidence": "confirmed" },
-    { "id": "GET /reports/:id", "method": "GET", "path": "/reports/:id", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [{ "name": "id", "in": "path", "required": true, "provenance": { "kind": "inferred", "filePath": "views.py", "line": 9, "column": 0 }}], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 6, "column": 0 }, "confidence": "confirmed" },
-    { "id": "POST /reports/:id", "method": "POST", "path": "/reports/:id", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [{ "name": "id", "in": "path", "required": true, "provenance": { "kind": "inferred", "filePath": "views.py", "line": 9, "column": 0 }}], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 6, "column": 0 }, "confidence": "confirmed" },
-    { "id": "GET /widgets", "method": "GET", "path": "/widgets", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 7, "column": 0 }, "confidence": "confirmed" },
-    { "id": "DELETE /widgets", "method": "DELETE", "path": "/widgets", "auth": { "type": "unknown", "details": "no auth evidence found; A proxy or gateway may still protect it." }, "effect": "unknown", "params": [], "responses": [], "middleware": [], "provenance": { "kind": "literal", "filePath": "urls.py", "line": 7, "column": 0 }, "confidence": "confirmed" }
+    {
+      "id": "GET /plain",
+      "method": "GET",
+      "path": "/plain",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 5,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /reports/:id",
+      "method": "GET",
+      "path": "/reports/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "views.py",
+            "line": 9,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "POST /reports/:id",
+      "method": "POST",
+      "path": "/reports/:id",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "provenance": {
+            "kind": "inferred",
+            "filePath": "views.py",
+            "line": 9,
+            "column": 0
+          }
+        }
+      ],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 6,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "GET /widgets",
+      "method": "GET",
+      "path": "/widgets",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 7,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    },
+    {
+      "id": "DELETE /widgets",
+      "method": "DELETE",
+      "path": "/widgets",
+      "auth": {
+        "type": "unknown",
+        "details": "no auth evidence found; A proxy or gateway may still protect it."
+      },
+      "effect": "unknown",
+      "params": [],
+      "responses": [],
+      "middleware": [],
+      "provenance": {
+        "kind": "literal",
+        "filePath": "urls.py",
+        "line": 7,
+        "column": 0
+      },
+      "confidence": "confirmed"
+    }
   ],
   "diagnostics": []
 }

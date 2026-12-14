@@ -35,7 +35,7 @@ export const DiffRiskFlagSchema = z.object({
       line: z.number().int().nonnegative(),
     })
     .optional(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 export type DiffRiskFlag = z.infer<typeof DiffRiskFlagSchema>;
 

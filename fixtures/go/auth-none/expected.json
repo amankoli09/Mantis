@@ -3,7 +3,7 @@
   "project": {
     "framework": "go",
     "language": "go",
-    "root": "/Users/amankoli/Mantis/.worktrees/engines-go/fixtures/go/auth-none"
+    "root": "<fixture>/auth-none"
   },
   "endpoints": [
     {

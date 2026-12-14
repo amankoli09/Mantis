@@ -7,7 +7,7 @@ import {
   type ExportFormat,
 } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
-import { scanProjectWithAdapter } from '../framework.js';
+import { MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE, scanProjectWithAdapter } from '../framework.js';
 
 export interface ExportCliOptions {
   format?: string;
@@ -100,7 +100,8 @@ export async function exportCommand(
 
     return 0;
   } catch (err) {
-    console.error(`Internal Error: ${(err as Error).message}`);
-    return 3;
+    const message = (err as Error).message;
+    console.error(`Error scanning codebase: ${message}`);
+    return message === NO_FRAMEWORK_MESSAGE || message === MIXED_FRAMEWORK_MESSAGE ? 2 : 3;
   }
 }

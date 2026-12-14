@@ -28,7 +28,7 @@ function indentedBlock(lines: string[], line: number): string {
   return out.join('\n');
 }
 function methodFromDecorators(decorators: string): HttpMethod[] | undefined {
-  const found = [...decorators.matchAll(/@require_http_methods\s*\(\s*\[([^\]]+)]\s*\)/g)].flatMap(m => [...m[1]!.matchAll(/['\"]([A-Z]+)['\"]/g)].map(x => x[1]!));
+  const found = [...decorators.matchAll(/@require_http_methods\s*\(\s*\[([^\]]+)]\s*\)/g)].flatMap(m => [...m[1]!.matchAll(/['"]([A-Z]+)['"]/g)].map(x => x[1]!));
   if (/@require_GET\b/.test(decorators)) found.push('GET'); if (/@require_POST\b/.test(decorators)) found.push('POST'); if (/@require_safe\b/.test(decorators)) found.push('GET', 'HEAD');
   return found.length ? found.filter((m): m is HttpMethod => METHODS.includes(m as HttpMethod)) : undefined;
 }
@@ -59,7 +59,7 @@ function effectFor(body: string, file: string, start: number): { effect: Effect;
 }
 function paramsFor(routeParams: string[], body: string, file: string, line: number): Endpoint['params'] {
   const params: Endpoint['params'] = routeParams.map(name => ({ name, in: 'path', required: true, provenance: { kind: 'inferred', filePath: file, line, column: 0 } }));
-  const patterns: Array<[RegExp, 'query' | 'body' | 'header']> = [[/request\.(?:GET|query_params)\s*\[\s*['\"]([^'\"]+)/g, 'query'], [/request\.(?:POST|data)\s*\[\s*['\"]([^'\"]+)/g, 'body'], [/request\.headers\s*\[\s*['\"]([^'\"]+)/g, 'header']];
+  const patterns: Array<[RegExp, 'query' | 'body' | 'header']> = [[/request\.(?:GET|query_params)\s*\[\s*['"]([^'"]+)/g, 'query'], [/request\.(?:POST|data)\s*\[\s*['"]([^'"]+)/g, 'body'], [/request\.headers\s*\[\s*['"]([^'"]+)/g, 'header']];
   for (const [pattern, place] of patterns) for (const hit of body.matchAll(pattern)) if (!params.some(p => p.name === hit[1] && p.in === place)) params.push({ name: hit[1]!, in: place, required: 'unknown', provenance: { kind: 'inferred', filePath: file, line, column: 0 } });
   return params;
 }
@@ -69,7 +69,7 @@ function authFor(handler: Handler, file: string): Endpoint['auth'] {
   return { type: /(?:JWT|Token|Bearer)/i.test(marker[0]) ? 'bearer' : 'custom', details: `authentication evidence: ${marker[0]}`, evidence: { filePath: file, line: handler.line, signal: marker[0] } };
 }
 function localModule(record: RecordFile, value: string): string | undefined {
-  const text = value.replace(/^['\"]|['\"]$/g, ''); if (!text) return undefined;
+  const text = value.replace(/^['"]|['"]$/g, ''); if (!text) return undefined;
   const base = record.file.split('/').slice(0, -1); let dots = 0; while (text[dots] === '.') dots++;
   const tail = text.slice(dots).split('.').filter(Boolean); const dirs = dots ? base.slice(0, Math.max(0, base.length - dots + 1)) : [];
   return [...dirs, ...tail].join('/') + '.py';
@@ -81,10 +81,10 @@ export async function scanDjango(root: string): Promise<ApiModel> {
   const handlers = new Map<string, Handler>(); for (const record of records.values()) for (const [name, handler] of handlersFor(record)) { handlers.set(`${record.file}:${name}`, handler); if (!handlers.has(name)) handlers.set(name, handler); }
   const endpoints: Endpoint[] = []; const visit = (file: string, prefix = '', chain: Array<{ filePath: string; line: number }> = [], seen = new Set<string>()) => {
     if (seen.has(`${file}:${prefix}`)) return; seen.add(`${file}:${prefix}`); const record = records.get(file); if (!record) return;
-    const route = /\b(path|re_path)\s*\(\s*(?:r)?['\"]([^'\"]+)['\"]\s*,\s*([^\n\)]*(?:\)[^\n]*)?)/g;
+    const route = /\b(path|re_path)\s*\(\s*(?:r)?['"]([^'"]+)['"]\s*,\s*([^\n)]*(?:\)[^\n]*)?)/g;
     for (const hit of record.source.matchAll(route)) {
       const line = lineOf(record.source, hit.index!), rawHandler = hit[3]!.trim(), parsed = routePath(hit[2]!, hit[1] === 're_path'), fullPath = joinPath(prefix, parsed.path);
-      const include = /include\s*\(\s*(?:\(\s*)?['\"]([^'\"]+)/.exec(rawHandler);
+      const include = /include\s*\(\s*(?:\(\s*)?['"]([^'"]+)/.exec(rawHandler);
       if (include) { const target = localModule(record, include[1]!); if (target && records.has(target)) visit(target, fullPath, [...chain, { filePath: record.file, line }], seen); else diagnostics.push(createDiagnostic('MT-R001', { importPath: include[1]!, sourceFile: record.file }, { line, column: 0 })); continue; }
       const name = /([A-Za-z_]\w*)\s*(?:\.as_view\s*\(\s*\))?/.exec(rawHandler)?.[1]; const handler = name ? handlers.get(`${file.replace(/urls\.py$/, 'views.py')}:${name}`) ?? handlers.get(name) : undefined;
       if (!handler) { diagnostics.push(createDiagnostic('MT-I001', { handlerName: name, reason: 'Django view was not found' }, { file: record.file, line, column: 0 })); continue; }
