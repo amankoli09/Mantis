@@ -10,7 +10,7 @@ const traverse: TraverseFn = typeof traverseModule === 'function' ? traverseModu
 const methods = new Set(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD']);
 type Route = { endpoint: Endpoint; headEnabled: boolean };
 type ParsedFile = { file: string; source: string; display: string; ast: File };
-type ImportedPlugin = { target: string; exportName: string; prefix: string; headEnabled: boolean | undefined; mounts: Array<{ filePath: string; line: number }>; ancestors: string[]; dynamicPrefix?: boolean; conditionalMount?: boolean };
+type ImportedPlugin = { target: string; exportName: string; prefix: string; headEnabled: boolean | undefined; mounts: Array<{ filePath: string; line: number }>; ancestors: string[]; dynamicPrefix?: boolean; conditionalMount?: boolean; emptyOptions?: boolean };
 type TsPaths = { baseUrl: string; paths: Record<string, string[]> };
 
 // Restrict resolution to discovered files inside the project. Ambiguous or
@@ -45,9 +45,707 @@ function relativeImportTarget(importer: string, specifier: string, files: Set<st
   return candidates.find(candidate => files.has(candidate));
 }
 
-function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[], tsPaths?: TsPaths): Map<string, ImportedPlugin[]> {
+
+function boundModule(binding: Binding | undefined): string | undefined {
+  if (!binding?.constant) return undefined;
+
+  if (binding.path.isImportDefaultSpecifier() ||
+      binding.path.isImportNamespaceSpecifier()) {
+    const declaration = binding.path.parentPath;
+    if (declaration?.isImportDeclaration() &&
+        declaration.node.importKind !== 'type') {
+      return declaration.node.source.value;
+    }
+  }
+
+  if (binding.kind === 'const' && binding.path.isVariableDeclarator()) {
+    const init = binding.path.node.init;
+    if (init?.type === 'CallExpression' &&
+        init.callee.type === 'Identifier' &&
+        init.callee.name === 'require' &&
+        !binding.path.scope.getBinding('require') &&
+        init.arguments.length === 1 &&
+        init.arguments[0]?.type === 'StringLiteral') {
+      return init.arguments[0].value;
+    }
+  }
+
+  return undefined;
+}
+
+function isAutoload(moduleName: string | undefined): boolean {
+  return moduleName === '@fastify/autoload' ||
+    moduleName === 'fastify-autoload';
+}
+
+
+type FastifyManifest = {
+  name?: string;
+  main?: unknown;
+  scripts?: Record<string, unknown>;
+  dependencies?: Record<string, unknown>;
+  devDependencies?: Record<string, unknown>;
+  directories?: { test?: unknown };
+};
+
+function fastifyCliEntry(manifest: FastifyManifest): string | undefined {
+  const cliDependency = manifest.dependencies?.['fastify-cli'] ??
+    manifest.devDependencies?.['fastify-cli'];
+
+  const start = manifest.scripts?.start;
+
+  if (typeof cliDependency !== 'string' ||
+      typeof start !== 'string') return undefined;
+
+  const tokens = start.trim().split(/\s+/);
+
+  if (tokens[0] !== 'fastify' || tokens[1] !== 'start') return undefined;
+
+  const entry = tokens[tokens.length - 1];
+
+  if (!entry ||
+      !/^(?:\.\/)?[A-Za-z0-9_./-]+\.(?:js|cjs|mjs|ts|cts|mts)$/.test(entry) ||
+      path.posix.isAbsolute(entry) ||
+      entry.split('/').includes('..')) return undefined;
+
+  for (let i = 2; i < tokens.length - 1; i++) {
+    if (!['-l', '--log-level'].includes(tokens[i]!)) return undefined;
+
+    i++;
+
+    if (i >= tokens.length - 1 ||
+        !['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'].includes(tokens[i]!)) {
+      return undefined;
+    }
+  }
+
+  const resolved = path.posix.normalize(entry);
+
+  if (manifest.main !== undefined &&
+      (typeof manifest.main !== 'string' ||
+       path.posix.normalize(manifest.main) !== resolved)) return undefined;
+
+  return resolved;
+}
+
+function isDesmJoin(binding: Binding | undefined): boolean {
+  if (!binding?.constant || !binding.path.isImportSpecifier()) return false;
+
+  const declaration = binding.path.parentPath;
+  const imported = binding.path.node.imported;
+
+  return !!declaration?.isImportDeclaration() &&
+    declaration.node.source.value === 'desm' &&
+    declaration.node.importKind !== 'type' &&
+    binding.path.node.importKind !== 'type' &&
+    imported.type === 'Identifier' &&
+    imported.name === 'join';
+}
+
+function staticAutoPrefix(node: Node): string | undefined {
+  if (node.type !== 'ExportNamedDeclaration' ||
+      node.declaration?.type !== 'VariableDeclaration' ||
+      node.declaration.kind !== 'const' ||
+      node.declaration.declarations.length !== 1) return undefined;
+
+  const item = node.declaration.declarations[0];
+
+  if (item?.id.type !== 'Identifier' ||
+      item.id.name !== 'autoPrefix' ||
+      item.init?.type !== 'StringLiteral' ||
+      !/^\/[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*$/.test(item.init.value)) {
+    return undefined;
+  }
+
+  return item.init.value;
+}
+
+function emptyOptionsAssignment(
+  node: Node | undefined,
+  scope: NodePath['scope'],
+  binding: Binding | undefined,
+): boolean {
+  if (!binding ||
+      node?.type !== 'CallExpression' ||
+      node.callee.type !== 'MemberExpression' ||
+      node.callee.computed ||
+      node.callee.object.type !== 'Identifier' ||
+      node.callee.object.name !== 'Object' ||
+      scope.getBinding('Object') ||
+      node.callee.property.type !== 'Identifier' ||
+      node.callee.property.name !== 'assign' ||
+      node.arguments.length !== 2) return false;
+
+  const [target, options] = node.arguments;
+
+  return target?.type === 'ObjectExpression' &&
+    target.properties.length === 0 &&
+    options?.type === 'Identifier' &&
+    scope.getBinding(options.name) === binding;
+}
+
+function autoloadDirectory(
+  node: Node | undefined,
+  scope: NodePath['scope'],
+  importer: string,
+): string | undefined {
+  if (node?.type !== 'CallExpression') return undefined;
+
+  const callee = node.callee;
+
+  const desm = callee.type === 'Identifier' &&
+    isDesmJoin(scope.getBinding(callee.name));
+
+  const pathJoin = callee.type === 'MemberExpression' &&
+    !callee.computed &&
+    callee.object.type === 'Identifier' &&
+    callee.property.type === 'Identifier' &&
+    ['join', 'resolve'].includes(callee.property.name) &&
+    ['path', 'node:path'].includes(
+      boundModule(scope.getBinding(callee.object.name)) ?? ''
+    );
+
+  if (!desm && !pathJoin) return undefined;
+
+  const [base, ...parts] = node.arguments;
+
+  const commonJsDirectory = pathJoin &&
+    base?.type === 'Identifier' &&
+    base.name === '__dirname' &&
+    !scope.getBinding('__dirname');
+
+  const esmDirectory = base?.type === 'MemberExpression' &&
+    !base.computed &&
+    base.object.type === 'MetaProperty' &&
+    base.object.meta.name === 'import' &&
+    base.object.property.name === 'meta' &&
+    base.property.type === 'Identifier' &&
+    base.property.name === (desm ? 'url' : 'dirname');
+
+  if ((!commonJsDirectory && !esmDirectory) || !parts.length) return undefined;
+
+  const segments: string[] = [];
+  for (const part of parts) {
+    if (part.type !== 'StringLiteral' ||
+        path.posix.isAbsolute(part.value) ||
+        part.value.includes('\\') ||
+        part.value.split('/').includes('..')) return undefined;
+
+    segments.push(part.value);
+  }
+
+  const directory = path.posix.normalize(
+    path.posix.join(path.posix.dirname(importer), ...segments)
+  );
+
+  if (directory === '.' || directory === '..' ||
+      directory.startsWith('../') ||
+      path.posix.isAbsolute(directory)) return undefined;
+
+  return directory;
+}
+
+
+function commonJsWrappedPlugin(record: ParsedFile): {
+  node: Node;
+  binding: Binding;
+  assignment: Node;
+} | undefined {
+  let writes = 0;
+  let result: { node: Node; binding: Binding; assignment: Node } | undefined;
+
+  traverse(record.ast, {
+    AssignmentExpression(p) {
+      const left = p.node.left;
+      if (left.type !== 'MemberExpression' ||
+          left.computed ||
+          left.object.type !== 'Identifier' ||
+          left.object.name !== 'module' ||
+          left.property.type !== 'Identifier' ||
+          left.property.name !== 'exports') return;
+
+      writes++;
+
+      if (p.scope.getBinding('module') ||
+          p.node.operator !== '=' ||
+          !p.parentPath.isExpressionStatement() ||
+          !p.parentPath.parentPath?.isProgram()) return;
+
+      const right = p.node.right;
+
+      if (right.type !== 'CallExpression' ||
+          right.callee.type !== 'Identifier' ||
+          boundModule(p.scope.getBinding(right.callee.name)) !== 'fastify-plugin' ||
+          right.arguments.length !== 1 ||
+          right.arguments[0]?.type !== 'Identifier') return;
+
+      const plugin = p.scope.getBinding(right.arguments[0].name);
+
+      if (!plugin?.constant || !plugin.path.isFunctionDeclaration()) return;
+
+      const fn = plugin.path;
+      if (fn.node.params[0]?.type !== 'Identifier') return;
+
+      const binding = fn.scope.getBinding(fn.node.params[0].name);
+      if (!binding?.constant) return;
+
+      result = { node: fn.node, binding, assignment: p.node };
+    },
+  });
+
+  return writes === 1 ? result : undefined;
+}
+
+function registrationReceiver(
+  call: CallExpression,
+  scope: NodePath['scope'],
+): Binding | undefined {
+  let current: Node = call;
+
+  for (let depth = 0; depth < 32; depth++) {
+    if (current.type !== 'CallExpression' ||
+        current.callee.type !== 'MemberExpression' ||
+        current.callee.computed ||
+        current.callee.property.type !== 'Identifier' ||
+        current.callee.property.name !== 'register') return undefined;
+
+    const receiver: Node = current.callee.object;
+
+    if (receiver.type === 'Identifier') {
+      return scope.getBinding(receiver.name);
+    }
+
+    current = receiver;
+  }
+
+  return undefined;
+}
+
+
+function defaultPluginFunction(p: NodePath): NodePath | undefined {
+  if (!p.isExportDefaultDeclaration()) return undefined;
+
+  const declaration = p.get('declaration');
+
+  if (declaration.isFunctionDeclaration() ||
+      declaration.isFunctionExpression() ||
+      declaration.isArrowFunctionExpression()) return declaration;
+
+  if (!declaration.isIdentifier()) return undefined;
+
+  const binding = p.scope.getBinding(declaration.node.name);
+
+  if (!binding?.constant ||
+      binding.kind !== 'const' ||
+      !binding.path.isVariableDeclarator() ||
+      (binding.path.node.end ?? Infinity) >= (p.node.start ?? -1)) return undefined;
+
+  const initializer = binding.path.get('init');
+
+  return initializer.isFunctionExpression() ||
+    initializer.isArrowFunctionExpression() ? initializer : undefined;
+}
+
+function safeEmptyPluginOptions(binding: Binding | undefined): boolean {
+  if (!binding?.constant || binding.kind !== 'param') return false;
+
+  return binding.referencePaths.every(reference => {
+    const parent = reference.parentPath;
+
+    if (parent?.isCallExpression() &&
+        emptyOptionsAssignment(parent.node, parent.scope, binding)) return true;
+
+    if (parent?.isSpreadElement() &&
+        parent.parentPath?.isObjectExpression()) return true;
+
+    if (parent?.isMemberExpression() &&
+        parent.node.object === reference.node &&
+        !parent.node.computed &&
+        parent.node.property.type === 'Identifier' &&
+        parent.node.property.name === 'skipOverride') {
+      const operation = parent.parentPath;
+      return !!operation?.isUnaryExpression() &&
+        operation.node.operator === 'delete';
+    }
+
+    return false;
+  });
+}
+
+function autoloadOptions(
+  options: Node | undefined,
+  scope: NodePath['scope'],
+  importer: string,
+  allowDynamicOptions = false,
+  emptyOptionsBinding?: Binding,
+): {
+  directory: string;
+  directoryPrefix: boolean;
+  dynamicOptions: boolean;
+} | undefined {
+  if (options?.type !== 'ObjectExpression') return undefined;
+
+  const keys = new Set<string>();
+
+  for (const item of options.properties) {
+    if (item.type !== 'ObjectProperty' ||
+        item.computed ||
+        item.key.type !== 'Identifier' ||
+        keys.has(item.key.name) ||
+        !['dir', 'dirNameRoutePrefix', 'options', 'autoHooks', 'cascadeHooks'].includes(item.key.name)) {
+      return undefined;
+    }
+
+    keys.add(item.key.name);
+  }
+
+  const directory = autoloadDirectory(
+    property(options, 'dir'), scope, importer
+  );
+
+  if (!directory) return undefined;
+
+  const prefix = property(options, 'dirNameRoutePrefix');
+  if (prefix && prefix.type !== 'BooleanLiteral') return undefined;
+
+  for (const key of ['autoHooks', 'cascadeHooks']) {
+    const value = property(options, key);
+    if (value && value.type !== 'BooleanLiteral') return undefined;
+  }
+
+  const pluginOptions = property(options, 'options');
+
+  const staticallyEmptyOptions = pluginOptions?.type === 'ObjectExpression' &&
+    pluginOptions.properties.every(item =>
+      item.type === 'SpreadElement' &&
+      item.argument.type === 'Identifier' &&
+      !!emptyOptionsBinding &&
+      scope.getBinding(item.argument.name) === emptyOptionsBinding &&
+      safeEmptyPluginOptions(emptyOptionsBinding)
+    );
+
+  const copiedEmptyOptions =
+    emptyOptionsAssignment(pluginOptions, scope, emptyOptionsBinding) &&
+    safeEmptyPluginOptions(emptyOptionsBinding);
+
+  const dynamicOptions =
+    !!pluginOptions && !staticallyEmptyOptions && !copiedEmptyOptions;
+
+  if (dynamicOptions && !allowDynamicOptions) return undefined;
+
+  return {
+    directory,
+    directoryPrefix: prefix?.type === 'BooleanLiteral' ? prefix.value : true,
+    dynamicOptions,
+  };
+}
+
+function simpleAutoloadExport(record: ParsedFile): boolean {
+  let exports = 0;
+
+  for (const statement of record.ast.program.body) {
+    if (statement.type === 'ExportDefaultDeclaration') {
+      const declaration = statement.declaration;
+      if (declaration.type !== 'FunctionDeclaration' &&
+          declaration.type !== 'FunctionExpression' &&
+          declaration.type !== 'ArrowFunctionExpression' &&
+          declaration.type !== 'Identifier') return false;
+      exports++;
+      continue;
+    }
+
+    if (statement.type === 'ExpressionStatement' &&
+        statement.expression.type === 'AssignmentExpression') {
+      const { left, right, operator } = statement.expression;
+      if (operator !== '=' ||
+          left.type !== 'MemberExpression' ||
+          left.computed ||
+          left.object.type !== 'Identifier' ||
+          left.object.name !== 'module' ||
+          left.property.type !== 'Identifier' ||
+          left.property.name !== 'exports' ||
+          (right.type !== 'FunctionExpression' &&
+           right.type !== 'ArrowFunctionExpression' &&
+           !(right.type === 'CallExpression' &&
+             commonJsWrappedPlugin(record)?.assignment === statement.expression))) return false;
+      exports++;
+      continue;
+    }
+
+    if (statement.type === 'ExportNamedDeclaration' &&
+        staticAutoPrefix(statement) !== undefined) continue;
+
+    if (statement.type === 'ImportDeclaration' ||
+        statement.type === 'VariableDeclaration' ||
+        statement.type === 'FunctionDeclaration' ||
+        statement.type === 'TSInterfaceDeclaration' ||
+        statement.type === 'TSTypeAliasDeclaration' ||
+        (statement.type === 'ExportNamedDeclaration' &&
+         statement.exportKind === 'type')) continue;
+
+    return false;
+  }
+
+  return exports === 1;
+}
+
+function autoloadTargets(
+  directory: string,
+  files: Set<string>,
+  records: Map<string, ParsedFile>,
+  directoryPrefix = true,
+): Array<{ target: string; prefix: string }> {
+  const candidates = [...files].filter(file =>
+    file.startsWith(`${directory}/`) &&
+    /\.(?:js|cjs|mjs|ts)$/.test(file)
+  );
+
+  const result: Array<{ target: string; prefix: string }> = [];
+
+  const filesByFolder = new Map<string, string[]>();
+
+  for (const candidate of candidates) {
+    const folder = path.posix.dirname(candidate);
+    const entries = filesByFolder.get(folder) ?? [];
+    entries.push(candidate);
+    filesByFolder.set(folder, entries);
+  }
+
+  for (const target of candidates) {
+    const folder = path.posix.dirname(target);
+    const siblings = filesByFolder.get(folder) ?? [];
+
+    const indexes = siblings.filter(
+      file => /^index\.(?:js|cjs|mjs|ts)$/.test(path.posix.basename(file))
+    );
+
+    if (indexes.length > 1 ||
+        (indexes.length === 1 && indexes[0] !== target)) continue;
+
+    if (/^[_.]?auto_?hooks\./i.test(path.posix.basename(target))) continue;
+
+    const record = records.get(target);
+    if (!record || !simpleAutoloadExport(record)) continue;
+
+    const relative = path.posix.relative(directory, folder);
+    if (relative && !relative.split('/').every(
+      segment => /^[A-Za-z0-9_-]+$/.test(segment)
+    )) continue;
+
+    const autoPrefix = record.ast.program.body
+      .map(statement => staticAutoPrefix(statement))
+      .find(prefix => prefix !== undefined);
+
+    result.push({
+      target,
+      prefix: autoPrefix ?? (directoryPrefix && relative ? `/${relative}` : ''),
+    });
+  }
+
+  return result;
+}
+
+
+function bootstrapLoop(binding: Binding | undefined): CallExpression | undefined {
+  if (!binding?.constant || !binding.path.isFunctionDeclaration()) return undefined;
+
+  const fn = binding.path.node;
+  const [app, steps] = fn.params;
+
+  if (fn.params.length !== 2 ||
+      app?.type !== 'Identifier' ||
+      steps?.type !== 'Identifier' ||
+      app.name === steps.name ||
+      fn.body.body.length !== 1) return undefined;
+
+  const loop = fn.body.body[0];
+
+  if (loop?.type !== 'ForOfStatement' ||
+      loop.await ||
+      loop.right.type !== 'Identifier' ||
+      loop.right.name !== steps.name ||
+      loop.left.type !== 'VariableDeclaration' ||
+      loop.left.kind !== 'const' ||
+      loop.left.declarations.length !== 1) return undefined;
+
+  const step = loop.left.declarations[0]?.id;
+
+  if (step?.type !== 'Identifier' ||
+      step.name === app.name ||
+      step.name === steps.name) return undefined;
+
+  const body = loop.body.type === 'BlockStatement'
+    ? loop.body.body.length === 1 ? loop.body.body[0] : undefined
+    : loop.body;
+
+  if (body?.type !== 'ExpressionStatement') return undefined;
+
+  const call = body.expression.type === 'AwaitExpression'
+    ? body.expression.argument
+    : body.expression;
+
+  if (call.type !== 'CallExpression' ||
+      call.callee.type !== 'Identifier' ||
+      call.callee.name !== step.name ||
+      call.arguments.length !== 1 ||
+      call.arguments[0]?.type !== 'Identifier' ||
+      call.arguments[0].name !== app.name) return undefined;
+
+  return call;
+}
+
+function safeBootstrapReads(
+  binding: Binding,
+  visited = new Set<Binding>(),
+  budget = { remaining: 256 },
+): boolean {
+  if (--budget.remaining < 0 ||
+      !binding.constant ||
+      binding.kind !== 'const' ||
+      visited.has(binding) ||
+      visited.size >= 16 ||
+      binding.referencePaths.length > 64) return false;
+
+  visited.add(binding);
+
+  if (!binding.path.isVariableDeclarator() ||
+      binding.path.parentPath?.parentPath?.isExportNamedDeclaration()) return false;
+
+  return binding.referencePaths.every(reference => {
+    if (--budget.remaining < 0) return false;
+    let current: NodePath = reference;
+
+    if (current.parentPath?.isMemberExpression() &&
+        current.parentPath.node.object === current.node &&
+        !current.parentPath.node.computed &&
+        current.parentPath.node.property.type === 'Identifier') {
+      current = current.parentPath;
+    }
+
+    while (current.parentPath?.isConditionalExpression() &&
+           (current.parentPath.node.consequent === current.node ||
+            current.parentPath.node.alternate === current.node)) {
+      current = current.parentPath;
+    }
+
+    const parent = current.parentPath;
+
+    if (parent?.isCallExpression() &&
+        parent.node.arguments[1] === current.node &&
+        parent.node.callee.type === 'Identifier') {
+      return !!bootstrapLoop(
+        parent.scope.getBinding(parent.node.callee.name)
+      );
+    }
+
+    if (parent?.isVariableDeclarator() &&
+        parent.node.init === current.node &&
+        parent.node.id.type === 'Identifier') {
+      const alias = parent.scope.getBinding(parent.node.id.name);
+      return !!alias && safeBootstrapReads(alias, new Set(visited), budget);
+    }
+
+    return false;
+  });
+}
+
+function bootstrapImports(
+  node: Node | null | undefined,
+  scope: NodePath['scope'],
+  visited = new Set<Binding>(),
+  budget = { remaining: 256 },
+): Binding[] | undefined {
+  if (!node || visited.size >= 16 || --budget.remaining < 0) return undefined;
+
+  if (node.type === 'ArrayExpression') {
+    const imports: Binding[] = [];
+
+    for (const element of node.elements) {
+      if (element?.type !== 'Identifier') return undefined;
+
+      const binding = scope.getBinding(element.name);
+      if (!binding?.constant || !binding.path.isImportSpecifier()) return undefined;
+
+      const declaration = binding.path.parentPath;
+
+      if (!declaration?.isImportDeclaration() ||
+          declaration.node.importKind === 'type' ||
+          binding.path.node.importKind === 'type') return undefined;
+
+      imports.push(binding);
+    }
+
+    return imports;
+  }
+
+  if (node.type === 'ConditionalExpression') {
+    const left = bootstrapImports(node.consequent, scope, new Set(visited), budget);
+    const right = bootstrapImports(node.alternate, scope, new Set(visited), budget);
+
+    return left && right ? [...new Set([...left, ...right])] : undefined;
+  }
+
+  if (node.type === 'Identifier') {
+    const binding = scope.getBinding(node.name);
+
+    if (!binding ||
+        visited.has(binding) ||
+        !safeBootstrapReads(binding) ||
+        !binding.path.isVariableDeclarator() ||
+        (binding.path.node.end ?? Infinity) >= (node.start ?? -1)) return undefined;
+
+    visited.add(binding);
+
+    return bootstrapImports(binding.path.node.init, binding.path.scope, visited, budget);
+  }
+
+  if (node.type === 'MemberExpression' &&
+      !node.computed &&
+      node.object.type === 'Identifier' &&
+      node.property.type === 'Identifier') {
+    const binding = scope.getBinding(node.object.name);
+
+    if (!binding ||
+        visited.has(binding) ||
+        !safeBootstrapReads(binding) ||
+        !binding.path.isVariableDeclarator() ||
+        (binding.path.node.end ?? Infinity) >= (node.start ?? -1)) return undefined;
+
+    const object = binding.path.node.init;
+
+    if (object?.type !== 'ObjectExpression' ||
+        object.properties.some(item =>
+          item.type !== 'ObjectProperty' ||
+          item.computed ||
+          item.key.type !== 'Identifier'
+        )) return undefined;
+
+    const key = node.property.name;
+    const matches = object.properties.filter(item =>
+      item.type === 'ObjectProperty' &&
+      item.key.type === 'Identifier' &&
+      item.key.name === key
+    );
+
+    if (matches.length !== 1) return undefined;
+
+    visited.add(binding);
+
+    return bootstrapImports(
+      property(object, key), binding.path.scope, visited, budget
+    );
+  }
+
+  return undefined;
+}
+
+function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[], tsPaths?: TsPaths, discoveredFiles?: string[], cliEntry?: {
+  target: string;
+  filePath: string;
+}): Map<string, ImportedPlugin[]> {
   const files = new Set(records.map(record => record.file.split(path.sep).join('/')));
   const recordsByFile = new Map(records.map(record => [record.file.split(path.sep).join('/'), record]));
+  const autoloadFiles = new Set((discoveredFiles ?? [...files]).map(file => file.split(path.sep).join('/')));
   function followReexports(target: string, exportName: string): { target: string; exportName: string } | undefined {
     const visited = new Set<string>();
     while (true) {
@@ -74,6 +772,7 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
     }
   }
   const registrations = new Map<string, ImportedPlugin[]>();
+  const wrappedRoots = new Map<string, ImportedPlugin[]>();
   function importedTarget(p: NodePath<CallExpression>, record: ParsedFile): { target: string; exportName: string } | undefined {
     const arg = p.node.arguments[0];
     if (arg?.type !== 'Identifier') return undefined;
@@ -122,10 +821,20 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
     });
     traverse(record.ast, {
       VariableDeclarator(p) {
-        if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'CallExpression' || p.node.init.callee.type !== 'Identifier') return;
-        const factory = p.scope.getBinding(p.node.init.callee.name);
+        if (p.node.id.type !== 'Identifier' || p.node.init?.type !== 'CallExpression') return;
+        const callee = p.node.init.callee;
+        const factory = callee.type === 'Identifier'
+          ? p.scope.getBinding(callee.name) : undefined;
+        const directRequire = callee.type === 'CallExpression' &&
+          callee.callee.type === 'Identifier' &&
+          callee.callee.name === 'require' &&
+          !p.scope.getBinding('require') &&
+          callee.arguments.length === 1 &&
+          callee.arguments[0]?.type === 'StringLiteral' &&
+          callee.arguments[0].value === 'fastify';
         const instance = p.scope.getBinding(p.node.id.name);
-        if (!factory || !factories.has(factory) || !instance?.constant) return;
+        if ((!directRequire && (!factory || !factories.has(factory))) ||
+            !instance?.constant) return;
         const options = p.node.init.arguments[0];
         const head = options?.type === 'ObjectExpression' ? property(options, 'exposeHeadRoutes') : undefined;
         const spread = options?.type === 'ObjectExpression' && options.properties.some(item => item.type !== 'ObjectProperty' || item.computed);
@@ -135,12 +844,208 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
     traverse(record.ast, {
       CallExpression(p: NodePath<CallExpression>) {
         const call = p.node;
-        if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier' || call.callee.property.name !== 'register' || p.getFunctionParent()) return;
+
+        if (call.callee.type === 'Identifier' &&
+            call.arguments.length === 2 &&
+            call.arguments[0]?.type === 'Identifier') {
+
+          const loop = bootstrapLoop(p.scope.getBinding(call.callee.name));
+          const instance = p.scope.getBinding(call.arguments[0].name);
+
+          if (loop &&
+              instance &&
+              instances.has(instance) &&
+              instance.path.getFunctionParent()?.node === p.getFunctionParent()?.node &&
+              (instance.path.node.end ?? Infinity) < (call.start ?? -1)) {
+
+            const imports = bootstrapImports(call.arguments[1], p.scope);
+
+            if (!imports) {
+              diagnostics.push(createDiagnostic('MT-R005', {
+                feature: 'bootstrap route array cannot be statically resolved'
+              }, {
+                file: record.display,
+                line: call.loc?.start.line ?? 1
+              }));
+              return;
+            }
+
+            const resolved = new Map<string, { target: string; exportName: string }>();
+
+            for (const binding of imports) {
+              if (!binding.path.isImportSpecifier()) continue;
+
+              const declaration = binding.path.parentPath;
+              if (!declaration?.isImportDeclaration()) continue;
+
+              const imported = binding.path.node.imported;
+              const exportName = imported.type === 'Identifier'
+                ? imported.name : imported.value;
+
+              const target = relativeImportTarget(
+                record.file.split(path.sep).join('/'),
+                declaration.node.source.value,
+                files,
+                tsPaths
+              );
+
+              if (!target) continue;
+
+              const plugin = followReexports(target, exportName);
+              if (plugin) resolved.set(
+                `${plugin.target}:${plugin.exportName}`, plugin
+              );
+            }
+
+            for (const plugin of resolved.values()) {
+              const entry: ImportedPlugin = {
+                ...plugin,
+                prefix: '',
+                conditionalMount: true,
+                headEnabled: undefined,
+                mounts: [
+                  { filePath: record.display, line: call.loc?.start.line ?? 1 },
+                  { filePath: record.display, line: loop.loc?.start.line ?? 1 }
+                ],
+                ancestors: [],
+              };
+
+              registrations.set(entry.target, [
+                ...(registrations.get(entry.target) ?? []), entry
+              ]);
+            }
+
+            diagnostics.push(createDiagnostic('MT-R005', {
+              feature: 'bootstrap route registration is statically inferred and uncertain'
+            }, {
+              file: record.display,
+              line: call.loc?.start.line ?? 1
+            }));
+
+            return;
+          }
+        }
+
+        if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier' || call.callee.property.name !== 'register') return;
         const conditionalMount = !!p.findParent(parent => parent.isIfStatement() || parent.isConditionalExpression() || parent.isLogicalExpression() || parent.isSwitchCase() || parent.isTryStatement() || parent.isLoop());
         const instance = p.scope.getBinding(call.callee.object.name);
         if (!instance || !instances.has(instance)) return;
+
+        const pluginArg = call.arguments[0];
+        const pluginBinding = pluginArg?.type === 'Identifier'
+          ? p.scope.getBinding(pluginArg.name) : undefined;
+
+        if (isAutoload(boundModule(pluginBinding))) {
+          if (instance.path.getFunctionParent()?.node !== p.getFunctionParent()?.node ||
+              (instance.path.node.end ?? Infinity) >= (call.start ?? -1)) return;
+
+          const config = autoloadOptions(
+            call.arguments[1], p.scope,
+            record.file.split(path.sep).join('/')
+          );
+
+          if (!config) return;
+
+          for (const { target, prefix } of autoloadTargets(
+            config.directory, autoloadFiles, recordsByFile,
+            config.directoryPrefix
+          )) {
+            const entry: ImportedPlugin = {
+              target,
+              exportName: 'default',
+              prefix,
+              headEnabled: undefined,
+              conditionalMount: true,
+              mounts: [{ filePath: record.display, line: call.loc?.start.line ?? 1 }],
+              ancestors: [],
+            };
+
+            registrations.set(target, [...(registrations.get(target) ?? []), entry]);
+          }
+
+          return;
+        }
+
+
+        if (pluginArg?.type === 'CallExpression' &&
+            pluginArg.callee.type === 'Identifier' &&
+            boundModule(p.scope.getBinding(pluginArg.callee.name)) === 'fastify-plugin' &&
+            pluginArg.arguments.length === 1 &&
+            pluginArg.arguments[0]?.type === 'Identifier' &&
+            call.arguments.length === 1 &&
+            (instance.path.node.end ?? Infinity) < (call.start ?? -1)) {
+
+          const imported = p.scope.getBinding(pluginArg.arguments[0].name);
+
+          if (imported?.constant &&
+              imported.referencePaths.length === 1 &&
+              imported.path.isImportDefaultSpecifier()) {
+
+            const declaration = imported.path.parentPath;
+
+            if (declaration?.isImportDeclaration() &&
+                declaration.node.importKind !== 'type') {
+
+              const target = relativeImportTarget(
+                record.file.split(path.sep).join('/'),
+                declaration.node.source.value,
+                files,
+                tsPaths
+              );
+
+              const resolved = target ? followReexports(target, 'default') : undefined;
+
+              if (resolved) {
+                const entry: ImportedPlugin = {
+                  ...resolved,
+                  prefix: '',
+                  headEnabled: undefined,
+                  conditionalMount: true,
+                  emptyOptions: true,
+                  mounts: [{
+                    filePath: record.display,
+                    line: call.loc?.start.line ?? 1
+                  }],
+                  ancestors: [],
+                };
+
+                registrations.set(entry.target, [
+                  ...(registrations.get(entry.target) ?? []), entry
+                ]);
+
+                return;
+              }
+            }
+          }
+        }
+
         const resolvedExport = importedTarget(p, record);
         if (!resolvedExport) return;
+
+        const wrappedRecord = recordsByFile.get(resolvedExport.target);
+
+        if (resolvedExport.exportName === 'default' &&
+            wrappedRecord &&
+            call.arguments[1]?.type === 'Identifier' &&
+            instance.path.getFunctionParent()?.node === p.getFunctionParent()?.node &&
+            (instance.path.node.end ?? Infinity) < (call.start ?? -1) &&
+            commonJsWrappedPlugin(wrappedRecord)) {
+          const entry: ImportedPlugin = {
+            ...resolvedExport,
+            prefix: '',
+            headEnabled: undefined,
+            conditionalMount: true,
+            mounts: [{ filePath: record.display, line: call.loc?.start.line ?? 1 }],
+            ancestors: [],
+          };
+
+          wrappedRoots.set(entry.target, [
+            ...(wrappedRoots.get(entry.target) ?? []), entry
+          ]);
+          return;
+        }
+
+        if (p.getFunctionParent()) return;
         const { target, exportName } = resolvedExport;
         const options = call.arguments[1];
         if (options && options.type !== 'ObjectExpression') return;
@@ -157,6 +1062,110 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
       },
     });
   }
+
+  // Discover autoload calls in explicitly registered CommonJS wrappers.
+  // Equivalent uncertain entry points retain one deterministic mount chain.
+  for (const [target, roots] of wrappedRoots) {
+    if (registrations.has(target)) continue;
+
+    const record = recordsByFile.get(target);
+    if (!record) continue;
+
+    const context = commonJsWrappedPlugin(record);
+    if (!context) continue;
+
+    const root = roots[0]!;
+    registrations.set(target, [root]);
+
+    if (roots.length > 1) {
+      diagnostics.push(createDiagnostic('MT-R005', {
+        feature: 'multiple uncertain wrapped-plugin entry points; showing one mount chain'
+      }, {
+        file: root.mounts[0]!.filePath,
+        line: root.mounts[0]!.line
+      }));
+    }
+
+    traverse(record.ast, {
+      CallExpression(p: NodePath<CallExpression>) {
+        const call = p.node;
+
+        if (p.getFunctionParent()?.node !== context.node ||
+            registrationReceiver(call, p.scope) !== context.binding) return;
+
+        const arg = call.arguments[0];
+
+        if (arg?.type !== 'Identifier' ||
+            !isAutoload(boundModule(p.scope.getBinding(arg.name)))) return;
+
+        const config = autoloadOptions(
+          call.arguments[1], p.scope, target, true
+        );
+
+        if (!config) return;
+
+        for (const candidate of autoloadTargets(
+          config.directory, autoloadFiles, recordsByFile,
+          config.directoryPrefix
+        )) {
+          if (candidate.target === target) continue;
+
+          const entry: ImportedPlugin = {
+            target: candidate.target,
+            exportName: 'default',
+            prefix: config.dynamicOptions
+              ? `/<autoload-options.prefix>${candidate.prefix}`
+              : candidate.prefix,
+            dynamicPrefix: config.dynamicOptions,
+            headEnabled: undefined,
+            conditionalMount: true,
+            mounts: [
+              ...root.mounts,
+              { filePath: record.display, line: call.loc?.start.line ?? 1 }
+            ],
+            ancestors: [target],
+          };
+
+          registrations.set(entry.target, [
+            ...(registrations.get(entry.target) ?? []), entry
+          ]);
+        }
+
+        diagnostics.push(createDiagnostic('MT-R005', {
+          feature: 'autoload discovery through wrapped plugin is uncertain'
+        }, {
+          file: record.display,
+          line: call.loc?.start.line ?? 1
+        }));
+      },
+    });
+  }
+
+  if (cliEntry &&
+      recordsByFile.has(cliEntry.target) &&
+      !registrations.has(cliEntry.target)) {
+
+    const entry: ImportedPlugin = {
+      target: cliEntry.target,
+      exportName: 'default',
+      prefix: '',
+      headEnabled: undefined,
+      conditionalMount: true,
+      emptyOptions: true,
+      mounts: [{ filePath: cliEntry.filePath, line: 1 }],
+      ancestors: [],
+    };
+
+    registrations.set(entry.target, [entry]);
+
+    diagnostics.push(createDiagnostic('MT-R005', {
+      feature: 'Fastify CLI entry point is statically inferred and uncertain'
+    }, {
+      file: cliEntry.filePath,
+      line: 1
+    }));
+  }
+
   // Traverse uniquely registered default-exported plugins in registration order.
   // A repeated or cyclic module is left unresolved to avoid inventing a mount.
   const queue = [...registrations.values()].flat();
@@ -177,8 +1186,8 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
     traverse(record.ast, {
       ExportDefaultDeclaration(p) {
         if (parent.exportName !== 'default') return;
-        const fn = p.get('declaration');
-        if (!(fn.isFunctionDeclaration() || fn.isFunctionExpression() || fn.isArrowFunctionExpression()) || fn.node.params[0]?.type !== 'Identifier') return;
+        const fn = defaultPluginFunction(p);
+        if (!fn || !(fn.isFunctionDeclaration() || fn.isFunctionExpression() || fn.isArrowFunctionExpression()) || fn.node.params[0]?.type !== 'Identifier') return;
         const binding = fn.scope.getBinding(fn.node.params[0].name);
         if (binding?.constant) { pluginNode = fn.node; pluginBinding = binding; }
       },
@@ -204,6 +1213,74 @@ function collectImportedPlugins(records: ParsedFile[], diagnostics: Diagnostic[]
         const call = p.node;
         if (call.callee.type !== 'MemberExpression' || call.callee.computed || call.callee.object.type !== 'Identifier' || call.callee.property.type !== 'Identifier' || call.callee.property.name !== 'register' || p.scope.getBinding(call.callee.object.name) !== pluginBinding || p.getFunctionParent()?.node !== pluginNode) return;
         const conditionalMount = !!p.findParent(node => node.isIfStatement() || node.isConditionalExpression() || node.isLogicalExpression() || node.isSwitchCase() || node.isTryStatement() || node.isLoop());
+
+        const arg = call.arguments[0];
+
+        if (arg?.type === 'Identifier' &&
+            isAutoload(boundModule(p.scope.getBinding(arg.name)))) {
+
+          const fn = p.getFunctionParent();
+          const parameter = fn?.node.params[1];
+
+          const emptyOptionsBinding = parent.emptyOptions &&
+            parameter?.type === 'Identifier'
+            ? fn?.scope.getBinding(parameter.name)
+            : undefined;
+
+          const config = autoloadOptions(
+            call.arguments[1],
+            p.scope,
+            parent.target,
+            true,
+            emptyOptionsBinding
+          );
+
+          if (!config) return;
+
+          for (const candidate of autoloadTargets(
+            config.directory,
+            autoloadFiles,
+            recordsByFile,
+            config.directoryPrefix
+          )) {
+            if (candidate.target === parent.target ||
+                parent.ancestors.includes(candidate.target)) continue;
+
+            const prefix = config.dynamicOptions
+              ? `/<autoload-options.prefix>${candidate.prefix}`
+              : candidate.prefix;
+
+            const entry: ImportedPlugin = {
+              target: candidate.target,
+              exportName: 'default',
+              prefix: `${parent.prefix}${prefix}`,
+              dynamicPrefix: parent.dynamicPrefix || config.dynamicOptions,
+              headEnabled: undefined,
+              conditionalMount: true,
+              mounts: [
+                ...parent.mounts,
+                { filePath: record.display, line: call.loc?.start.line ?? 1 }
+              ],
+              ancestors: [...parent.ancestors, parent.target],
+            };
+
+            registrations.set(entry.target, [
+              ...(registrations.get(entry.target) ?? []), entry
+            ]);
+
+            queue.push(entry);
+          }
+
+          diagnostics.push(createDiagnostic('MT-R005', {
+            feature: 'nested autoload routes are statically inferred and uncertain'
+          }, {
+            file: record.display,
+            line: call.loc?.start.line ?? 1
+          }));
+
+          return;
+        }
+
         const resolved = importedTarget(p, record);
         if (!resolved || resolved.target === parent.target || parent.ancestors.includes(resolved.target)) return;
         const options = call.arguments[1];
@@ -271,12 +1348,40 @@ export async function scanFastify(root: string): Promise<ApiModel> {
   const absoluteRoot = path.resolve(root);
   const rootDisplay = path.relative(process.cwd(), absoluteRoot).split(path.sep).join('/') || '.';
   let projectName = path.basename(absoluteRoot);
-  try { projectName = (JSON.parse(await readBoundedFile(path.join(absoluteRoot, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as { name?: string }).name || projectName; } catch { /* optional manifest */ }
+  let testDirectory: string | undefined;
+  let cliEntry: string | undefined;
+
+  try {
+    const manifest = JSON.parse(await readBoundedFile(
+      path.join(absoluteRoot, 'package.json'), 'manifest', CONFIG_FILE_BYTES
+    )) as FastifyManifest;
+
+    projectName = manifest.name || projectName;
+    cliEntry = fastifyCliEntry(manifest);
+
+    const declared = manifest.directories?.test;
+
+    if (typeof declared === 'string' &&
+        !path.posix.isAbsolute(declared) &&
+        !declared.includes('\\\\') &&
+        !declared.split('/').includes('..')) {
+
+      const normalized = path.posix.normalize(declared).replace(/\/+$/, '');
+
+      if (normalized && normalized !== '.') {
+        testDirectory = normalized;
+      }
+    }
+  } catch { /* optional manifest */ }
   const routes: Route[] = [];
   const diagnostics: Diagnostic[] = [];
   diagnostics.push(createDiagnostic('MT-R005', { feature: 'Fastify route discovery is incomplete: plugin registrations and dynamic declarations may hide routes' }, { file: rootDisplay }));
   const records: ParsedFile[] = [];
-  for (const file of await filesIn(absoluteRoot)) {
+  const discoveredFiles = (await filesIn(absoluteRoot)).filter(file =>
+    !testDirectory ||
+    !file.split(path.sep).join('/').startsWith(`${testDirectory}/`)
+  );
+  for (const file of discoveredFiles) {
     const display = path.join(rootDisplay, file).split(path.sep).join('/');
     let source: string;
     try { source = await readBoundedFile(path.join(absoluteRoot, file), 'source', CONFIG_FILE_BYTES); }
@@ -297,7 +1402,13 @@ export async function scanFastify(root: string): Promise<ApiModel> {
       tsPaths = { baseUrl: options.baseUrl ?? '.', paths: options.paths as Record<string, string[]> };
     }
   } catch { /* Missing or unsupported tsconfig leaves imports unresolved. */ }
-  const importedPlugins = collectImportedPlugins(records, diagnostics, tsPaths);
+  const importedPlugins = collectImportedPlugins(
+    records, diagnostics, tsPaths, discoveredFiles,
+    cliEntry ? {
+      target: cliEntry,
+      filePath: path.join(rootDisplay, 'package.json').split(path.sep).join('/')
+    } : undefined
+  );
   for (const { file, source, display, ast } of records) {
     const factories = new Set<Binding>();
     const instances = new Map<Binding, boolean | undefined>();
@@ -342,7 +1453,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
       traverse(ast, {
         ExportDefaultDeclaration(p) {
           if (imports[0]!.exportName !== 'default') return;
-          const fn = p.get('declaration');
+          const fn: NodePath = defaultPluginFunction(p) ?? p.get('declaration');
           if (fn.isCallExpression() && imports[0]!.ancestors.length === 0) {
             const callee = fn.get('callee');
             if (!callee.isIdentifier()) return;
@@ -393,6 +1504,21 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           const left = p.node.left;
           if (left.type !== 'MemberExpression' || left.computed || left.object.type !== 'Identifier' || left.object.name !== 'module' || left.property.type !== 'Identifier' || left.property.name !== 'exports') return;
           const fn = p.get('right');
+
+          if (fn.isCallExpression()) {
+            const wrapped = commonJsWrappedPlugin({ file, source, display, ast });
+            if (!wrapped || wrapped.assignment !== p.node) return;
+
+            instances.set(wrapped.binding, imports[0]!.headEnabled);
+            pluginContexts.set(wrapped.binding, {
+              prefix: '',
+              chain: imports[0]!.mounts,
+              functionNode: wrapped.node,
+              conditionalMount: true,
+            });
+            return;
+          }
+
           if (!(fn.isFunctionExpression() || fn.isArrowFunctionExpression()) || fn.node.params[0]?.type !== 'Identifier') return;
           const child = fn.scope.getBinding(fn.node.params[0].name);
           if (!child?.constant) return;
@@ -446,7 +1572,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           const importPath = pluginBinding?.path.isImportDefaultSpecifier() && pluginBinding.path.parentPath?.isImportDeclaration() ? pluginBinding.path.parentPath.node.source.value : undefined;
           const requireInit = pluginBinding?.path.isVariableDeclarator() ? pluginBinding.path.node.init : undefined;
           const requirePath = requireInit?.type === 'CallExpression' && requireInit.callee.type === 'Identifier' && requireInit.callee.name === 'require' && !pluginBinding?.path.scope.getBinding('require') && requireInit.arguments[0]?.type === 'StringLiteral' ? requireInit.arguments[0].value : undefined;
-          if (pluginBinding?.constant && (importPath === '@fastify/autoload' || requirePath === '@fastify/autoload')) {
+          if (pluginBinding?.constant && (isAutoload(importPath) || isAutoload(requirePath))) {
             diagnostics.push(createDiagnostic('MT-R005', { feature: 'Autoload may register routes not included in this scan' }, { file: display, line: call.loc?.start.line ?? 1, column: call.loc?.start.column }));
             return;
           }
