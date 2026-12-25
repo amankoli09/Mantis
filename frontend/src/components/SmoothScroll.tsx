@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ReactLenis, useLenis } from 'lenis/react';
 
 function AnchorScrollHandler() {
@@ -19,7 +19,7 @@ function AnchorScrollHandler() {
           e.preventDefault();
           lenis.scrollTo(targetElement as HTMLElement, {
             offset: -30,
-            duration: 1.2,
+            duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 0.9,
             easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
           });
         }
@@ -36,15 +36,23 @@ function AnchorScrollHandler() {
 }
 
 export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setReduced(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   return (
     <ReactLenis
       root
       options={{
-        duration: 1.2,
+        duration: 0.85,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         orientation: 'vertical',
         gestureOrientation: 'vertical',
-        smoothWheel: true,
+        smoothWheel: !reduced,
         wheelMultiplier: 1.0,
         touchMultiplier: 1.5,
       }}

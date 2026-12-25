@@ -1,47 +1,576 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
-import LivingGarden from '@/components/LivingGarden';
+
+import { useLayoutEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useLenis } from 'lenis/react';
+import styles from './page.module.css';
+
+const capabilities = [
+  {
+    title: 'SOURCE DISCOVERY',
+    color: 'peach',
+    description:
+      'Turn your source into an API map. Discover routes, parameters, schemas, and middleware, with file and line evidence for every endpoint.',
+    command: 'npx mantis scan .',
+    link: '/docs/how-scanning-works.html',
+  },
+  {
+    title: 'SAFE CONTRACT TESTING',
+    color: 'mint',
+    description:
+      'Explore missing fields, incorrect types, and boundary values. Preview the plan first, then test your running backend with read-only effects by default.',
+    command: 'npx mantis test . --dry-run',
+    link: '/docs/safety-model.html',
+  },
+  {
+    title: 'AUTHENTICATION & EXPOSURE',
+    color: 'violet',
+    description:
+      'Follow authentication evidence through your middleware. Find endpoints that deserve a closer look before your next release.',
+    command: 'npx mantis audit .',
+    link: '/docs/cli-reference.html',
+  },
+  {
+    title: 'REGRESSION & REPORTING',
+    color: 'rose',
+    description:
+      'Keep the findings that matter. Record sessions, replay regression pins, compare API changes, and share clear reports with your team.',
+    command: 'npx mantis report --html',
+    link: '/docs/findings-and-rules.html',
+  },
+];
+const frameworks = [
+  'Express',
+  'Fastify',
+  'Hono',
+  'Koa',
+  'NestJS',
+  'Next.js',
+  'FastAPI',
+  'Flask',
+  'Django',
+  'Spring / Go',
+];
+
+function Planes({ small = false }: { small?: boolean }) {
+  if (small)
+    return (
+      <div className={`${styles.planes} ${styles.smallPlanes}`} aria-hidden="true">
+        {Array.from({ length: 7 }, (_, i) => (
+          <i key={i} style={{ '--i': i, '--depth': (i + 1) / 7 } as React.CSSProperties} />
+        ))}
+      </div>
+    );
+  const shapes = [
+    '0,-150 150,-95 150,257 0,200',
+    '218,-200 663,-30 663,451 218,284',
+    '737,-180 1422,80 1422,730 737,473',
+    '0,-180 377,-37 377,156 0,14',
+    '454,-160 877,0 877,327 454,173',
+    '950,-200 1165,-118 1165,222 950,141',
+    '1250,-170 1672,-10 1672,395 1250,249',
+  ];
+  return (
+    <div className={styles.gradientScene} aria-hidden="true">
+      <svg viewBox="0 0 1672 940" preserveAspectRatio="none" className={styles.panelScene}>
+        <defs>
+          <linearGradient
+            id="mantis-atmosphere"
+            x1="0"
+            y1="230"
+            x2="1672"
+            y2="250"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#ffdc9f" />
+            <stop offset=".28" stopColor="#f7dcd4" />
+            <stop offset=".46" stopColor="#c2b4f7" />
+            <stop offset=".72" stopColor="#91d6fa" />
+            <stop offset="1" stopColor="#69bafa" />
+          </linearGradient>
+          <linearGradient
+            id="mantis-glass"
+            x1="0"
+            y1="200"
+            x2="1672"
+            y2="350"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#fff7e8" />
+            <stop offset=".35" stopColor="#f4eafb" />
+            <stop offset=".7" stopColor="#daf1ff" />
+            <stop offset="1" stopColor="#d4e7ff" />
+          </linearGradient>
+          <linearGradient
+            id="mantis-fade"
+            x1="0"
+            y1="180"
+            x2="0"
+            y2="940"
+            gradientUnits="userSpaceOnUse"
+          >
+            <stop stopColor="#eff3f5" stopOpacity="0" />
+            <stop offset=".48" stopColor="#eff3f5" stopOpacity=".25" />
+            <stop offset="1" stopColor="#eff3f5" />
+          </linearGradient>
+        </defs>
+        <path fill="url(#mantis-atmosphere)" d="M0 0h1672v940H0z" />
+        {shapes.map((points, i) => (
+          <polygon
+            key={i}
+            points={points}
+            fill="url(#mantis-glass)"
+            fillOpacity={i < 3 ? '.46' : '.64'}
+            className={styles.glassPanel}
+            style={{ '--depth': (i + 1) / 7, '--i': i } as React.CSSProperties}
+          />
+        ))}
+        <path fill="url(#mantis-fade)" d="M0 0h1672v940H0z" />
+      </svg>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const root = useRef<HTMLElement>(null);
-  const [framework, setFramework] = useState('Express');
-  const [menu, setMenu] = useState(false);
-  const [selected, setSelected] = useState(0);
+  const [open, setOpen] = useState(0);
   const [copied, setCopied] = useState(false);
-  const commands = ['npx mantis scan .', 'npx mantis test . --dry-run --base-url http://localhost:3000', 'npx mantis audit .'];
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('entered'); }), { threshold: .1 });
-    root.current?.querySelectorAll('.enter').forEach(el => observer.observe(el));
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const scroll = () => {
-      if (reduced.matches) return;
-      const art = root.current?.querySelector<HTMLElement>('.closing-art');
-      if (art) { const box = art.getBoundingClientRect(); art.style.backgroundPositionY = `${50 + (box.top / window.innerHeight - .5) * 15}%`; }
+  const [menu, setMenu] = useState(false);
+  const accordionTimeline = useRef<gsap.core.Timeline | null>(null);
+  const accordionReady = useRef(false);
+  useLenis(() => ScrollTrigger.update());
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+    media.add(
+      '(prefers-reduced-motion: no-preference)',
+      () => {
+        root.current?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
+          gsap.fromTo(
+            element,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.75,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: element, start: 'top 93%', once: true },
+            },
+          );
+        });
+        gsap.fromTo(
+          root.current!.querySelector('h1'),
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.85, ease: 'power2.out' },
+        );
+      },
+      root,
+    );
+    return () => {
+      media.revert();
+      accordionTimeline.current?.kill();
+      accordionReady.current = false;
     };
-    const move = (event: PointerEvent) => {
-      if (reduced.matches || event.pointerType === 'touch') return;
-      const panel = (event.target as HTMLElement).closest<HTMLElement>('.feature-grid article, .command-panel');
-      if (!panel) return;
-      const box = panel.getBoundingClientRect();
-      panel.style.setProperty('--tilt-x', `${-(event.clientY - box.top - box.height / 2) / 70}deg`);
-      panel.style.setProperty('--tilt-y', `${(event.clientX - box.left - box.width / 2) / 70}deg`);
-    };
-    const reset = () => root.current?.querySelectorAll<HTMLElement>('.feature-grid article, .command-panel').forEach(el => { el.style.setProperty('--tilt-x', '0deg'); el.style.setProperty('--tilt-y', '0deg'); });
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerout', reset);
-    window.addEventListener('scroll', scroll, { passive: true });
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false); };
-    window.addEventListener('keydown', escape);
-    return () => { observer.disconnect(); window.removeEventListener('keydown', escape); window.removeEventListener('pointermove', move); window.removeEventListener('pointerout', reset); window.removeEventListener('scroll', scroll); };
   }, []);
-  const copy = async () => { try { await navigator.clipboard.writeText(commands[selected]); setCopied(true); window.setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); } };
-  return <main ref={root} className="garden-page">
-    <header className="nav-zone"><nav className="floating-nav" aria-label="Main navigation"><a href="#" className="garden-brand"><img src="/assets/logos/mantislogo.png" alt="Mantis" width="108" height="40" /></a><div className="product-menu"><button onClick={() => setMenu(!menu)} aria-expanded={menu} aria-controls="product-dropdown">Product <span>⌄</span></button>{menu && <div id="product-dropdown" className="dropdown">{['Discover your API', 'Test your endpoints', 'Audit exposure'].map((label, i) => <a href="#try" key={label} onClick={() => { setSelected(i); setMenu(false); }}>{label}<span>↗</span></a>)}</div>}</div><a href="/docs/">Docs</a><a href="#workflow" className="desktop-link">How it works</a><a href="#ecosystem" className="desktop-link">Frameworks</a><a className="nav-outline" href="https://github.com/amankoli09/Mantis" target="_blank" rel="noreferrer">GitHub</a><a className="nav-white" href="#try">Get started</a></nav></header>
-    <section aria-label="Mantis introduction"><LivingGarden /><div className="hero-caption"><h1>A place to understand,<br />then trust your API.</h1><div className="framework-trust"><p>Built for your backend</p><div className="framework-wordmarks"><span className="express">express</span><span className="fastify">ϟ Fastify</span><span className="hono">♨ Hono</span><span className="next">NEXT.js</span><span className="python">FastAPI</span></div></div></div></section>
-    <section id="workflow" className="garden-section enter"><div className="section-top"><span className="eyebrow">MEET MANTIS</span><p>Good software starts with understanding.<br />Let your source code show you the way.</p></div><h2>Your code.<br />The whole picture.</h2><div className="feature-grid">{[{title:'Discover what’s there.',body:'Map endpoints, parameters, and middleware straight from your backend source. No specification required.',code:'GET    /api/users\nPOST   /api/users\nGET    /api/users/:id',tag:'01 — DISCOVER'},{title:'Explore the edges.',body:'Generate boundary and type tests from your API model. Preview the plan, then test safely against your running service.',code:'✓ valid baseline\n✓ missing fields\n↳ mutations skipped',tag:'02 — TEST'},{title:'See what matters.',body:'Follow findings back to the source. Review authentication evidence, inspect responses, and keep regressions in check.',code:'finding → endpoint\n        → src/routes.ts\n        → line 42',tag:'03 — UNDERSTAND'}].map((item, i) => <article className="enter" key={item.tag}><span className="eyebrow">{item.tag}</span><pre aria-label={item.code}>{item.code.split('\n').map((line, index) => <span className="code-row" style={{ animationDelay: `${index * 220 + 150}ms` }} key={line}>{line}</span>)}</pre><h3>{item.title}</h3><p>{item.body}</p><a className="feature-action" href="#try" onClick={() => { setSelected(i); setCopied(false); }}>Try {['discovery', 'test planning', 'the audit'][i]} <span>↗</span></a></article>)}</div></section>
-    <section id="try" className="garden-section try-section enter"><div><span className="eyebrow">A SMALL COMMAND. A CLEARER VIEW.</span><h2>Start with<br />your source.</h2><p>Choose a command. See what Mantis can do.<br />The npm release is coming soon.</p><a className="underlined" href="/docs/">Read the setup guide ↗</a></div><div className="command-panel"><div className="command-tabs" role="group" aria-label="Choose command">{['Discover', 'Test', 'Audit'].map((label, i) => <button key={label} className={selected === i ? 'selected' : ''} onClick={() => {setSelected(i); setCopied(false);}}>{label}</button>)}</div><div key={selected} className="command-body"><span className="terminal-label">~/your-backend</span><code><span>$ </span>{commands[selected]}</code><p>{['Read your code. Map the endpoints.','Preview your test plan. Zero HTTP requests.','Review authentication and exposure evidence.'][selected]}</p><button className="copy-button" onClick={copy}>{copied ? 'Copied ✓' : 'Copy command ↗'}</button></div><div className="preview-note" aria-live="polite">{copied ? 'Command copied to clipboard.' : 'Preview commands for the upcoming npm release.'}</div></div></section>
-    <section id="ecosystem" className="garden-section ecosystem-section enter"><span className="eyebrow">ROOM TO GROW</span><h2>Many frameworks.<br />One shared understanding.</h2><p>Express is our launch focus. Our growing adapter ecosystem brings<br />more backends into the same API model.</p><div className="framework-tags">{['Express', 'Fastify', 'Hono', 'Koa', 'NestJS', 'Next.js', 'FastAPI', 'Flask', 'Django', 'Spring', 'Go'].map(name => <button key={name} aria-pressed={framework === name} onClick={() => setFramework(name)}>{name}</button>)}</div><p className="framework-detail" key={framework} aria-live="polite">{framework === 'Express' ? 'Express · Our launch focus. Static route, schema, and middleware analysis.' : `${framework} · Adapter implemented in the growing Mantis ecosystem.`}</p></section>
-    <section className="garden-closing enter"><div><span className="eyebrow">LET GOOD THINGS GROW.</span><h2>Build with<br />a little more clarity.</h2><a className="dark-button" href="https://github.com/amankoli09/Mantis" target="_blank" rel="noreferrer">Explore Mantis on GitHub ↗</a></div><div className="closing-art" role="img" aria-label="Detail of the sunlit garden" /></section>
-    <footer><a className="garden-brand" href="#"><img src="/assets/logos/mantislogo.png" alt="Mantis" width="108" height="40" /></a><span>Static first. Safety always.</span><div><a href="/docs/">Documentation</a><a href="https://github.com/amankoli09/Mantis">GitHub ↗</a><span>MIT License</span></div></footer>
-  </main>;
+  useLayoutEffect(() => {
+    const wrappers = root.current?.querySelectorAll<HTMLElement>('[data-accordion-body]');
+    if (!wrappers) return;
+    accordionTimeline.current?.kill();
+    const instant =
+      !accordionReady.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    accordionReady.current = true;
+    const timeline = gsap.timeline({
+      onComplete: () => {
+        wrappers.forEach((wrapper, index) => {
+          if (index === open) gsap.set(wrapper, { height: 'auto' });
+        });
+        ScrollTrigger.refresh();
+      },
+    });
+    accordionTimeline.current = timeline;
+    wrappers.forEach((wrapper, index) => {
+      const body = wrapper.firstElementChild as HTMLElement;
+      const active = index === open;
+      timeline.to(
+        wrapper,
+        {
+          height: active ? body.offsetHeight : 0,
+          duration: instant ? 0 : 0.55,
+          ease: 'power3.inOut',
+          overwrite: true,
+        },
+        0,
+      );
+      timeline.to(
+        body,
+        {
+          opacity: active ? 1 : 0,
+          y: active ? 0 : 8,
+          duration: instant ? 0 : 0.35,
+          ease: 'power2.out',
+          overwrite: true,
+        },
+        active && !instant ? 0.12 : 0,
+      );
+    });
+    return () => {
+      timeline.kill();
+    };
+  }, [open]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(capabilities[open].command);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+  return (
+    <main ref={root} className={styles.experiment}>
+      <div
+        className={styles.topArea}
+        onPointerMove={(event) => {
+          if (
+            event.pointerType === 'touch' ||
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          )
+            return;
+          const area = event.currentTarget.querySelector<HTMLElement>(`.${styles.gradientScene}`);
+          if (!area) return;
+          const box = area.getBoundingClientRect();
+          if (event.clientY > box.bottom) return;
+          area.style.setProperty(
+            '--pointer-x',
+            `${((event.clientX - box.left - box.width / 2) / box.width) * 18}px`,
+          );
+          area.style.setProperty(
+            '--pointer-y',
+            `${Math.max(-5, Math.min(5, (event.clientY - box.top - 260) / 55))}px`,
+          );
+        }}
+        onPointerLeave={(event) => {
+          const area = event.currentTarget.querySelector<HTMLElement>(`.${styles.gradientScene}`);
+          area?.style.setProperty('--pointer-x', '0px');
+          area?.style.setProperty('--pointer-y', '0px');
+        }}
+      >
+        <Planes />
+        <header className={styles.header}>
+          <a href="/" aria-label="Mantis homepage" className={styles.brand}>
+            <img src="/assets/logos/mantislogo.png" width="100" height="37" alt="Mantis" />
+          </a>
+          <button
+            className={styles.menuToggle}
+            onClick={() => setMenu(!menu)}
+            aria-expanded={menu}
+            aria-controls="experiment-nav"
+          >
+            {menu ? 'Close −' : 'Menu +'}
+          </button>
+          <nav
+            id="experiment-nav"
+            className={`${styles.navigation} ${menu ? styles.menuOpen : ''}`}
+            aria-label="Main navigation"
+          >
+            <a href="#outcomes" onClick={() => setMenu(false)}>
+              Capabilities <span>⌄</span>
+            </a>
+            <a href="#inside" onClick={() => setMenu(false)}>
+              Inside Mantis
+            </a>
+            <a href="/docs/index.html">
+              Documentation <span>↗</span>
+            </a>
+            <a href="https://github.com/amankoli09/Mantis" target="_blank" rel="noreferrer">
+              Open source <span>↗</span>
+            </a>
+          </nav>
+          <a className={styles.darkButton} href="/docs/index.html">
+            Get started ↗
+          </a>
+        </header>
+        <section className={styles.hero}>
+          <span className={styles.heroEyebrow}>A CLEARER VIEW OF YOUR BACKEND</span>
+          <h1>
+            Your code reveals the API.
+            <br />
+            Mantis tests its limits.
+          </h1>
+          <div className={styles.heroBottom}>
+            <p>
+              Discover your endpoints, test the boundaries,
+              <br />
+              and follow every finding back to the source.
+            </p>
+            <a
+              className={styles.heroArrow}
+              href="#outcomes"
+              aria-label="Explore Mantis capabilities"
+            >
+              →
+            </a>
+            <p>
+              All from your code.
+              <br />
+              All in your terminal.
+            </p>
+            <div className={styles.heroBadge}>
+              <span>
+                <i /> ALPHA / OPEN SOURCE
+              </span>
+              <small>Static first. Safety always.</small>
+            </div>
+          </div>
+        </section>
+        <section className={styles.frameworks} aria-label="Framework ecosystem">
+          <p>A SHARED API MODEL. A GROWING FRAMEWORK ECOSYSTEM.</p>
+          <div>
+            {frameworks.map((name, i) => (
+              <a href="/docs/index.html" key={name} className={styles[`framework${i}`]}>
+                {name}
+              </a>
+            ))}
+          </div>
+          <span className={styles.frameworkNote}>
+            Express is our launch focus. Additional adapters are in development.
+          </span>
+        </section>
+        <section className={styles.promise}>
+          <span className={styles.statementLabel}>FROM SOURCE CODE TO CONFIDENCE</span>
+          <p data-reveal>
+            <span className={styles.statementArrow}>→</span> We help developers see their APIs
+            clearly.{' '}
+            <span className={styles.mintText}>
+              Map every route <b aria-hidden="true">↗</b>
+            </span>
+            ,{' '}
+            <span className={styles.peachText}>
+              test the edges <b aria-hidden="true">⌁</b>
+            </span>
+            , and{' '}
+            <span className={styles.violetText}>
+              follow the evidence <b aria-hidden="true">⌘</b>
+            </span>{' '}
+            so you can{' '}
+            <span className={styles.roseText}>
+              ship with confidence <b aria-hidden="true">↗</b>
+            </span>
+            . That’s Mantis.
+          </p>
+        </section>
+      </div>
+      <section className={styles.outcomes} id="outcomes">
+        <div className={styles.sectionHeading}>
+          <h2 data-reveal>
+            See your API.
+            <br />
+            From every angle.
+          </h2>
+          <span>WHAT MANTIS DOES</span>
+        </div>
+        <div className={styles.accordion}>
+          {capabilities.map((item, i) => (
+            <article
+              className={`${styles.capability} ${styles[item.color]} ${open === i ? styles.expanded : ''}`}
+              key={item.title}
+            >
+              <button
+                className={styles.capabilityToggle}
+                aria-expanded={open === i}
+                aria-controls={`capability-${i}`}
+                onClick={() => {
+                  setOpen(i);
+                  setCopied(false);
+                }}
+              >
+                <span className={styles.number}>0{i + 1}</span>
+                <span className={styles.rowArrow}>→</span>
+                {item.title}
+                <span className={styles.plus}>{open === i ? '−' : '+'}</span>
+              </button>
+              <div
+                id={`capability-${i}`}
+                className={styles.accordionBodyWrap}
+                data-accordion-body
+                inert={open !== i}
+                aria-hidden={open !== i}
+                style={{ height: i === 0 ? 'auto' : 0 }}
+              >
+                <div className={styles.capabilityBody}>
+                  <div>
+                    <p>{item.description}</p>
+                    <div className={styles.command}>
+                      <code>{item.command}</code>
+                      <button onClick={copy} aria-label="Copy example command">
+                        {copied ? 'Copied ✓' : 'Copy ↗'}
+                      </button>
+                    </div>
+                    <small>Preview command · npm release coming soon</small>
+                  </div>
+                  <a href={item.link} aria-label={`Read about ${item.title.toLowerCase()}`}>
+                    ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className={styles.showcase} id="inside">
+        <div className={styles.sectionHeading}>
+          <h2 data-reveal>
+            A little command.
+            <br />A bigger picture.
+          </h2>
+          <div>
+            <p>
+              From the first scan to your next release.
+              <br />
+              Explore the tools behind a safer API.
+            </p>
+            <a href="/docs/index.html" className={styles.darkButton}>
+              Explore the docs ↗
+            </a>
+          </div>
+        </div>
+        <div className={styles.showcaseGrid}>
+          <article className={`${styles.project} ${styles.projectOne}`} data-reveal>
+            <div className={`${styles.projectArt} ${styles.discoveryArt}`}>
+              <Planes small />
+              <div className={styles.endpointMap}>
+                <div>
+                  <span>✳</span> API MODEL <small>source → clarity</small>
+                </div>
+                {['GET    /users', 'POST   /users', 'GET    /users/:id'].map((line, i) => (
+                  <p key={line}>
+                    <code>{line}</code>
+                    <span>{['read', 'write', 'read'][i]}</span>
+                  </p>
+                ))}
+                <footer>
+                  routes.ts <span>↗ source evidence</span>
+                </footer>
+              </div>
+            </div>
+            <h3>
+              → A map of your backend,
+              <br />
+              <strong>built from the source.</strong>
+            </h3>
+            <a href="/docs/how-scanning-works.html">STATIC DISCOVERY ↗</a>
+          </article>
+          <article className={`${styles.project} ${styles.projectTwo}`} data-reveal>
+            <div className={`${styles.projectArt} ${styles.testingArt}`}>
+              <Planes small />
+              <div className={styles.testCard}>
+                <div className={styles.miniHeader}>
+                  <span>mantis / test plan</span>
+                  <i>LOCAL</i>
+                </div>
+                <h4>
+                  Explore the
+                  <br />
+                  unexpected.
+                </h4>
+                <div className={styles.testRows}>
+                  {['Valid baseline', 'Missing fields', 'Wrong types', 'Boundary values'].map(
+                    (text) => (
+                      <p key={text}>
+                        <span>✓</span>
+                        {text}
+                        <small>planned</small>
+                      </p>
+                    ),
+                  )}
+                </div>
+                <div className={styles.testFooter}>
+                  0 HTTP requests sent <span>↗</span>
+                </div>
+              </div>
+              <div className={styles.floatingLabel}>⌁ SAFE BY DEFAULT</div>
+            </div>
+            <h3>
+              → Test a little further.
+              <br />
+              <strong>Keep safety at the center.</strong>
+            </h3>
+            <a href="/docs/safety-model.html">CONTRACT TESTING ↗</a>
+          </article>
+          <article className={`${styles.project} ${styles.projectThree}`} data-reveal>
+            <div className={`${styles.projectArt} ${styles.evidenceArt}`}>
+              <Planes small />
+              <div className={styles.findingCard}>
+                <span className={styles.findingTag}>REVIEW FINDING</span>
+                <h4>Follow the evidence.</h4>
+                <p>Stack trace in response</p>
+                <pre>
+                  GET /api/users
+                  <br /> ↳ response.body
+                  <br /> ↳ src/routes.ts:42
+                </pre>
+                <footer>
+                  <span>source linked</span>
+                  <b>↗</b>
+                </footer>
+              </div>
+            </div>
+            <h3>
+              → Every finding, with context.
+              <br />
+              <strong>Get straight to the line that matters.</strong>
+            </h3>
+            <a href="/docs/findings-and-rules.html">EVIDENCE & REPORTS ↗</a>
+          </article>
+          <article className={`${styles.project} ${styles.projectFour}`} data-reveal>
+            <div className={`${styles.projectArt} ${styles.regressionArt}`}>
+              <Planes small />
+              <div className={styles.pinDiagram}>
+                <span>baseline</span>
+                <i>↓</i>
+                <b>⌘</b>
+                <i>↓</i>
+                <span>your next release</span>
+              </div>
+            </div>
+            <h3>
+              → Keep your progress.
+              <br />
+              <strong>Make fixes part of your workflow.</strong>
+            </h3>
+            <a href="/docs/cli-reference.html">REGRESSION PINS ↗</a>
+          </article>
+        </div>
+      </section>
+      <section className={styles.finalCta}>
+        <div>
+          <span>YOUR NEXT STEP STARTS AT THE SOURCE.</span>
+          <h2>
+            Make room
+            <br />
+            for better APIs.
+          </h2>
+        </div>
+        <a
+          href="https://github.com/amankoli09/Mantis"
+          className={styles.darkButton}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Build with Mantis ↗
+        </a>
+      </section>
+      <footer className={styles.footer}>
+        <img src="/assets/logos/mantislogo.png" alt="Mantis" width="85" height="32" />
+        <span>STATIC FIRST. SAFETY ALWAYS.</span>
+        <div>
+          <a href="https://github.com/amankoli09/Mantis" target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+          <a href="/docs/index.html">Documentation ↗</a>
+        </div>
+      </footer>
+    </main>
+  );
 }

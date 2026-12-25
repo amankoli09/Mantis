@@ -4,7 +4,7 @@ import '../styles/globals.css';
 import SmoothScroll from '@/components/SmoothScroll';
 
 export const metadata: Metadata = {
-  title: 'Mantis — Spec-free API testing for Node.js and Express',
+  title: 'Mantis — Discover your API. Test its limits.',
   description:
     'Point Mantis at your backend. It reads the code, maps every endpoint, and tests them safely. Then it shows you where your API breaks and the exact line to look at.',
   icons: {
