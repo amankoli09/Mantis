@@ -1,6 +1,25 @@
 import type { Endpoint } from '../schema/endpoint.js';
 import type { RunnerConfig, SkipReason, AllowedEffect } from '../schema/runner.js';
 
+/**
+ * Checks whether a pattern (e.g. "GET /items", "/items*", "POST *") matches an endpoint ID or path.
+ */
+export function matchesSkipPattern(pattern: string, endpointId: string, endpointPath: string): boolean {
+  if (pattern === endpointId || pattern === endpointPath) {
+    return true;
+  }
+
+  // Support wildcard prefix matching, e.g. "/items*" or "GET /items*"
+  if (pattern.endsWith('*')) {
+    const prefix = pattern.slice(0, -1);
+    if (endpointId.startsWith(prefix) || endpointPath.startsWith(prefix)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 export interface ResolvedEndpointUrl {
   url: string;
   path: string;
@@ -40,13 +59,19 @@ export function resolveEndpointUrl(
   }
 
   // 3. Explicit skip list
-  if (config.skip?.includes(endpoint.id)) {
+  const matchedPattern = config.skip?.find(pattern =>
+    matchesSkipPattern(pattern, endpoint.id, endpoint.path)
+  );
+
+  if (matchedPattern !== undefined) {
     return {
       url: `${normalizedBase}${endpoint.path}`,
       path: endpoint.path,
       skip: {
         code: 'explicitly-skipped',
-        message: `Endpoint "${endpoint.id}" is explicitly listed in skip list`,
+        message: matchedPattern === endpoint.id
+          ? `Endpoint "${endpoint.id}" is explicitly listed in skip list`
+          : `Endpoint "${endpoint.id}" matches skip pattern "${matchedPattern}".`,
         endpointId: endpoint.id,
       },
     };

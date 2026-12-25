@@ -152,3 +152,52 @@ describe('Orchestrator runTests', () => {
     expect(report1Clean).toEqual(report2Clean);
   });
 });
+
+describe('Orchestrator skip pattern enforcement', () => {
+  it('never executes excluded endpoints and preserves unrelated requests', async () => {
+    const executed: string[] = [];
+
+    const mockRunner: TestRunnerEngine = {
+      async execute(plan): Promise<ExecutionResult> {
+        executed.push(plan.endpointId);
+
+        return {
+          endpointId: plan.endpointId,
+          request: plan,
+          response: {
+            status: 200,
+            statusText: 'OK',
+            headers: {},
+            body: '{}',
+            truncated: false,
+            byteLength: 2,
+          },
+          durationMs: 1,
+        };
+      },
+    };
+
+    const report = await runTests({
+      model: mockModel,
+      config: {
+        ...config,
+        skip: ['POST *'],
+      },
+      runner: mockRunner,
+    });
+
+    expect(executed).toContain('GET /api/health');
+    expect(executed).not.toContain('POST /api/users');
+
+    const skipped = report.results.filter(
+      result => result.endpointId === 'POST /api/users'
+    );
+
+    expect(skipped.length).toBeGreaterThan(0);
+
+    for (const result of skipped) {
+      expect(result.status).toBe('skipped');
+      expect(result.skipReason?.code).toBe('explicitly-skipped');
+    }
+  });
+});
