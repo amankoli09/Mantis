@@ -1,7 +1,7 @@
 import dns from 'node:dns';
 import net from 'node:net';
 import path from 'node:path';
-import type { Endpoint, AllowedEffect, SkipReason } from '@mantis/core';
+import { matchesSkipPattern, type Endpoint, type AllowedEffect, type SkipReason } from '@mantis/core';
 
 export interface PreflightResult {
   ok: boolean;
@@ -295,25 +295,6 @@ export function validateBaseUrl(rawUrl: string, allowRemote = false): URL {
   }
 
   return parsed;
-}
-
-/**
- * Checks whether a pattern (e.g. "GET /items", "/items*", "POST *") matches an endpoint ID or path.
- */
-function matchesSkipPattern(pattern: string, endpointId: string, endpointPath: string): boolean {
-  if (pattern === endpointId || pattern === endpointPath) {
-    return true;
-  }
-
-  // Support wildcard prefix matching, e.g. "/items*" or "GET /items*"
-  if (pattern.endsWith('*')) {
-    const prefix = pattern.slice(0, -1);
-    if (endpointId.startsWith(prefix) || endpointPath.startsWith(prefix)) {
-      return true;
-    }
-  }
-
-  return false;
 }
 
 /**

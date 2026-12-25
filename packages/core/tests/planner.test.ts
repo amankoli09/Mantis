@@ -93,3 +93,57 @@ describe('Test Planner', () => {
     }
   });
 });
+
+describe('Test planner skip patterns', () => {
+  it.each([
+    {
+      pattern: 'GET /api/health',
+      expected: ['GET /api/health'],
+    },
+    {
+      pattern: '/api/health',
+      expected: ['GET /api/health'],
+    },
+    {
+      pattern: '/api/he*',
+      expected: ['GET /api/health'],
+    },
+    {
+      pattern: 'GET /api/*',
+      expected: ['GET /api/health'],
+    },
+    {
+      pattern: 'POST *',
+      expected: ['POST /api/users'],
+    },
+    {
+      pattern: '/api/*',
+      expected: ['GET /api/health', 'POST /api/users'],
+    },
+    {
+      pattern: '/unrelated/*',
+      expected: [],
+    },
+  ])('respects skip pattern $pattern', ({ pattern, expected }) => {
+    const plan = planTests(mockModel, {
+      ...config,
+      skip: [pattern],
+    });
+
+    for (const endpoint of mockModel.endpoints) {
+      const cases = plan.filter(tc =>
+        tc.endpointId === endpoint.id
+      );
+
+      expect(cases.length).toBeGreaterThan(0);
+
+      for (const tc of cases) {
+        if (expected.includes(endpoint.id)) {
+          expect(tc.skip?.code).toBe('explicitly-skipped');
+        } else {
+          expect(tc.skip).toBeUndefined();
+        }
+      }
+    }
+  });
+});
