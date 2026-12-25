@@ -29,6 +29,20 @@ export function checkPinSafety(
   endpoint: Endpoint,
   options?: PinSafetyOptions,
 ): { allowed: boolean; skipReason?: string } {
+  if (endpoint.effect === 'unknown') {
+    return {
+      allowed: false,
+      skipReason: `Skipped endpoint "${endpoint.id}" with unknown mutation effect`,
+    };
+  }
+
+  if (endpoint.confidence === 'uncertain') {
+    return {
+      allowed: false,
+      skipReason: `Skipped endpoint "${endpoint.id}" with uncertain route definition`,
+    };
+  }
+
   if (endpoint.effect === 'write' && !options?.allowWrite) {
     return {
       allowed: false,
