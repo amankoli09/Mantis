@@ -1,6 +1,11 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { parse } from '@babel/parser';
+import { hasStaticReadEvidence } from './effect-inference.js';
+import { inferFastifyAuth } from './auth-inference.js';
+import { extractFastifyMiddleware } from './middleware-inference.js';
+import { extractFastifySchemaParams } from './schema-inference.js';
+import { collectFastifyParams, mergeFastifyParams } from './param-inference.js';
 import traverseModule, { type Binding, type NodePath, type TraverseOptions } from '@babel/traverse';
 import type { CallExpression, File, Node, ObjectExpression } from '@babel/types';
 import { CONFIG_FILE_BYTES, readBoundedFile, createDiagnostic, generateEndpointId, sortEndpoints, type ApiModel, type Diagnostic, type Endpoint, type HttpMethod } from '@mantis/core';
@@ -1529,6 +1534,7 @@ export async function scanFastify(root: string): Promise<ApiModel> {
     }
     // Resolve only uniquely referenced local functions registered at the top level.
     // Const initializers must occur before registration; other forms remain diagnostic.
+    const parameterIndex = collectFastifyParams(ast, display);
     const resolvedNamedRegistrations = new WeakSet<CallExpression>();
     traverse(ast, {
       CallExpression(p: NodePath<CallExpression>) {
@@ -1674,8 +1680,35 @@ export async function scanFastify(root: string): Promise<ApiModel> {
           diagnostics.push(createDiagnostic('MT-I001', { reason: 'Fastify handler could not be statically resolved' }, { file: display, line, column }));
         }
         const handlerLocation = handlerNode?.loc?.start;
+        const declaredParams = extractFastifySchemaParams(options, display, p.scope);
+        const middleware = extractFastifyMiddleware(options);
+        const auth = inferFastifyAuth(options, p.scope, display);
+        const paramHandlerBinding = handler?.type === 'Identifier'
+          ? p.scope.getBinding(handler.name)
+          : undefined;
+        const trustworthyHandler = handler?.type !== 'Identifier' ||
+          (paramHandlerBinding?.constant &&
+            (paramHandlerBinding.path.isFunctionDeclaration() ||
+              (paramHandlerBinding.kind === 'const' &&
+                (paramHandlerBinding.path.node.end ?? Infinity) <
+                (call.start ?? -1))));
+        const inferredParams = handlerNode && trustworthyHandler
+          ? parameterIndex.get(handlerNode) ?? []
+          : [];
+        const staticRead =
+          discoveredFiles.length === 1 &&
+          records.length === 1 &&
+          !context &&
+          !conditional &&
+          hasStaticReadEvidence(ast, call);
         for (const routeMethod of routeMethods) for (const routePath of routePaths) {
-          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth: { type: 'unknown' }, effect: 'unknown', params: [...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), responses: [], middleware: [], provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread || methodUncertain ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix || methodUncertain ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
+          const endpoint: Endpoint = { id: generateEndpointId(routeMethod, routePath), method: routeMethod as HttpMethod, path: routePath, ...(context ? { mountChain: context.chain } : {}), ...(handlerLocation ? { description: `Handler: ${display}:${handlerLocation.line}:${handlerLocation.column}` } : {}), auth, effect: staticRead ? 'read' : 'unknown', ...(staticRead ? {
+            effectEvidence: {
+              filePath: display,
+              line: handlerLocation?.line ?? line,
+              signal: 'fastify:static-literal-response',
+            },
+          } : {}), params: mergeFastifyParams([...(resolved === undefined ? '' : context?.dynamicPrefix ? localPath : routePath).matchAll(/:([A-Za-z0-9_]+)/g)].map(match => ({ name: match[1]!, in: 'path', required: true, provenance: { kind: 'literal', filePath: display, line, column } })), inferredParams, declaredParams), responses: [], middleware, provenance: { kind: resolved === undefined || context?.dynamicPrefix ? 'unresolved' : pathNode.type === 'StringLiteral' ? 'literal' : 'resolved', filePath: display, line, column }, confidence: resolved === undefined || context?.dynamicPrefix || context?.conditionalMount || special || conditional || hasSpread || methodUncertain ? 'uncertain' : 'confirmed', confidenceReason: resolved === undefined || context?.dynamicPrefix || methodUncertain ? 'MT-R003' : context?.conditionalMount || special || conditional || hasSpread ? 'MT-R005' : null };
           routes.push({ endpoint, headEnabled: head === true });
           for (const repeat of repeats) {
             const repeatedPath = `${repeat.prefix}${localPath}`;
