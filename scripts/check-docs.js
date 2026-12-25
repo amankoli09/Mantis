@@ -151,6 +151,18 @@ for (const page of DOCS_PAGES) {
       continue;
     }
 
+    // The website homepage is outside the generated documentation pages.
+    if (href === '/') {
+      const homepage = path.join(repoRoot, 'frontend/src/app/page.tsx');
+
+      if (!fs.existsSync(homepage)) {
+        console.error(`  ✗ Broken homepage link on ${htmlFile}: frontend homepage not found`);
+        linkErrors++;
+      }
+
+      continue;
+    }
+
     // Asset file (e.g. /assets/logos/mantislogo.png or assets/...)
     if (href.startsWith('/assets/') || href.startsWith('assets/')) {
       const cleanHref = href.startsWith('/') ? href.slice(1) : href;
