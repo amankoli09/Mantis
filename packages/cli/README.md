@@ -2,6 +2,10 @@
 
 # Mantis
 
+[![npm version](https://img.shields.io/npm/v/@mantis-dev/mantis.svg)](https://www.npmjs.com/package/@mantis-dev/mantis)
+[![npm downloads](https://img.shields.io/npm/dw/@mantis-dev/mantis.svg)](https://www.npmjs.com/package/@mantis-dev/mantis)
+[![Node.js >=20](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+
 Mantis discovers API routes from source code, previews safety-first contract tests, and links findings to source locations. Explore your API from the terminal or export a model for other tools.
 
 ## Quick start
