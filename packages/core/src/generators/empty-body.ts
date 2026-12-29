@@ -3,12 +3,13 @@ import type { RunnerConfig } from '../schema/runner.js';
 import type { TestCase } from '../schema/test-engine.js';
 import type { GeneratorPlugin } from '../plugins/types.js';
 import { resolveEndpointUrl } from '../helpers/planner-helpers.js';
+import { getBodyParams } from '../helpers/body-helpers.js';
 
 export const emptyBodyGenerator: GeneratorPlugin = {
   id: 'empty-body',
   name: 'Empty Body Generator',
   generate(endpoint: Endpoint, config: RunnerConfig): TestCase[] {
-    const bodyParams = endpoint.params.filter((p) => p.in === 'body');
+    const bodyParams = getBodyParams(endpoint);
     const isBodyMethod = ['POST', 'PUT', 'PATCH'].includes(endpoint.method);
 
     if (!isBodyMethod && bodyParams.length === 0) {

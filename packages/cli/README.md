@@ -13,9 +13,36 @@ Mantis discovers API routes from source code, previews safety-first contract tes
 Requires Node.js 20 or newer. Run these commands in your backend project directory.
 
 ```bash
+npx @mantis-dev/mantis@alpha ui
+```
+
+After installing locally, the shortest interactive command is `npx mantis`.
+Use the directory containing your backend source and its start script. For a
+backend in a subdirectory, pass its path, for example `npx mantis ui ./backend`.
+The UI scans your source first. Open **Explore routes and evidence**, or press
+`t` on the home screen to run local read-only tests. Mantis attempts to start
+the detected development server when tests begin. If startup fails, the UI
+shows the command and error when available. Start your API separately and
+press `u` on the connection screen to enter its actual local URL.
+
+```bash
 npm install --save-dev @mantis-dev/mantis@alpha
 npx --no-install mantis scan .
 npx --no-install mantis ui .
+```
+
+For projects with a custom startup command, set the following in
+`mantis.config.json`, adjusting the port and command to match your API.
+Only enable automatic startup for projects whose code you trust.
+
+```json
+{
+  "baseUrl": "http://127.0.0.1:4000",
+  "server": {
+    "command": "npm run dev",
+    "timeoutMs": 30000
+  }
+}
 ```
 
 You can also run without adding a dependency.

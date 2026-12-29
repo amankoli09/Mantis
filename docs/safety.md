@@ -108,7 +108,11 @@ The Explorer scans source without executing it. A run starts only after an expli
 keypress and a connectivity preflight to the chosen HTTP(S) target. The TUI uses the
 same host guard and connection-time DNS validation as the runner, limits itself to
 local targets, and sends test requests only for selected or all eligible read routes.
-Write and destructive routes are skipped. The TUI does not start or restart a server.
-It disables configured probe paths and retries during interactive runs, and applies
+Write and destructive routes are skipped. When nothing is listening at the chosen
+local URL, the TUI starts the server using the configured `server.command` or a
+detected project start command, and stops that process when the run finishes; an
+already running server is reused and left untouched. Auto-start only targets the
+validated loopback `baseUrl`, is skipped for remote targets, and can be disabled
+with `server.autoStart: false`. It disables configured probe paths and retries during interactive runs, and applies
 the configured request cap and timeout. Results and exports use the runner's existing
 redaction for configured credentials; inspect reports before sharing them.

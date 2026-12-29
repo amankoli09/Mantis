@@ -5,7 +5,7 @@ import { parseKeySequence } from './keys.js';
 import { viewHome } from './views/home.js';
 import { viewExplorer } from './views/explorer.js';
 import { loadProjectSummary, readSourceLine } from './data.js';
-import { viewBaseUrl, viewPreflightError, viewRunSummary, summaryRouteIds } from './views/run.js';
+import { viewBaseUrl, viewPreflight, viewPreflightError, viewRunSummary, summaryRouteIds } from './views/run.js';
 import { runModelRoutes, type RouteRunResult } from './run-coordinator.js';
 import { combineReports, createRunConfig, preflightTarget, saveRunSession } from './run-project.js';
 import { exportRunReport, type ExportFormat } from './export.js';
@@ -60,6 +60,7 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       ? [padWidth(truncateWidth(`Terminal too small (now ${state.width}x${state.height}, needs 80x24). Resize to continue.`, state.width), state.width), ...Array.from({ length: Math.max(0, state.height - 1) }, () => ' '.repeat(state.width))]
       : state.screen === 'explorer' ? viewExplorer(state, { noColor })
       : state.screen === 'url' ? viewBaseUrl(state.width, state.height, state.baseUrl)
+      : state.screen === 'preflight' ? viewPreflight(state.width, state.height, state.baseUrl)
       : state.screen === 'preflight-error' ? viewPreflightError(state.width, state.height, state.baseUrl, state.preflightError ?? 'Unknown error')
       : state.screen === 'summary' ? viewRunSummary(state)
       : state.screen === 'export' ? [ 'Export report', '[h] HTML  [j] JSON  [t] text  Esc back', ...(state.toast ? [state.toast.message] : []) ]
@@ -121,8 +122,15 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
             projectRoot: root,
             baseUrl: config.baseUrl,
             framework: state.data?.model?.project?.framework,
+            autoStart: config.server?.autoStart,
+            command: config.server?.command,
+            cwd: config.server?.cwd,
+            env: config.server?.env,
+            readyPath: config.server?.readyPath,
+            timeoutMs: config.server?.timeoutMs,
           });
         }
+        if (sequence !== preflightSequence || resolved) return;
         const check = await preflightTarget(config.baseUrl);
         if (sequence !== preflightSequence || resolved) return;
         if (!check.ok) { dispatch({ type: 'PREFLIGHT_ERROR', message: check.error ?? 'Target unreachable' }); return; }
@@ -216,17 +224,27 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
 
       if (state.screen === 'url') {
         if (key === 'escape') { preflightSequence++; dispatch({ type: 'OPEN_SCREEN', screen: 'explorer' }); }
-        else if (key === 'enter') void runAfterPreflight(state.run.routeIds);
+        else if (key === 'enter') {
+          dispatch({ type: 'RUN_PREFLIGHT', routeIds: state.run.routeIds });
+          void runAfterPreflight(state.run.routeIds);
+        }
         else if (key === 'ctrl-c') cleanupAndExit(130);
         else if (key === '\x7f' || key === '\b') dispatch({ type: 'SET_BASE_URL', value: state.baseUrl.slice(0, -1) });
         else if (!key.startsWith('\x1b') && [...key].every((char) => { const code = char.codePointAt(0)!; return code >= 32 && code !== 127; })) dispatch({ type: 'SET_BASE_URL', value: (state.baseUrl + key).slice(0, 2048) });
         return;
       }
       if (state.screen === 'preflight-error') {
-        if (key === 'r') void runAfterPreflight(state.run.routeIds);
+        if (key === 'r') {
+          dispatch({ type: 'RUN_PREFLIGHT', routeIds: state.run.routeIds });
+          void runAfterPreflight(state.run.routeIds);
+        }
         else if (key === 'u') dispatch({ type: 'OPEN_SCREEN', screen: 'url' });
         else if (key === 'escape') { preflightSequence++; dispatch({ type: 'OPEN_SCREEN', screen: 'explorer' }); }
         else if (key === 'ctrl-c' || key === 'q') cleanupAndExit(key === 'ctrl-c' ? 130 : 0);
+        return;
+      }
+      if (state.screen === 'preflight') {
+        if (key === 'ctrl-c' || key === 'q') cleanupAndExit(key === 'ctrl-c' ? 130 : 0);
         return;
       }
       if (state.run.phase === 'running' || state.run.phase === 'cancelling') {

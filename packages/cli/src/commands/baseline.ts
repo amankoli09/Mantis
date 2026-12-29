@@ -23,6 +23,7 @@ import {
   assertHostResolvesToLocal,
   resolveSafeOutputPath,
   createTestRunner,
+  ensureServerRunning,
 } from '@mantis/runner';
 
 export interface BaselineCreateOptions {
@@ -164,7 +165,19 @@ export async function baselineCreateCommand(
       return 2;
     }
 
+    let managedServer;
     try {
+      managedServer = await ensureServerRunning({
+        projectRoot: resolvedTarget,
+        baseUrl: config.baseUrl,
+        framework: model.project?.framework,
+        autoStart: config.server?.autoStart,
+        command: config.server?.command,
+        cwd: config.server?.cwd,
+        env: config.server?.env,
+        readyPath: config.server?.readyPath,
+        timeoutMs: config.server?.timeoutMs,
+      });
       const runner = createTestRunner(config);
       const minConfidence = options.minConfidence ?? 'medium';
       const report = await runTests({ model, config, runner, minConfidence });
@@ -181,6 +194,8 @@ export async function baselineCreateCommand(
     } catch (err) {
       console.error(`Error running tests during baseline creation: ${(err as Error).message}`);
       return 2;
+    } finally {
+      await managedServer?.stop();
     }
   }
 
@@ -260,11 +275,23 @@ export async function baselinePruneCommand(
   const config = await resolveBaselineConfig(resolvedTarget, options);
 
   if (config?.baseUrl) {
+    let managedServer;
     try {
       const parsedUrl = validateBaseUrl(config.baseUrl, config.allowRemote);
       if (!config.allowRemote) {
         await assertHostResolvesToLocal(parsedUrl.hostname);
       }
+      managedServer = await ensureServerRunning({
+        projectRoot: resolvedTarget,
+        baseUrl: config.baseUrl,
+        framework: model.project?.framework,
+        autoStart: config.server?.autoStart,
+        command: config.server?.command,
+        cwd: config.server?.cwd,
+        env: config.server?.env,
+        readyPath: config.server?.readyPath,
+        timeoutMs: config.server?.timeoutMs,
+      });
       const runner = createTestRunner(config);
       const minConfidence = options.minConfidence ?? 'medium';
       const report = await runTests({ model, config, runner, minConfidence });
@@ -275,6 +302,8 @@ export async function baselinePruneCommand(
     } catch (err) {
       console.error(`Error running tests during baseline prune: ${(err as Error).message}`);
       return 2;
+    } finally {
+      await managedServer?.stop();
     }
   }
 

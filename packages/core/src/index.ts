@@ -36,6 +36,7 @@ export * from './plugins/types.js';
 
 // Planner & Planner Helpers
 export * from './helpers/planner-helpers.js';
+export * from './helpers/body-helpers.js';
 export * from './planner/index.js';
 
 // Built-in Generators

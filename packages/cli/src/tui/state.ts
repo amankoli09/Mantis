@@ -6,7 +6,7 @@
 import type { ApiModel } from '@mantis/core';
 import type { RouteRunResult } from './run-coordinator.js';
 
-export type ScreenType = 'home' | 'explorer' | 'url' | 'preflight-error' | 'summary' | 'export';
+export type ScreenType = 'home' | 'explorer' | 'url' | 'preflight' | 'preflight-error' | 'summary' | 'export';
 
 export interface ProjectSummary {
   model?: ApiModel;
@@ -119,7 +119,7 @@ export function tuiReducer(state: AppState, action: TuiAction): AppState {
       if (!id) return state;
       return { ...state, markedRouteIds: state.markedRouteIds.includes(id) ? state.markedRouteIds.filter((item) => item !== id) : [...state.markedRouteIds, id] };
     }
-    case 'RUN_PREFLIGHT': return { ...state, run: { phase: 'preflight', routeIds: action.routeIds, results: {} } };
+    case 'RUN_PREFLIGHT': return { ...state, screen: 'preflight', run: { phase: 'preflight', routeIds: action.routeIds, results: {} } };
     case 'RUN_STARTED': return { ...state, run: { ...state.run, phase: 'running' } };
     case 'RUN_CANCEL': return { ...state, run: { ...state.run, phase: 'cancelling' } };
     case 'RUN_FINISHED': return { ...state, screen: 'summary', run: { ...state.run, phase: action.cancelled ? 'cancelled' : 'done', sessionPath: action.sessionPath, durationMs: action.durationMs, canSaveConfig: action.canSaveConfig } };

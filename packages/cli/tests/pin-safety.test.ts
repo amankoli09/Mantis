@@ -18,6 +18,7 @@ vi.mock('../src/framework.js', () => ({
 vi.mock('@mantis/runner', async (importOriginal) => ({
   ...await importOriginal<typeof import('@mantis/runner')>(),
   preflightCheck: vi.fn(async () => ({ ok: true })),
+  ensureServerRunning: vi.fn(async () => ({ started: false, stop: async () => {} })),
   executeRequest: vi.fn(),
   saveSession: vi.fn(),
 }));

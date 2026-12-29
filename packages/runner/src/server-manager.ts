@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
+import { validateBaseUrl } from './safety.js';
 
 export interface ServerCommand {
   command: string;
@@ -13,7 +14,16 @@ export interface EnsureServerOptions {
   projectRoot: string;
   baseUrl: string;
   framework?: string;
+  /** Set to false to never spawn a server; an unreachable target fails with a clear error instead. */
+  autoStart?: boolean;
+  /** Custom start command (quote-aware, e.g. `node "my server.js"`). Overrides auto-detection. */
   command?: string;
+  /** Working directory for the start command, resolved relative to projectRoot. */
+  cwd?: string;
+  /** Extra environment variables for the spawned server. PORT is derived from baseUrl unless overridden here. */
+  env?: Record<string, string>;
+  /** Optional HTTP path (e.g. "/health") polled until it returns a non-5xx response. */
+  readyPath?: string;
   timeoutMs?: number;
 }
 
@@ -55,6 +65,102 @@ export async function isServerReachable(baseUrl: string, timeoutMs = 500): Promi
     socket.once('timeout', () => done(false));
     socket.once('error', () => done(false));
   });
+}
+
+/**
+ * Probes whether the server at baseUrl is accepting requests.
+ * When readyPath is provided, performs an HTTP GET against it and treats any
+ * non-5xx response as ready; otherwise falls back to a TCP reachability probe.
+ */
+export async function isServerReady(
+  baseUrl: string,
+  readyPath?: string,
+  timeoutMs = 1000,
+): Promise<boolean> {
+  if (!readyPath) {
+    return isServerReachable(baseUrl, timeoutMs);
+  }
+
+  let url: string;
+  try {
+    url = new URL(
+      `${baseUrl.replace(/\/$/, '')}/${readyPath.replace(/^\//, '')}`,
+    ).toString();
+  } catch {
+    return false;
+  }
+
+  try {
+    const response = await fetch(url, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    try {
+      await response.arrayBuffer();
+    } catch {
+      // Body may be empty or already closed; status is all we need.
+    }
+    return response.status < 500;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Splits a command string into argv tokens, honoring single and double quotes
+ * (and backslash escapes inside double quotes).
+ */
+export function parseCommandLine(input: string): string[] {
+  const args: string[] = [];
+  let current = '';
+  let hasToken = false;
+  let quote: '"' | "'" | null = null;
+
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i]!;
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < input.length) {
+        current += input[++i];
+      } else if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/.test(ch)) {
+      if (hasToken) {
+        args.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else {
+      current += ch;
+      hasToken = true;
+    }
+  }
+  if (hasToken) args.push(current);
+  return args;
+}
+
+/**
+ * Returns the effective port for a baseUrl (explicit port, or protocol default).
+ */
+export function effectivePort(baseUrl: string): number {
+  try {
+    const parsed = new URL(baseUrl);
+    if (parsed.port) {
+      const port = Number(parsed.port);
+      if (Number.isFinite(port) && port > 0) return port;
+    }
+    return parsed.protocol === 'https:' ? 443 : 80;
+  } catch {
+    return 3000;
+  }
 }
 
 async function fileExists(filePath: string): Promise<boolean> {
@@ -125,47 +231,80 @@ export async function detectServerCommand(
   return null;
 }
 
+function isLocalTarget(baseUrl: string): boolean {
+  try {
+    validateBaseUrl(baseUrl, false);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Ensures a target server is listening at `baseUrl`.
- * If not already running, spawns the detected (or configured) server command,
- * waits until it accepts connections, and returns a `stop()` handle.
+ * If not already running, spawns the configured (or auto-detected) server command,
+ * waits until it is ready, and returns a `stop()` handle that terminates the process group.
+ * Remote targets are never auto-started; callers should use the regular preflight check.
  */
 export async function ensureServerRunning(options: EnsureServerOptions): Promise<ManagedServer> {
-  const { projectRoot, baseUrl, framework, command: customCommand, timeoutMs = 15000 } = options;
+  const {
+    projectRoot,
+    baseUrl,
+    framework,
+    autoStart = true,
+    command: customCommand,
+    cwd: customCwd,
+    env: extraEnv,
+    readyPath,
+    timeoutMs = 15000,
+  } = options;
 
-  if (await isServerReachable(baseUrl)) {
+  if (!isLocalTarget(baseUrl)) {
     return { started: false, stop: async () => {} };
   }
 
-  let port = 3000;
-  try {
-    const parsed = new URL(baseUrl);
-    if (parsed.port) port = Number(parsed.port);
-  } catch {
-    // Keep default 3000
+  if (await isServerReady(baseUrl, readyPath, 500)) {
+    return { started: false, stop: async () => {} };
   }
+
+  if (autoStart === false) {
+    throw new Error(
+      `No server is listening at ${baseUrl} and server.autoStart is disabled. Start your server first or set "server.autoStart": true in mantis.config.json.`,
+    );
+  }
+
+  const port = effectivePort(baseUrl);
 
   let spec: ServerCommand | null = null;
   if (customCommand) {
-    const parts = customCommand.trim().split(/\s+/);
-    if (parts[0]) {
-      spec = { command: parts[0], args: parts.slice(1), cwd: projectRoot };
+    const parts = parseCommandLine(customCommand);
+    if (parts.length === 0) {
+      throw new Error('server.command is empty. Provide a command such as "npm run start".');
     }
+    spec = { command: parts[0]!, args: parts.slice(1), cwd: projectRoot };
   } else {
     spec = await detectServerCommand(projectRoot, framework, port);
   }
 
   if (!spec) {
-    return { started: false, stop: async () => {} };
+    throw new Error(
+      `No server is listening at ${baseUrl} and no start command could be detected for this project. Start your server manually or set "server.command" in mantis.config.json.`,
+    );
   }
 
+  if (customCwd) {
+    spec = { ...spec, cwd: path.resolve(projectRoot, customCwd) };
+  }
+
+  const renderedCommand = `${spec.command} ${spec.args.join(' ')}`.trim();
   const child: ChildProcess = spawn(spec.command, spec.args, {
     cwd: spec.cwd,
     detached: process.platform !== 'win32',
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'ignore', 'pipe'],
     env: {
       ...process.env,
       PORT: String(port),
+      ...extraEnv,
     },
   });
 
@@ -176,18 +315,25 @@ export async function ensureServerRunning(options: EnsureServerOptions): Promise
 
   let exited = false;
   let exitCode: number | null = null;
-  child.once('exit', (code) => {
+  let exitSignal: NodeJS.Signals | null = null;
+  let spawnError: Error | undefined;
+  child.once('error', (err) => {
+    spawnError = err;
+    exited = true;
+  });
+  child.once('exit', (code, signal) => {
     exited = true;
     exitCode = code;
+    exitSignal = signal;
   });
 
-  const killChild = () => {
-    if (exited || !child.pid) return;
+  const killChild = (signal: NodeJS.Signals = 'SIGTERM') => {
+    if (!child.pid) return;
     try {
       if (process.platform !== 'win32') {
-        process.kill(-child.pid, 'SIGTERM');
+        process.kill(-child.pid, signal);
       } else {
-        child.kill('SIGTERM');
+        child.kill(signal);
       }
     } catch {
       // Process may already be gone
@@ -199,33 +345,70 @@ export async function ensureServerRunning(options: EnsureServerOptions): Promise
   process.once('SIGTERM', onSignal);
   process.once('exit', onSignal);
 
+  const groupAlive = (): boolean => {
+    if (!child.pid) return false;
+    if (process.platform === 'win32') return !exited;
+    try {
+      process.kill(-child.pid, 0);
+      return true;
+    } catch (err) {
+      return (err as NodeJS.ErrnoException).code === 'EPERM';
+    }
+  };
+
+  let stopped = false;
   const stop = async () => {
+    if (stopped) return;
+    stopped = true;
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);
     process.off('exit', onSignal);
-    killChild();
+    killChild('SIGTERM');
+    const deadline = Date.now() + 1000;
+    while (groupAlive() && Date.now() < deadline) {
+      await new Promise((r) => setTimeout(r, 25));
+    }
+    if (groupAlive()) {
+      killChild('SIGKILL');
+      const killDeadline = Date.now() + 500;
+      while (groupAlive() && Date.now() < killDeadline) {
+        await new Promise((r) => setTimeout(r, 25));
+      }
+    }
+  };
+
+  const formatFailure = (reason: string): string => {
+    const tail = stderrTail.trim();
+    return `${reason}\nCommand: ${renderedCommand} (cwd: ${spec!.cwd})${tail ? `\nServer output:\n${tail}` : ''}`;
   };
 
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (exited) {
       await stop();
+      if (spawnError) {
+        throw new Error(
+          formatFailure(`Failed to start server "${renderedCommand}": ${spawnError.message}`),
+        );
+      }
+      const hint =
+        exitCode === 0
+          ? '\nHint: The process exited cleanly without listening. If your app exports the server without calling listen(), set "server.command" in mantis.config.json to a script that starts it.'
+          : '';
       throw new Error(
-        `Auto-started server "${spec.command} ${spec.args.join(' ')}" exited with code ${exitCode ?? 'unknown'}.\n${stderrTail}`,
+        formatFailure(
+          `Auto-started server "${renderedCommand}" exited before becoming ready (exit code ${exitCode ?? 'unknown'}${exitSignal ? `, signal ${exitSignal}` : ''}).${hint}`,
+        ),
       );
     }
-    if (await isServerReachable(baseUrl, 250)) {
-      return {
-        started: true,
-        command: `${spec.command} ${spec.args.join(' ')}`.trim(),
-        stop,
-      };
+    if (await isServerReady(baseUrl, readyPath, 250)) {
+      return { started: true, command: renderedCommand, stop };
     }
     await new Promise((r) => setTimeout(r, 200));
   }
 
   await stop();
   throw new Error(
-    `Timed out after ${timeoutMs}ms waiting for server "${spec.command} ${spec.args.join(' ')}" at ${baseUrl}.\n${stderrTail}`,
+    formatFailure(`Timed out after ${timeoutMs}ms waiting for server "${renderedCommand}" at ${baseUrl}.`),
   );
 }

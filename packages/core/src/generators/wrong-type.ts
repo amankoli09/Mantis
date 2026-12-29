@@ -3,11 +3,12 @@ import type { RunnerConfig } from '../schema/runner.js';
 import type { TestCase } from '../schema/test-engine.js';
 import type { GeneratorPlugin } from '../plugins/types.js';
 import { resolveEndpointUrl } from '../helpers/planner-helpers.js';
+import { buildBaselineBody, getBodyParams } from '../helpers/body-helpers.js';
 
 const MAX_FIELDS_CAP = 5;
 
 function getMismatchedValue(paramType?: string, paramSchema?: Record<string, unknown>): unknown {
-  if (paramType === 'number' || paramSchema?.type === 'number') {
+  if (paramType === 'number' || paramType === 'integer' || paramSchema?.type === 'integer' || paramSchema?.type === 'number') {
     return 'not-a-number';
   }
   if (paramType === 'boolean' || paramSchema?.type === 'boolean') {
@@ -24,7 +25,7 @@ export const wrongTypeGenerator: GeneratorPlugin = {
   id: 'wrong-type',
   name: 'Wrong Type Generator',
   generate(endpoint: Endpoint, config: RunnerConfig): TestCase[] {
-    const bodyParams = endpoint.params.filter((p) => p.in === 'body').slice(0, MAX_FIELDS_CAP);
+    const bodyParams = getBodyParams(endpoint).slice(0, MAX_FIELDS_CAP);
     const queryParams = endpoint.params.filter((p) => p.in === 'query').slice(0, MAX_FIELDS_CAP);
 
     const { url, skip } = resolveEndpointUrl(endpoint, config);
@@ -43,16 +44,13 @@ export const wrongTypeGenerator: GeneratorPlugin = {
     // 1. Wrong type in body fields
     if (bodyParams.length > 0) {
       headers['content-type'] = 'application/json';
+      const baseBody = buildBaselineBody(endpoint, config);
 
       for (const targetParam of bodyParams) {
-        const bodyObj: Record<string, unknown> = {};
-        for (const p of bodyParams) {
-          if (p.name === targetParam.name) {
-            bodyObj[p.name] = getMismatchedValue(p.type, p.schema);
-          } else {
-            bodyObj[p.name] = p.type === 'number' ? 42 : 'test';
-          }
-        }
+        const bodyObj: Record<string, unknown> = {
+          ...baseBody,
+          [targetParam.name]: getMismatchedValue(targetParam.type, targetParam.schema),
+        };
 
         testCases.push({
           id: `${endpoint.id}::wrong-type::body.${targetParam.name}`,

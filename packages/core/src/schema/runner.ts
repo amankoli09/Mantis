@@ -173,6 +173,41 @@ export function checkExpiredSuppressions(
   return { expired, valid };
 }
 
+export const ServerConfigSchema = z
+  .object({
+    autoStart: z
+      .boolean()
+      .default(true)
+      .describe('Automatically start the target server when nothing is listening at baseUrl (loopback targets only).'),
+    command: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('Custom command used to start the target server (e.g. "npm run start"). Overrides automatic detection.'),
+    cwd: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('Working directory for the start command, resolved relative to the scanned project root.'),
+    env: z
+      .record(z.string(), z.string())
+      .optional()
+      .describe('Extra environment variables passed to the auto-started server. PORT is set from baseUrl unless overridden here.'),
+    readyPath: z
+      .string()
+      .min(1)
+      .optional()
+      .describe('Optional HTTP path (e.g. "/health") polled until it returns a non-5xx response before tests run.'),
+    timeoutMs: z
+      .number()
+      .int()
+      .positive()
+      .default(15000)
+      .describe('Maximum time in milliseconds to wait for the auto-started server to become ready.'),
+  })
+  .strict();
+export type ServerConfig = z.infer<typeof ServerConfigSchema>;
+
 export const RunnerConfigSchema = z.object({
   $schema: z
     .string()
@@ -183,6 +218,7 @@ export const RunnerConfigSchema = z.object({
     .url('baseUrl must be a valid URL')
     .describe('Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true.'),
   auth: RunnerAuthSchema.optional().describe('Optional authentication credentials for authenticated test generation.'),
+  server: ServerConfigSchema.optional().describe('Optional target server auto-start configuration. Starts the local API when nothing is listening at baseUrl.'),
   skip: z
     .array(z.string())
     .default([])
@@ -195,6 +231,10 @@ export const RunnerConfigSchema = z.object({
     .record(z.string(), z.union([z.string(), z.number()]))
     .default({})
     .describe('Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint.'),
+  bodyOverrides: z
+    .record(z.string(), z.record(z.string(), z.unknown()))
+    .optional()
+    .describe('Optional JSON body overrides keyed by endpoint ID (e.g. {"POST /users": {"name": "demo"}}). Overrides or extends values synthesized from extracted body schemas.'),
   limits: RunnerLimitsSchema.prefault({}).describe('Safety resource limits for request timeouts, concurrency, max response size, and retries.'),
   allowRemote: z
     .boolean()

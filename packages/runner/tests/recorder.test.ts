@@ -115,6 +115,33 @@ describe('Session Recorder & Redactor', () => {
     expect(fileContent).toContain('[REDACTED]');
   });
 
+  it('redacts every server environment value from saved sessions', async () => {
+    const session: Session = {
+      meta: {
+        sessionId: 'server-env-redaction',
+        createdAt: new Date().toISOString(),
+        durationMs: 0,
+        targetBaseUrl: sampleConfig.baseUrl,
+        toolVersion: '0.1.0',
+      },
+      config: {
+        ...sampleConfig,
+        bodyOverrides: { 'POST /login': { password: 'body-private-value' } },
+        server: { autoStart: true, timeoutMs: 15000, env: { DATABASE_PASSWORD: 'db-private-value', PORT: '4321' } },
+      },
+      requests: [],
+      skips: [],
+    };
+    const file = await saveSession(session, tempDir);
+    const content = await fs.readFile(file, 'utf8');
+    expect(content).not.toContain('db-private-value');
+    expect(content).not.toContain('body-private-value');
+    expect((await loadSession(file)).config.server?.env).toEqual({
+      DATABASE_PASSWORD: '[REDACTED]',
+      PORT: '[REDACTED]',
+    });
+  });
+
   it('round-trips loadSession successfully', async () => {
     const session: Session = {
       meta: {

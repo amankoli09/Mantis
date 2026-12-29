@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { viewBaseUrl, viewPreflightError, viewRunSummary } from '../src/tui/views/run.js';
+import { viewBaseUrl, viewPreflight, viewPreflightError, viewRunSummary } from '../src/tui/views/run.js';
 import { stripAnsi, stringWidth } from '../src/tui/width.js';
 import { createInitialState } from '../src/tui/state.js';
 import { viewExplorer } from '../src/tui/views/explorer.js';
 
 describe('run setup views', () => {
+  it('shows startup progress and preserves recovery controls with multiline errors', () => {
+    expect(viewPreflight(80, 24, 'http://localhost:3000').join('\n')).toContain('Preparing local API tests');
+    const text = viewPreflightError(80, 24, 'http://localhost:3000', 'Process exited\nCommand: npm run dev\n' + 'x'.repeat(1000)).join('\n');
+    expect(text).toContain('Command: npm run dev');
+    expect(text).toContain('[u] change URL');
+    expect(text).not.toContain('blocked by a firewall');
+  });
   it('displays the base URL prompt and suggestion provenance', () => {
     const text = viewBaseUrl(100, 28, 'http://localhost:3000', 'src/server.ts:12').map(stripAnsi).join('\n');
     expect(text).toContain('Base URL of your running server:');

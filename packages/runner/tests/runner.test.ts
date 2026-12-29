@@ -11,12 +11,14 @@ describe('Runner Orchestrator (runPlan & dry-run)', () => {
   let server: http.Server;
   let baseUrl: string;
   let requestCounter = 0;
+  let receivedApiKey: string | undefined;
   let tempDir: string;
 
   beforeAll(async () => {
     server = http.createServer((req, res) => {
       requestCounter++;
       const url = req.url || '/';
+      receivedApiKey = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : undefined;
 
       if (url === '/health') {
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -218,6 +220,29 @@ describe('Runner Orchestrator (runPlan & dry-run)', () => {
     const rawFileContent = await fs.readFile(sessionFilePath, 'utf8');
     expect(rawFileContent).not.toContain('SECRET_BEARER_KEY');
     expect(rawFileContent).toContain('[REDACTED]');
+  });
+
+  it('sends a configured API key header and redacts it from the saved session', async () => {
+    const config: RunnerConfig = {
+      baseUrl,
+      auth: { header: 'X-API-Key', value: 'test-private-api-key' },
+      skip: [],
+      allowedEffects: ['read'],
+      pathParamSamples: {},
+      limits: { timeoutMs: 5000, maxResponseBytes: 1048576, maxRequests: 1, concurrency: 1, retries: 0 },
+      allowRemote: false,
+      followRedirects: false,
+    };
+    const session = await runPlan(
+      { ...sampleModel, endpoints: sampleModel.endpoints.slice(0, 1) },
+      config,
+      { outputDir: tempDir, sessionId: 'api-key-test' },
+    );
+    expect(receivedApiKey).toBe('test-private-api-key');
+    expect(session.requests[0]?.response?.status).toBe(200);
+    const saved = await fs.readFile(path.join(tempDir, 'api-key-test.json'), 'utf8');
+    expect(saved).not.toContain('test-private-api-key');
+    expect(saved).toContain('[REDACTED]');
   });
 
   it('enforces maxRequests cap strictly', async () => {

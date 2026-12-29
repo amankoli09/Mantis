@@ -13,13 +13,16 @@ report and session recorded three skipped write/destructive routes.
 resize during a run, the second Ctrl+C exit, HTML/text export, and secret handling
 in real tester projects. The steps below remain the full manual checklist.
 
-1. Start the Express server yourself. Open `mantis ui <project>` and select the
-   Explorer. Press `R` to run all routes, or mark routes with Space and press `R`.
+1. Open `mantis ui <project>` and select the Explorer. If nothing is listening at
+   the local URL, Mantis starts the server automatically (unless `server.autoStart`
+   is false). Press `R` to run all routes, or mark routes with Space and press `R`.
    Check that writes and destructive routes are skipped.
 2. With no config file, enter the local server's HTTP URL. Check that an unreachable
-   server produces the retry/change-URL screen and no route run starts.
+   server (no start command or failed start) produces the retry/change-URL screen and
+   no route run starts.
 3. During a run, stop the server and confirm route errors are shown without a crash.
-   Restart it yourself; Mantis does not start or restart the server.
+   Mantis does not restart a server automatically mid-run; restart it and retry from
+   the summary or error screen.
 4. Start another run, press Ctrl+C once, and check the cancelled summary and session
    path. Repeat and press Ctrl+C twice; check that raw mode and the cursor are restored.
 5. Resize below 80×24 and back during a run; check that the run continues and redraws.

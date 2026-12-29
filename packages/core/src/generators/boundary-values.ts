@@ -3,6 +3,11 @@ import type { RunnerConfig } from '../schema/runner.js';
 import type { TestCase } from '../schema/test-engine.js';
 import type { GeneratorPlugin } from '../plugins/types.js';
 import { resolveEndpointUrl } from '../helpers/planner-helpers.js';
+import {
+  buildBaselineBody,
+  getBodyParams,
+  getSampleValueForParam,
+} from '../helpers/body-helpers.js';
 
 interface BoundaryViolation {
   label: string;
@@ -109,36 +114,11 @@ function getBoundaryViolations(param: ParamDefinition): BoundaryViolation[] {
   return violations;
 }
 
-function getValidSampleForParam(param: ParamDefinition): unknown {
-  const schema = param.schema;
-  if (schema) {
-    if (Array.isArray(schema.enum) && schema.enum.length > 0) {
-      return schema.enum[0];
-    }
-    if (schema.format === 'email') {
-      return 'user@example.com';
-    }
-    if (schema.format === 'uuid') {
-      return '123e4567-e89b-12d3-a456-426614174000';
-    }
-    if (typeof schema.minimum === 'number') {
-      return schema.minimum;
-    }
-    if (typeof schema.minLength === 'number') {
-      return 'test'.padEnd(schema.minLength, 'x');
-    }
-  }
-
-  if (param.type === 'number') return 42;
-  if (param.type === 'boolean') return true;
-  return 'test';
-}
-
 export const boundaryValueGenerator: GeneratorPlugin = {
   id: 'boundary-values',
   name: 'Boundary Value Input Generator',
   generate(endpoint: Endpoint, config: RunnerConfig): TestCase[] {
-    const bodyParams = endpoint.params.filter((p) => p.in === 'body');
+    const bodyParams = getBodyParams(endpoint);
     const queryParams = endpoint.params.filter((p) => p.in === 'query');
 
     const { url, skip } = resolveEndpointUrl(endpoint, config);
@@ -157,18 +137,15 @@ export const boundaryValueGenerator: GeneratorPlugin = {
     // 1. Boundary violations for body parameters
     if (bodyParams.length > 0) {
       headers['content-type'] = 'application/json';
+      const baseBody = buildBaselineBody(endpoint, config);
 
       for (const targetParam of bodyParams) {
         const violations = getBoundaryViolations(targetParam);
         for (const violation of violations) {
-          const bodyObj: Record<string, unknown> = {};
-          for (const p of bodyParams) {
-            if (p.name === targetParam.name) {
-              bodyObj[p.name] = violation.value;
-            } else {
-              bodyObj[p.name] = getValidSampleForParam(p);
-            }
-          }
+          const bodyObj: Record<string, unknown> = {
+            ...baseBody,
+            [targetParam.name]: violation.value,
+          };
 
           testCases.push({
             id: `${endpoint.id}::boundary-values::body.${targetParam.name}.${violation.label}`,
@@ -201,7 +178,7 @@ export const boundaryValueGenerator: GeneratorPlugin = {
             if (p.name === targetParam.name) {
               search.set(p.name, String(violation.value));
             } else {
-              search.set(p.name, String(getValidSampleForParam(p)));
+              search.set(p.name, String(getSampleValueForParam(p)));
             }
           }
           const qs = search.toString();

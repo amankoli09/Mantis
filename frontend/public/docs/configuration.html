@@ -140,6 +140,12 @@
 <td>Optional public endpoint declarations, provided as endpoint strings or objects with a reason.</td>
 </tr>
 <tr>
+<td><code>server</code></td>
+<td><code>ServerConfig</code></td>
+<td><code>undefined</code></td>
+<td>Optional target server auto-start configuration. Starts the local API when nothing is listening at baseUrl.</td>
+</tr>
+<tr>
 <td><code>skip</code></td>
 <td><code>string[]</code></td>
 <td><code>[]</code></td>
@@ -222,6 +228,51 @@
 <td><code>number</code></td>
 <td><code>3</code></td>
 <td>Trip circuit breaker after N consecutive network/connection failures.</td>
+</tr>
+</tbody></table></div>
+<h2 id="server-options-serverconfig" class="docs-heading"><a href="#server-options-serverconfig" class="anchor-link" aria-hidden="true">#</a> <code>server</code> Options (<code>ServerConfig</code>)</h2>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td><code>autoStart</code></td>
+<td><code>boolean</code></td>
+<td><code>true</code></td>
+<td>Automatically start the target server when nothing is listening at baseUrl (loopback targets only).</td>
+</tr>
+<tr>
+<td><code>command</code></td>
+<td><code>string</code></td>
+<td><code>undefined</code></td>
+<td>Custom command used to start the target server (e.g. &quot;npm run start&quot;). Overrides automatic detection.</td>
+</tr>
+<tr>
+<td><code>cwd</code></td>
+<td><code>string</code></td>
+<td><code>undefined</code></td>
+<td>Working directory for the start command, resolved relative to the scanned project root.</td>
+</tr>
+<tr>
+<td><code>env</code></td>
+<td><code>Record&lt;string, string&gt;</code></td>
+<td><code>undefined</code></td>
+<td>Extra environment variables passed to the auto-started server. PORT is set from baseUrl unless overridden here.</td>
+</tr>
+<tr>
+<td><code>readyPath</code></td>
+<td><code>string</code></td>
+<td><code>undefined</code></td>
+<td>Optional HTTP path (e.g. &quot;/health&quot;) polled until it returns a non-5xx response before tests run.</td>
+</tr>
+<tr>
+<td><code>timeoutMs</code></td>
+<td><code>number</code></td>
+<td><code>15000</code></td>
+<td>Maximum time in milliseconds to wait for the auto-started server to become ready.</td>
 </tr>
 </tbody></table></div>
     </main>

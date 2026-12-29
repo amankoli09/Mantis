@@ -92,13 +92,13 @@ npx --no-install mantis test . --base-url http://127.0.0.1:3000
 
 ### Step 5: Try the interactive Explorer (optional)
 
-In an interactive terminal, start your own local Express server, then run:
+In an interactive terminal, run:
 
 ```bash
 npx --no-install mantis ui . --base-url http://127.0.0.1:3000
 ```
 
-Press Enter to explore routes, Space to mark routes, and `R` to run the marked routes (or all routes if none are marked). Review the summary and use `e` to export a report. The TUI does not start or restart your server. Press Escape or Ctrl+C during a run to cancel.
+Press Enter to explore routes, Space to mark routes, and `R` to run the marked routes (or all routes if none are marked). Review the summary and use `e` to export a report. If nothing is listening at the base URL, Mantis starts your server automatically (see `server` in [config.md](config.md)); an already running server is reused and left untouched. Press Escape or Ctrl+C during a run to cancel.
 
 Review the discovered routes before testing: static analysis can miss dynamic routes and cannot prove that a route is safe or that authentication is absent.
 Some routes may be invisible to static analysis without a diagnostic, so compare the output with routes you already know; absence of warnings is not proof of complete discovery.

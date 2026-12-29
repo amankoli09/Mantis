@@ -126,6 +126,52 @@ describe('Runner Config Loader & Validator', () => {
     ).toThrowError(/Suppression reason is required/i);
   });
 
+  it('parses the server auto-start block and applies defaults for omitted fields', () => {
+    const config = validateConfig({
+      baseUrl: 'http://localhost:3000',
+      server: {
+        command: 'npm run start',
+        readyPath: '/health',
+      },
+    });
+
+    expect(config.server?.command).toBe('npm run start');
+    expect(config.server?.readyPath).toBe('/health');
+    expect(config.server?.autoStart).toBe(true);
+    expect(config.server?.timeoutMs).toBe(15000);
+    expect(config.server?.env).toBeUndefined();
+  });
+
+  it('rejects unknown keys inside the server block with a suggestion', () => {
+    expect(() =>
+      validateConfig({
+        baseUrl: 'http://localhost:3000',
+        server: { autoStar: false },
+      }),
+    ).toThrowError(/did you mean "autoStart"/i);
+  });
+
+  it('parses per-endpoint bodyOverrides and rejects non-object override values', () => {
+    const config = validateConfig({
+      baseUrl: 'http://localhost:3000',
+      bodyOverrides: {
+        'POST /api/users': { email: 'user@example.com', age: 21 },
+      },
+    });
+
+    expect(config.bodyOverrides?.['POST /api/users']).toEqual({
+      email: 'user@example.com',
+      age: 21,
+    });
+
+    expect(() =>
+      validateConfig({
+        baseUrl: 'http://localhost:3000',
+        bodyOverrides: { 'POST /api/users': 'not-an-object' },
+      }),
+    ).toThrowError();
+  });
+
   it('fails loudly when suppression has expired', () => {
     expect(() =>
       validateConfig({

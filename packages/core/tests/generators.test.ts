@@ -253,6 +253,135 @@ describe('Input Generators', () => {
     const tooLongBody = JSON.parse(tooLongCase?.request.body ?? '{}');
     expect(tooLongBody.username.length).toBe(21);
   });
+
+  it('derives body fields from requestBody.schema when body params are absent', () => {
+    const dtoEndpoint: Endpoint = {
+      id: 'POST /api/users',
+      method: 'POST',
+      path: '/api/users',
+      effect: 'write',
+      confidence: 'confirmed',
+      auth: { type: 'unknown' },
+      params: [],
+      requestBody: {
+        contentType: 'application/json',
+        required: true,
+        schema: {
+          type: 'object',
+          properties: {
+            email: { type: 'string', format: 'email' },
+            age: { type: 'integer', minimum: 18 },
+            role: { type: 'string', enum: ['admin', 'member'] },
+          },
+          required: ['email', 'age'],
+        },
+        provenance: { kind: 'declared', filePath: 'users.controller.ts', line: 12 },
+      },
+      responses: [],
+      middleware: [],
+      provenance: { kind: 'literal', filePath: 'users.controller.ts', line: 10 },
+    };
+    const writeAllowedConfig: RunnerConfig = {
+      ...baseConfig,
+      allowedEffects: ['read', 'write'],
+    };
+
+    const baseline = validBaselineGenerator.generate(dtoEndpoint, writeAllowedConfig);
+    expect(baseline).toHaveLength(1);
+    expect(baseline[0]?.baselineConfidence).toBe('high');
+    expect(JSON.parse(baseline[0]?.request.body ?? '{}')).toEqual({
+      email: 'user@example.com',
+      age: 18,
+      role: 'admin',
+    });
+
+    const missing = missingFieldGenerator.generate(dtoEndpoint, writeAllowedConfig);
+    expect(missing.map((c) => c.field)).toEqual(['email', 'age', 'role']);
+    expect(JSON.parse(missing[0]?.request.body ?? '{}')).toEqual({
+      age: 18,
+      role: 'admin',
+    });
+
+    const wrongType = wrongTypeGenerator.generate(dtoEndpoint, writeAllowedConfig);
+    const ageCase = wrongType.find((c) => c.field === 'age');
+    expect(JSON.parse(ageCase?.request.body ?? '{}').age).toBe('not-a-number');
+
+    const boundary = boundaryValueGenerator.generate(dtoEndpoint, writeAllowedConfig);
+    const belowMin = boundary.find((c) => c.id.includes('body.age.below-min'));
+    expect(JSON.parse(belowMin?.request.body ?? '{}')).toEqual({
+      email: 'user@example.com',
+      age: 17,
+      role: 'admin',
+    });
+  });
+
+  it('applies bodyOverrides on top of synthesized bodies', () => {
+    const writeAllowedConfig: RunnerConfig = {
+      ...baseConfig,
+      allowedEffects: ['read', 'write'],
+      bodyOverrides: {
+        'POST /api/items': { title: 'overridden-title', extra: 'kept' },
+      },
+    };
+
+    const cases = validBaselineGenerator.generate(mockPostEndpoint, writeAllowedConfig);
+    expect(cases).toHaveLength(1);
+    expect(cases[0]?.baselineConfidence).toBe('high');
+    expect(JSON.parse(cases[0]?.request.body ?? '{}')).toEqual({
+      title: 'overridden-title',
+      count: 42,
+      extra: 'kept',
+    });
+
+    const missing = missingFieldGenerator.generate(mockPostEndpoint, writeAllowedConfig);
+    const omitTitle = missing.find((c) => c.field === 'title');
+    expect(JSON.parse(omitTitle?.request.body ?? '{}')).toEqual({
+      count: 42,
+      extra: 'kept',
+    });
+  });
+
+  it('prefers requestBody.schema properties over opaque body placeholder params', () => {
+    const placeholderEndpoint: Endpoint = {
+      id: 'POST /api/orders',
+      method: 'POST',
+      path: '/api/orders',
+      effect: 'write',
+      confidence: 'confirmed',
+      auth: { type: 'unknown' },
+      params: [
+        {
+          name: 'body',
+          in: 'body',
+          required: 'unknown',
+          provenance: { kind: 'inferred', filePath: 'orders.js', line: 4 },
+        },
+      ],
+      requestBody: {
+        contentType: 'application/json',
+        required: true,
+        schema: {
+          type: 'object',
+          properties: {
+            sku: { type: 'string' },
+            quantity: { type: 'number' },
+          },
+          required: ['sku', 'quantity'],
+        },
+        provenance: { kind: 'resolved', filePath: 'orders.js', line: 4 },
+      },
+      responses: [],
+      middleware: [],
+      provenance: { kind: 'literal', filePath: 'orders.js', line: 4 },
+    };
+    const writeAllowedConfig: RunnerConfig = {
+      ...baseConfig,
+      allowedEffects: ['read', 'write'],
+    };
+
+    const cases = validBaselineGenerator.generate(placeholderEndpoint, writeAllowedConfig);
+    expect(JSON.parse(cases[0]?.request.body ?? '{}')).toEqual({ sku: 'test', quantity: 42 });
+  });
 });
 
 describe('authProbeGenerator', () => {

@@ -18,12 +18,33 @@ export function viewBaseUrl(width: number, height: number, value: string, sugges
 }
 
 export function viewPreflightError(width: number, height: number, url: string, error: string): string[] {
+  const details = error.split(/\r?\n/).flatMap((line) => {
+    const size = Math.max(1, width - 2);
+    return line.match(new RegExp(`.{1,${size}}`, 'g')) ?? [''];
+  });
   return page(width, height, [
     'Target unreachable',
-    `Could not connect to baseUrl "${url}".`,
-    `Details: ${error}`,
-    'Likely causes: the server is not running, uses a different port, or is blocked by a firewall.',
+    `Target: ${url}`,
+    '',
+    'Mantis could not reach your local API. Check that you opened the backend folder.',
+    'Start your API in another terminal (for example, npm run dev),',
+    'then use [u] to enter its URL if it differs from the target above.',
+    'Mantis can also start supported projects automatically using their start scripts.',
+    '',
+    'Startup details',
+    ...details.slice(0, Math.max(1, height - 13)),
+    '',
     '[r] retry  [u] change URL  Esc back',
+  ]);
+}
+
+export function viewPreflight(width: number, height: number, url: string): string[] {
+  return page(width, height, [
+    'Preparing local API tests',
+    `Target: ${url}`,
+    '',
+    'Checking the target and attempting automatic startup if needed.',
+    'The API may take a few seconds to start.',
   ]);
 }
 

@@ -14,6 +14,19 @@ Mantis is an evidence-backed static API model extractor and safety-first runtime
 
 ## Quick start
 
+From your backend project folder, open the interactive UI with
+
+```bash
+npx @mantis-dev/mantis@alpha ui
+```
+
+After a local install, `npx mantis` also opens the UI in an interactive
+terminal. For a backend in a subfolder, use `npx mantis ui ./backend`.
+Press Enter to explore routes or `t` on the home screen to run local tests.
+Mantis attempts to start a detected server when testing begins. If it cannot
+start the API, start it in another terminal and use `u` on the connection
+screen to enter the local URL. See the CLI README for custom server commands.
+
 Requires Node.js 20 or newer. Install in your backend project.
 
 ```bash

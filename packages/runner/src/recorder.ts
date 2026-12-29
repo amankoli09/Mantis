@@ -126,6 +126,22 @@ export function redactSession(session: Session): Session {
   const redactedConfig = {
     ...session.config,
     baseUrl: secret ? redactSecretValue(session.config.baseUrl, secret) : session.config.baseUrl,
+    bodyOverrides: session.config.bodyOverrides
+      ? Object.fromEntries(
+          Object.entries(session.config.bodyOverrides).map(([endpoint, body]) => [
+            endpoint,
+            Object.fromEntries(Object.keys(body).map((key) => [key, '[REDACTED]'])),
+          ]),
+        )
+      : undefined,
+    server: session.config.server
+      ? {
+          ...session.config.server,
+          ...(session.config.server.env ? {
+            env: Object.fromEntries(Object.keys(session.config.server.env).map((key) => [key, '[REDACTED]'])),
+          } : {}),
+        }
+      : undefined,
     auth: session.config.auth
       ? {
           ...session.config.auth,

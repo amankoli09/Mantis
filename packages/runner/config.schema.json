@@ -37,6 +37,54 @@
           ],
           "additionalProperties": false
         },
+        "server": {
+          "description": "Optional target server auto-start configuration. Starts the local API when nothing is listening at baseUrl.",
+          "type": "object",
+          "properties": {
+            "autoStart": {
+              "default": true,
+              "description": "Automatically start the target server when nothing is listening at baseUrl (loopback targets only).",
+              "type": "boolean"
+            },
+            "command": {
+              "description": "Custom command used to start the target server (e.g. \"npm run start\"). Overrides automatic detection.",
+              "type": "string",
+              "minLength": 1
+            },
+            "cwd": {
+              "description": "Working directory for the start command, resolved relative to the scanned project root.",
+              "type": "string",
+              "minLength": 1
+            },
+            "env": {
+              "description": "Extra environment variables passed to the auto-started server. PORT is set from baseUrl unless overridden here.",
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "readyPath": {
+              "description": "Optional HTTP path (e.g. \"/health\") polled until it returns a non-5xx response before tests run.",
+              "type": "string",
+              "minLength": 1
+            },
+            "timeoutMs": {
+              "default": 15000,
+              "description": "Maximum time in milliseconds to wait for the auto-started server to become ready.",
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "autoStart",
+            "timeoutMs"
+          ],
+          "additionalProperties": false
+        },
         "skip": {
           "default": [],
           "description": "List of endpoint IDs (e.g. DELETE /users/:id) or wildcard glob patterns (e.g. /admin/*) to skip during testing.",
@@ -72,6 +120,20 @@
               "string",
               "number"
             ]
+          }
+        },
+        "bodyOverrides": {
+          "description": "Optional JSON body overrides keyed by endpoint ID (e.g. {\"POST /users\": {\"name\": \"demo\"}}). Overrides or extends values synthesized from extracted body schemas.",
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
           }
         },
         "limits": {

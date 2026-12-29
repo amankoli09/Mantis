@@ -3,6 +3,7 @@ import type { RunnerConfig } from '../schema/runner.js';
 import type { TestCase } from '../schema/test-engine.js';
 import type { GeneratorPlugin } from '../plugins/types.js';
 import { resolveEndpointUrl } from '../helpers/planner-helpers.js';
+import { buildBaselineBody, getBodyParams } from '../helpers/body-helpers.js';
 
 const MAX_FIELDS_CAP = 5;
 
@@ -10,7 +11,7 @@ export const missingFieldGenerator: GeneratorPlugin = {
   id: 'missing-field',
   name: 'Missing Field Generator',
   generate(endpoint: Endpoint, config: RunnerConfig): TestCase[] {
-    const bodyParams = endpoint.params.filter((p) => p.in === 'body').slice(0, MAX_FIELDS_CAP);
+    const bodyParams = getBodyParams(endpoint).slice(0, MAX_FIELDS_CAP);
     const queryParams = endpoint.params.filter((p) => p.in === 'query').slice(0, MAX_FIELDS_CAP);
 
     const { url, skip } = resolveEndpointUrl(endpoint, config);
@@ -29,14 +30,11 @@ export const missingFieldGenerator: GeneratorPlugin = {
     // 1. Missing body fields
     if (bodyParams.length > 0) {
       headers['content-type'] = 'application/json';
+      const baseBody = buildBaselineBody(endpoint, config);
 
       for (const targetParam of bodyParams) {
-        const bodyObj: Record<string, unknown> = {};
-        for (const other of bodyParams) {
-          if (other.name !== targetParam.name) {
-            bodyObj[other.name] = other.type === 'number' ? 42 : 'test';
-          }
-        }
+        const bodyObj: Record<string, unknown> = { ...baseBody };
+        delete bodyObj[targetParam.name];
 
         testCases.push({
           id: `${endpoint.id}::missing-field::body.${targetParam.name}`,

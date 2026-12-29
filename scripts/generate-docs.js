@@ -9,6 +9,7 @@ import {
   RunnerConfigSchema,
   RunnerAuthSchema,
   RunnerLimitsSchema,
+  ServerConfigSchema,
   DIAGNOSTICS_REGISTRY,
   BUILTIN_ORACLES,
   CROSS_ANALYSIS_RULES,
@@ -195,6 +196,7 @@ export function generateConfigReference(
   configSchema = RunnerConfigSchema,
   authSchema = RunnerAuthSchema,
   limitsSchema = RunnerLimitsSchema,
+  serverSchema = ServerConfigSchema,
 ) {
   const lines = [];
 
@@ -225,6 +227,8 @@ export function generateConfigReference(
       typeDesc = '`RunnerAuth`';
     } else if (key === 'limits') {
       typeDesc = '`RunnerLimits`';
+    } else if (key === 'server') {
+      typeDesc = '`ServerConfig`';
     }
 
     lines.push(`| \`${key}\` | ${typeDesc} | ${info.defaultDesc} | ${info.description} |`);
@@ -260,6 +264,20 @@ export function generateConfigReference(
       defaultText = '`1048576` (1MB)';
     }
     lines.push(`| \`${key}\` | ${info.formattedType} | ${defaultText} | ${info.description} |`);
+  }
+  lines.push('');
+
+  lines.push('## `server` Options (`ServerConfig`)');
+  lines.push('');
+  lines.push('| Field | Type | Default | Description |');
+  lines.push('| :--- | :--- | :--- | :--- |');
+
+  const serverShape = serverSchema.shape;
+  const serverKeys = Object.keys(serverShape);
+  for (const key of serverKeys) {
+    const propSchema = serverShape[key];
+    const info = inspectZodProperty(propSchema);
+    lines.push(`| \`${key}\` | ${info.formattedType} | ${info.defaultDesc} | ${info.description} |`);
   }
   lines.push('');
 

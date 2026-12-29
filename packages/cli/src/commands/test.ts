@@ -35,6 +35,7 @@ import {
   resolveSafeOutputPath,
   createTestRunner,
   ensureServerRunning,
+  type ManagedServer,
   saveSession,
   executeRequest,
   redactExecutionResult,
@@ -222,14 +223,55 @@ export async function testCommand(
     }
   }
 
-  // 4b. Preflight connectivity check (skipped during --dry-run)
+  // 5. Scan project to produce ApiModel
+  let model;
+  try {
+    model = await scanProjectWithAdapter(resolvedTarget);
+  } catch (err) {
+    console.error(`Error scanning target: ${(err as Error).message}`);
+    return 2;
+  }
+
+  // 5a. Auto-start the target server when nothing is listening (0 network requests during --dry-run)
+  let managedServer: ManagedServer | undefined;
   if (!options.dryRun) {
+    try {
+      managedServer = await ensureServerRunning({
+        projectRoot: resolvedTarget,
+        baseUrl: config.baseUrl,
+        framework: model.project?.framework,
+        autoStart: config.server?.autoStart,
+        command: config.server?.command,
+        cwd: config.server?.cwd,
+        env: config.server?.env,
+        readyPath: config.server?.readyPath,
+        timeoutMs: config.server?.timeoutMs,
+      });
+    } catch (err) {
+      console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
+      console.error(`Details: ${(err as Error).message}`);
+      console.error(
+        'Likely causes: The backend server is not running, listening on a different port, or blocked by local firewall.',
+      );
+      console.error('Hint: Start your server, verify the port, then rerun "mantis test".\n');
+      return 2;
+    }
+    if (managedServer.started) {
+      const message = `Started target server (${managedServer.command ?? 'auto-detected'}) at ${config.baseUrl}`;
+      if (options.json) {
+        console.error(message);
+      } else {
+        console.log(message);
+      }
+    }
+
     const preflight = await preflightCheck(
       config.baseUrl,
       config.limits?.timeoutMs ? Math.min(1500, config.limits.timeoutMs) : 1500,
       { allowRemote: config.allowRemote },
     );
     if (!preflight.ok) {
+      await managedServer.stop();
       console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
       console.error(`Details: ${preflight.error}`);
       console.error(
@@ -240,19 +282,17 @@ export async function testCommand(
     }
   }
 
-  // 5. Scan project to produce ApiModel
-  let model;
-  try {
-    model = await scanProjectWithAdapter(resolvedTarget);
-  } catch (err) {
-    console.error(`Error scanning target: ${(err as Error).message}`);
-    return 2;
-  }
-
   // 5b. Regression Pins Replay Mode (--pins)
   if (options.pins) {
-    const pins = await loadAllPins(resolvedTarget);
+    let pins: RegressionPin[];
+    try {
+      pins = await loadAllPins(resolvedTarget);
+    } catch (err) {
+      await managedServer?.stop();
+      throw err;
+    }
     if (pins.length === 0) {
+      await managedServer?.stop();
       console.log('No regression pins found in .mantis/pins/.\nRun "mantis pin <finding-id>" to pin a finding.');
       return 0;
     }
@@ -299,64 +339,68 @@ export async function testCommand(
     const pinResults: PinReplayResult[] = [];
     const recordedRequests: ExecutionResult[] = [];
 
-    for (const pin of pins) {
-      const matchedEndpoint = findMatchingEndpoint(pin, model);
-      if (!matchedEndpoint) {
-        pinResults.push(evaluatePinReplay(pin, model));
-        continue;
-      }
+    try {
+      for (const pin of pins) {
+        const matchedEndpoint = findMatchingEndpoint(pin, model);
+        if (!matchedEndpoint) {
+          pinResults.push(evaluatePinReplay(pin, model));
+          continue;
+        }
 
-      const safety = checkPinSafety(matchedEndpoint, { allowWrite, allowDestructive });
-      if (!safety.allowed) {
-        pinResults.push(evaluatePinReplay(pin, model, undefined, { allowWrite, allowDestructive }));
-        continue;
-      }
+        const safety = checkPinSafety(matchedEndpoint, { allowWrite, allowDestructive });
+        if (!safety.allowed) {
+          pinResults.push(evaluatePinReplay(pin, model, undefined, { allowWrite, allowDestructive }));
+          continue;
+        }
 
-      // Replay HTTP request
-      const normalizedPath = pin.request.path.startsWith('/') ? pin.request.path : `/${pin.request.path}`;
-      const urlObj = new URL(`${config.baseUrl.replace(/\/$/, '')}${normalizedPath}`);
-      if (pin.request.query) {
-        for (const [k, v] of Object.entries(pin.request.query)) {
-          if (v !== undefined && v !== null) {
-            urlObj.searchParams.set(k, String(v));
+        // Replay HTTP request
+        const normalizedPath = pin.request.path.startsWith('/') ? pin.request.path : `/${pin.request.path}`;
+        const urlObj = new URL(`${config.baseUrl.replace(/\/$/, '')}${normalizedPath}`);
+        if (pin.request.query) {
+          for (const [k, v] of Object.entries(pin.request.query)) {
+            if (v !== undefined && v !== null) {
+              urlObj.searchParams.set(k, String(v));
+            }
           }
         }
+        const url = urlObj.toString();
+        const planBody =
+          typeof pin.request.body === 'string'
+            ? pin.request.body
+            : pin.request.body !== undefined && pin.request.body !== null
+              ? JSON.stringify(pin.request.body)
+              : undefined;
+
+        const plan: RequestPlan = {
+          endpointId: pin.endpointId,
+          method: pin.request.method,
+          url,
+          headers: pin.request.headers,
+          body: planBody,
+          effect: matchedEndpoint.effect,
+        };
+
+        const rawResult = await executeRequest({
+          plan,
+          limits: config.limits,
+          followRedirects: config.followRedirects,
+          allowRemote: config.allowRemote,
+        });
+
+        const redacted = redactExecutionResult(rawResult, config.auth?.value, config.auth?.header);
+        recordedRequests.push(redacted);
+
+        const replayResult = evaluatePinReplay(pin, model, redacted, { allowWrite, allowDestructive });
+        pinResults.push(replayResult);
+
+        // If state is fixed and wasn't previously fixed, update pin file
+        if (replayResult.state === 'fixed' && pin.lastKnownState !== 'fixed') {
+          pin.lastKnownState = 'fixed';
+          await savePin(resolvedTarget, pin);
+        }
       }
-      const url = urlObj.toString();
-      const planBody =
-        typeof pin.request.body === 'string'
-          ? pin.request.body
-          : pin.request.body !== undefined && pin.request.body !== null
-            ? JSON.stringify(pin.request.body)
-            : undefined;
-
-      const plan: RequestPlan = {
-        endpointId: pin.endpointId,
-        method: pin.request.method,
-        url,
-        headers: pin.request.headers,
-        body: planBody,
-        effect: matchedEndpoint.effect,
-      };
-
-      const rawResult = await executeRequest({
-        plan,
-        limits: config.limits,
-        followRedirects: config.followRedirects,
-        allowRemote: config.allowRemote,
-      });
-
-      const redacted = redactExecutionResult(rawResult, config.auth?.value, config.auth?.header);
-      recordedRequests.push(redacted);
-
-      const replayResult = evaluatePinReplay(pin, model, redacted, { allowWrite, allowDestructive });
-      pinResults.push(replayResult);
-
-      // If state is fixed and wasn't previously fixed, update pin file
-      if (replayResult.state === 'fixed' && pin.lastKnownState !== 'fixed') {
-        pin.lastKnownState = 'fixed';
-        await savePin(resolvedTarget, pin);
-      }
+    } finally {
+      await managedServer?.stop();
     }
 
     // Save session
@@ -468,20 +512,12 @@ export async function testCommand(
   // 8. Live Execution
   const runner = createTestRunner(config);
   const minConfidence = options.minConfidence ?? 'medium';
-  const managedServer = await ensureServerRunning({
-    projectRoot: resolvedTarget,
-    baseUrl: config.baseUrl,
-    framework: model.project?.framework,
-  });
-  if (managedServer.started) {
-    console.log(`Started target server (${managedServer.command ?? 'auto-detected'}) at ${config.baseUrl}`);
-  }
 
   let report: Report;
   try {
     report = await runTests({ model, config, runner, minConfidence });
   } finally {
-    await managedServer.stop();
+    await managedServer?.stop();
   }
 
   // 9. Load baseline and filter findings (unless --no-baseline is specified)
