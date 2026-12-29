@@ -1,4 +1,4 @@
-name: Release (Dry Run)
+name: Release
 
 on:
   workflow_dispatch:
@@ -61,10 +61,19 @@ jobs:
       - name: Run packaging smoke test
         run: pnpm pack:smoke
 
-      - name: Validate tarball publishing (dry run)
-        run: |
-          echo "Executing npm publish dry-run with provenance verification..."
-          cd packages/cli
-          npm publish --dry-run --provenance --access public --tag ${{ inputs.tag }}
+      - name: Publish or validate package
         env:
+          RELEASE_TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^[a-zA-Z][a-zA-Z0-9._-]*$ ]]; then
+            echo "Invalid npm dist-tag"
+            exit 1
+          fi
+          cd packages/cli
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --dry-run --provenance --access public --tag "$RELEASE_TAG"
+          else
+            npm publish --provenance --access public --tag "$RELEASE_TAG"
+          fi

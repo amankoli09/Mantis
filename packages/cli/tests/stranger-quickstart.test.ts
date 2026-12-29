@@ -5,8 +5,8 @@
  * work end-to-end. The test:
  *
  *  1. Reads the README and extracts every command from the stranger quick-start
- *     bash block (the one that starts with `npx mantis`).
- *  2. Maps `npx mantis <args>` → `node <distBin> <args>` so the built binary
+ *     bash block (the one that starts with `npx --no-install mantis`).
+ *  2. Maps `npx --no-install mantis <args>` → `node <distBin> <args>` so the built binary
  *     is exercised without requiring a published package.
  *  3. Runs each command in sequence inside a temp directory that:
  *       - lives outside the Mantis repo (no workspace leak)
@@ -16,7 +16,7 @@
  * If a README command changes or breaks, this test breaks.
  *
  * NOTE: the `npm install /path/to/mantis-<version>.tgz` line in the README is
- * intentionally skipped here — the test maps `npx mantis` to the built binary
+ * intentionally skipped here — the test maps `npx --no-install mantis` to the built binary
  * directly so no npm install is needed. The `--dry-run` command also skips
  * `mantis test .` (the live-test command) because no Express server is running.
  */
@@ -81,17 +81,17 @@ function extractStrangerCommands(readmeContent: string): string[] {
 /**
  * Maps a README command string to an actual executable + args array.
  * - `npm install ...` → skip (we use the built binary directly)
- * - `npx mantis <args>` → [node, distBin, ...args]
+ * - `npx --no-install mantis <args>` → [node, distBin, ...args]
  * Returns null for lines that should be skipped.
  */
 function mapCommand(
   cmd: string,
 ): { executable: string; args: string[]; skipReason?: string } | null {
   if (cmd.startsWith('npm install')) {
-    return null; // skip: we map npx mantis to the built binary instead
+    return null; // skip: we map npx --no-install mantis to the built binary instead
   }
-  if (cmd.startsWith('npx mantis ')) {
-    const rest = cmd.slice('npx mantis '.length).trim();
+  if (cmd.startsWith('npx --no-install mantis ')) {
+    const rest = cmd.slice('npx --no-install mantis '.length).trim();
     return { executable: process.execPath, args: [distBin, ...rest.split(/\s+/)] };
   }
   throw new Error(
@@ -109,7 +109,7 @@ let tempDir: string;
 beforeAll(() => {
   // Ensure the CLI is built
   if (!fs.existsSync(distBin)) {
-    const result = spawnSync('pnpm', ['--filter', 'mantis', 'build'], {
+    const result = spawnSync('pnpm', ['--filter', '@amankoli09/mantis', 'build'], {
       cwd: repoRoot,
       encoding: 'utf8',
       stdio: 'pipe',
@@ -142,14 +142,14 @@ describe('README stranger quick-start commands', () => {
   const readmeContent = fs.readFileSync(readmePath, 'utf-8');
   const rawCommands = extractStrangerCommands(readmeContent);
 
-  it('README stranger quick-start section exists and contains npx mantis commands', () => {
+  it('README stranger quick-start section exists and contains npx --no-install mantis commands', () => {
     expect(rawCommands.length).toBeGreaterThan(0);
-    const npxCommands = rawCommands.filter((c) => c.startsWith('npx mantis'));
+    const npxCommands = rawCommands.filter((c) => c.startsWith('npx --no-install mantis'));
     expect(npxCommands.length).toBeGreaterThan(0);
   });
 
   it('mantis init creates mantis.config.json in the stranger temp dir', () => {
-    const initCmd = rawCommands.find((c) => c.startsWith('npx mantis init'));
+    const initCmd = rawCommands.find((c) => c.startsWith('npx --no-install mantis init'));
     expect(initCmd).toBeDefined();
     const mapped = mapCommand(initCmd!);
     expect(mapped).not.toBeNull();
@@ -171,7 +171,7 @@ describe('README stranger quick-start commands', () => {
   });
 
   it('mantis scan . discovers endpoints in the stranger temp dir', () => {
-    const scanCmd = rawCommands.find((c) => c.startsWith('npx mantis scan'));
+    const scanCmd = rawCommands.find((c) => c.startsWith('npx --no-install mantis scan'));
     expect(scanCmd).toBeDefined();
     const mapped = mapCommand(scanCmd!);
     expect(mapped).not.toBeNull();
@@ -190,7 +190,7 @@ describe('README stranger quick-start commands', () => {
 
   it('mantis test . --dry-run produces a test plan without sending HTTP requests', () => {
     const dryRunCmd = rawCommands.find(
-      (c) => c.startsWith('npx mantis test') && c.includes('--dry-run'),
+      (c) => c.startsWith('npx --no-install mantis test') && c.includes('--dry-run'),
     );
     expect(dryRunCmd).toBeDefined();
     const mapped = mapCommand(dryRunCmd!);

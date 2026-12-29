@@ -6,26 +6,26 @@ Mantis is an evidence-backed static API model extractor and safety-first runtime
 
 ---
 
-## ⚡ 3-Command Quick Start
+## Quick Start
 
-Get started with Mantis in three commands:
-
-```bash
-# 1. Initialize configuration with safe defaults
-pnpm mantis init
-
-# 2. Statically scan your Express backend
-pnpm mantis scan ./fixtures/simple
-
-# 3. Dry-run test plan (zero HTTP requests sent)
-pnpm mantis test ./fixtures/simple --dry-run --base-url http://127.0.0.1:3000
-```
-
-To run safe contract tests against your running service (read-only by default):
+Install the published alpha in your backend project after release:
 
 ```bash
-pnpm mantis test ./fixtures/simple --base-url http://127.0.0.1:3000
+npm install --save-dev @amankoli09/mantis@alpha
+npx --no-install mantis init
+npx --no-install mantis scan .
+npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
+
+Before publication, install the maintainer-provided `amankoli09-mantis-0.2.0-alpha.0.tgz` with `npm install --save-dev /path/to/file.tgz`.
+
+For a live test against a local development service with disposable data:
+
+```bash
+npx --no-install mantis test . --base-url http://127.0.0.1:3000
+```
+
+A route classified as read-only can still have side effects that static analysis cannot detect. Review the dry-run plan first.
 
 ---
 
@@ -53,7 +53,7 @@ To preserve trust, Mantis clearly defines its current architectural boundaries (
 
 - **Dynamic Route Array Loops**: Applications that mount routes by iterating runtime arrays (e.g. `routes.forEach(r => router.use(r.path, r.route))`) cannot resolve subrouter prefixes statically without executing JavaScript. Such routes are extracted with root paths and tagged `confidence: "uncertain"` (`MT-R002` / `MT-R004`).
 - **Dynamic Filesystem Barrel Exports**: Patterns using `fs.readdirSync()` to dynamically `require()` all route files at startup cannot be resolved statically.
-- **Supported frameworks**: Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, and Flask adapters are available through the static scan and export/audit commands.
+- **Supported frameworks**: Express, Fastify, Hono, Koa, NestJS, Next.js, FastAPI, Flask, Django, Spring, and Go adapters are available through the static scan and export/audit commands.
 - **Arbitrary Relational Database Fixtures**: Mantis generates baseline and boundary payloads from AST inspection and schemas, but does not inspect live database tables or synthesize relational foreign keys.
 - **Unattended Destructive Operations**: `DELETE` and destructive mutation tests are disabled by default and require explicit configuration plus `--allow-destructive` / `--yes` CLI authorization.
 

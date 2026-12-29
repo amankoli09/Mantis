@@ -53,12 +53,14 @@ export async function promptBundleConfirmation(
 
   const rl = rlInterface ?? readline.createInterface({ input: process.stdin, output: process.stdout });
   return new Promise((resolve) => {
+    // EOF or a closed input stream must cancel the write.
+    rl.once('close', () => resolve(false));
     rl.question(
       `Confirm writing debug bundle files to:\n  - ${targetJsonFile}\n  - ${targetMdFile}\n(yes/no): `,
       (answer) => {
-        rl.close();
         const trimmed = answer.trim().toLowerCase();
         resolve(trimmed === 'yes' || trimmed === 'y');
+        rl.close();
       }
     );
   });

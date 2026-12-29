@@ -12,7 +12,7 @@ const capabilities = [
     color: 'peach',
     description:
       'Turn your source into an API map. Discover routes, parameters, schemas, and middleware, with file and line evidence for every endpoint.',
-    command: 'npx mantis scan .',
+    command: 'npx --no-install mantis scan .',
     link: '/docs/how-scanning-works.html',
   },
   {
@@ -20,7 +20,7 @@ const capabilities = [
     color: 'mint',
     description:
       'Explore missing fields, incorrect types, and boundary values. Preview the plan first, then test your running backend with read-only effects by default.',
-    command: 'npx mantis test . --dry-run',
+    command: 'npx --no-install mantis test . --dry-run',
     link: '/docs/safety-model.html',
   },
   {
@@ -28,7 +28,7 @@ const capabilities = [
     color: 'violet',
     description:
       'Follow authentication evidence through your middleware. Find endpoints that deserve a closer look before your next release.',
-    command: 'npx mantis audit .',
+    command: 'npx --no-install mantis audit .',
     link: '/docs/cli-reference.html',
   },
   {
@@ -36,7 +36,7 @@ const capabilities = [
     color: 'rose',
     description:
       'Keep the findings that matter. Record sessions, replay regression pins, compare API changes, and share clear reports with your team.',
-    command: 'npx mantis report --html',
+    command: 'npx --no-install mantis report --html',
     link: '/docs/findings-and-rules.html',
   },
 ];

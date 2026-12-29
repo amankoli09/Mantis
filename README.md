@@ -11,27 +11,29 @@ Mantis is an evidence-backed static API model extractor and safety-first runtime
 
 ## ⚡ Quick Start (for your own Express project)
 
-> **Note:** Mantis is not yet published to npm. Install it from a local pack tarball or a
-> GitHub release asset while it is in alpha.
+> **Note:** The intended public package is `@amankoli09/mantis`. Until the alpha is published,
+> install the tarball supplied by the maintainer. The CLI binary remains `mantis`.
 
 ```bash
 # 1. Install from a local tarball (replace <version> with the release you downloaded)
-npm install /path/to/mantis-<version>.tgz
+npm install --save-dev /path/to/amankoli09-mantis-<version>.tgz
 
 # 2. Initialize a starter configuration in your project root
-npx mantis init
+npx --no-install mantis init
 
 # 3. Statically scan your Express source tree
-npx mantis scan .
+npx --no-install mantis scan .
 
 # 4. Dry-run the test plan — zero HTTP requests sent, shows what would be tested
-npx mantis test . --dry-run --base-url http://127.0.0.1:3000
+npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
+
+After publication, install with `npm install --save-dev @amankoli09/mantis@alpha`.
 
 To run safe, read-only contract tests against your running service:
 
 ```bash
-npx mantis test . --base-url http://127.0.0.1:3000
+npx --no-install mantis test . --base-url http://127.0.0.1:3000
 ```
 
 > **`$schema` note:** `mantis init` writes a `$schema` key pointing to

@@ -1,9 +1,20 @@
 {
   "modelVersion": "1.2.0",
-  "project": { "name": "nestjs-malformed-fixture", "framework": "nestjs", "language": "typescript", "root": "<fixture>" },
+  "project": {
+    "name": "nestjs-malformed-fixture",
+    "framework": "nestjs",
+    "language": "typescript",
+    "root": "<fixture>"
+  },
   "endpoints": [],
   "diagnostics": [
-    { "code": "MT-R003", "severity": "info", "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes", "file": "<fixture>" },
-    { "code": "MT-P001", "severity": "error", "message": "Failed to parse file \"<fixture>/app.ts\": Unexpected keyword 'return'. (6:10)", "file": "<fixture>/app.ts", "line": 6, "column": 10 }
+    {
+      "code": "MT-P001",
+      "severity": "error",
+      "message": "Failed to parse file \"<fixture>/app.ts\": Unexpected keyword 'return'. (6:10)",
+      "file": "<fixture>/app.ts",
+      "line": 6,
+      "column": 10
+    }
   ]
 }

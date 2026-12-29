@@ -1,5 +1,5 @@
 {
-  "name": "mantis",
+  "name": "@amankoli09/mantis",
   "version": "0.2.0-alpha.0",
   "description": "Safe, static-first API contract testing and vulnerability scanner for supported API frameworks",
   "license": "MIT",

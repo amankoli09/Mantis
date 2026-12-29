@@ -263,6 +263,10 @@ describe('CLI bundle command (mantis bundle)', () => {
 
   it('renders the complete Markdown and complete JSON contents in interactive preview', async () => {
     const { promptBundleConfirmation } = await import('../src/commands/bundle.js');
+    const { PassThrough } = await import('node:stream');
+    const { createInterface } = await import('node:readline');
+    const input = new PassThrough();
+    const rl = createInterface({ input, output: new PassThrough() });
 
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const fullMarkdown = '# Full Markdown Preview\n- item 1\n- item 2';
@@ -273,11 +277,12 @@ describe('CLI bundle command (mantis bundle)', () => {
       fullMarkdown,
       fullJson,
       '/path/to/bundle.json',
-      '/path/to/bundle.md'
+      '/path/to/bundle.md',
+      rl
     );
 
     // Send 'no' and end stdin
-    process.stdin.emit('data', Buffer.from('no\n'));
+    input.write('no\n');
 
     const confirmed = await promptPromise;
     expect(confirmed).toBe(false);
@@ -288,6 +293,17 @@ describe('CLI bundle command (mantis bundle)', () => {
     expect(loggedCalls).toContain(fullJson);
 
     consoleSpy.mockRestore();
+  });
+
+  it('cancels confirmation when input closes', async () => {
+    const { promptBundleConfirmation } = await import('../src/commands/bundle.js');
+    const { PassThrough } = await import('node:stream');
+    const { createInterface } = await import('node:readline');
+    const input = new PassThrough();
+    const rl = createInterface({ input, output: new PassThrough() });
+    const confirmation = promptBundleConfirmation('markdown', '{}', 'a.json', 'a.md', rl);
+    input.end();
+    expect(await confirmation).toBe(false);
   });
 
   it('writes nothing when interactive user cancels confirmation', async () => {
@@ -311,13 +327,14 @@ describe('CLI bundle command (mantis bundle)', () => {
         rlInterface: rl,
       });
 
-      // Write 'no' to the simulated interactive input once prompt question is registered
-      const writeTimer = setTimeout(() => {
-        inStream.write('no\n');
-      }, 50);
+      // Respond only after the question is registered, regardless of scan time.
+      const question = rl.question.bind(rl);
+      rl.question = ((...args: Parameters<typeof rl.question>) => {
+        question(...args);
+        queueMicrotask(() => inStream.write('no\n'));
+      }) as typeof rl.question;
 
       const exitCode = await commandPromise;
-      clearTimeout(writeTimer);
       expect(exitCode).toBe(0);
 
       // Verify neither file exists

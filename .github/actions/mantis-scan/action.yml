@@ -1,46 +1,51 @@
 name: 'Mantis API Scanner'
-description: 'Statically scan Express API routes, extract ApiModel, and export OpenAPI 3.0 specification'
+description: 'Statically scan supported API routes and optionally export OpenAPI'
 author: 'Mantis Team'
 branding:
   icon: 'shield'
   color: 'blue'
-
 inputs:
   path:
-    description: 'Path to target Express backend repository/directory'
-    required: false
+    description: 'Path to target backend'
     default: '.'
   export-openapi:
-    description: 'Whether to export OpenAPI 3.0 specification JSON'
-    required: false
+    description: 'Export OpenAPI 3.0'
     default: 'false'
   openapi-out:
-    description: 'Output filepath for OpenAPI JSON specification'
-    required: false
+    description: 'OpenAPI output path'
     default: 'openapi.json'
   model-out:
-    description: 'Output filepath for Mantis ApiModel JSON'
-    required: false
+    description: 'API model output path'
     default: 'api-model.json'
   fail-on-diagnostics:
-    description: 'Exit with error if unresolvable routes (MT-R002/MT-R003) or warnings are found'
-    required: false
+    description: 'Fail on warning or error diagnostics'
     default: 'false'
-
+  version:
+    description: 'Exact published @amankoli09/mantis version'
+    default: '0.2.0-alpha.0'
 runs:
   using: 'composite'
   steps:
     - name: Run Mantis Scan
       shell: bash
+      env:
+        MANTIS_PATH: ${{ inputs.path }}
+        MANTIS_OPENAPI: ${{ inputs.export-openapi }}
+        MANTIS_OPENAPI_OUT: ${{ inputs.openapi-out }}
+        MANTIS_MODEL_OUT: ${{ inputs.model-out }}
+        MANTIS_FAIL: ${{ inputs.fail-on-diagnostics }}
+        MANTIS_VERSION: ${{ inputs.version }}
       run: |
-        ARGS=("${{ inputs.path }}")
-        
-        if [ -n "${{ inputs.model-out }}" ]; then
-          ARGS+=("--json" "--out" "${{ inputs.model-out }}")
+        set -euo pipefail
+        if [[ ! "$MANTIS_VERSION" =~ ^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+          echo "::error::version must be an exact semantic version"
+          exit 2
         fi
-
-        if [ "${{ inputs.export-openapi }}" = "true" ]; then
-          npx --yes @mantis/cli scan "${{ inputs.path }}" --openapi --out "${{ inputs.openapi-out }}"
+        MANTIS=(npx --yes --package "@amankoli09/mantis@$MANTIS_VERSION" -- mantis)
+        ARGS=("$MANTIS_PATH" --json)
+        if [ -n "$MANTIS_MODEL_OUT" ]; then ARGS+=(--out "$MANTIS_MODEL_OUT"); fi
+        if [ "$MANTIS_FAIL" = true ]; then ARGS+=(--fail-on warning); fi
+        "${MANTIS[@]}" scan "${ARGS[@]}"
+        if [ "$MANTIS_OPENAPI" = true ]; then
+          "${MANTIS[@]}" scan "$MANTIS_PATH" --openapi --out "$MANTIS_OPENAPI_OUT"
         fi
-
-        npx --yes @mantis/cli scan "${ARGS[@]}"

@@ -35,12 +35,6 @@
       "message": "Route path uses dynamic runtime expression: suffix",
       "line": 6,
       "column": 2
-    },
-    {
-      "code": "MT-R003",
-      "severity": "info",
-      "message": "Route path uses dynamic runtime expression: NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes",
-      "file": "<fixture>"
     }
   ]
 }

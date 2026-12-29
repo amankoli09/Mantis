@@ -75,7 +75,7 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
   const absolute = path.resolve(root); const displayRoot = path.relative(process.cwd(), absolute).split(path.sep).join('/') || '.';
   let name = path.basename(absolute);
   try { name = (JSON.parse(await readBoundedFile(path.join(absolute, 'package.json'), 'manifest', CONFIG_FILE_BYTES)) as { name?: string }).name || name; } catch { /* fallback */ }
-  const diagnostics: Diagnostic[] = [createDiagnostic('MT-R003', { rawExpression: 'NestJS dynamic decorators, module registration, global prefixes, guards, and middleware may hide routes' }, { file: displayRoot })];
+  const diagnostics: Diagnostic[] = [];
   const records: SourceRecord[] = [];
   for (const file of await files(absolute)) {
     const display = path.join(displayRoot, file).split(path.sep).join('/');
@@ -129,7 +129,19 @@ export async function scanNestjs(root: string): Promise<ApiModel> {
           if (property.key.name === 'controllers') registeredControllers.add(value.name);
           if (moduleName && property.key.name === 'controllers') moduleControllers.get(moduleName)?.add(value.name);
           if (moduleName && property.key.name === 'imports') moduleImports.get(moduleName)?.add(value.name);
-        } else if (value) diagnostics.push(createDiagnostic('MT-R003', { rawExpression: record.source.slice(value.start ?? 0, value.end ?? 0) }, { file: record.display, line: value.loc?.start.line ?? 1, column: value.loc?.start.column ?? 0 }));
+        } else if (value && property.key.name !== 'providers') {
+          // Configuration arguments can contain credentials. Report the call
+          // target without serializing its arguments.
+          const target = value.type === 'CallExpression' ? value.callee : undefined;
+          const expression = target?.type === 'MemberExpression' && !target.computed &&
+            target.object.type === 'Identifier' && target.property.type === 'Identifier'
+            ? `${target.object.name}.${target.property.name}(...)`
+            : target?.type === 'Identifier' ? `${target.name}(...)`
+            : record.source.slice(value.start ?? 0, value.end ?? 0);
+          diagnostics.push(createDiagnostic('MT-R003', { rawExpression: expression }, {
+            file: record.display, line: value.loc?.start.line ?? 1, column: value.loc?.start.column ?? 0,
+          }));
+        }
       }
     }
   }});

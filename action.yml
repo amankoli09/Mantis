@@ -35,9 +35,9 @@ inputs:
     required: false
     default: ''
   version:
-    description: 'Pinned version of Mantis CLI packages to run (defaults to pinned 0.1.0 or latest)'
+    description: 'Exact version of @amankoli09/mantis to run'
     required: false
-    default: '0.1.0'
+    default: '0.2.0-alpha.0'
   github-token:
     description: 'GitHub token for PR comment API calls (defaults to GITHUB_TOKEN)'
     required: false
@@ -65,25 +65,31 @@ runs:
       run: |
         set -e
 
-        # 1. Determine execution runner (npx package or local build in monorepo)
-        if command -v mantis >/dev/null 2>&1; then
-          MANTIS_BIN="mantis"
-        elif [ -f "$GITHUB_ACTION_PATH/packages/cli/dist/index.js" ]; then
-          MANTIS_BIN="node $GITHUB_ACTION_PATH/packages/cli/dist/index.js"
-        elif [ -f "./packages/cli/dist/index.js" ]; then
-          MANTIS_BIN="node ./packages/cli/dist/index.js"
+        # Prefer this action's own build when used inside the monorepo.
+        # Otherwise resolve the explicitly pinned public package.
+        if [ -f "$GITHUB_ACTION_PATH/packages/cli/dist/bin.js" ]; then
+          MANTIS_BIN=(node "$GITHUB_ACTION_PATH/packages/cli/dist/bin.js")
         else
-          MANTIS_BIN="npx --yes mantis@${MANTIS_VERSION}"
+          if [[ ! "$MANTIS_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::version must be an exact semantic version"
+            exit 2
+          fi
+          MANTIS_BIN=(npx --yes --package "@amankoli09/mantis@$MANTIS_VERSION" -- mantis)
         fi
 
         TEMP_DIR=$(mktemp -d)
+        trap 'rm -rf "$TEMP_DIR"' EXIT
         DIFF_JSON="$TEMP_DIR/diff.json"
         TEST_REPORT_JSON="$TEMP_DIR/test-report.json"
 
         # 2. Run runtime test if test-url is provided
         if [ -n "$MANTIS_TEST_URL" ]; then
           echo "::group::Running Mantis Runtime Contract Tests"
-          $MANTIS_BIN test "$MANTIS_PATH" --base-url "$MANTIS_TEST_URL" --json --out "$TEST_REPORT_JSON" || true
+          "${MANTIS_BIN[@]}" test "$MANTIS_PATH" --base-url "$MANTIS_TEST_URL" --json --out "$TEST_REPORT_JSON" || TEST_EXIT=$?
+          if [ ! -s "$TEST_REPORT_JSON" ]; then
+            echo "::error::Runtime test failed without producing a report"
+            exit 2
+          fi
           echo "::endgroup::"
         fi
 
@@ -96,8 +102,12 @@ runs:
 
         # We execute diff and capture its exit code
         DIFF_EXIT=0
-        $MANTIS_BIN diff "${DIFF_ARGS[@]}" || DIFF_EXIT=$?
+        "${MANTIS_BIN[@]}" diff "${DIFF_ARGS[@]}" || DIFF_EXIT=$?
         echo "::endgroup::"
+        if [ ! -s "$DIFF_JSON" ]; then
+          echo "::error::Mantis diff failed (exit $DIFF_EXIT) without producing a report"
+          exit 2
+        fi
 
         # 4. Invoke ci-report to format annotations, update PR comment, and populate GITHUB_STEP_SUMMARY
         echo "::group::Publishing Mantis PR Report"
@@ -130,7 +140,7 @@ runs:
           REPORT_ARGS+=("--root-prefix" "$MANTIS_PATH")
         fi
 
-        $MANTIS_BIN ci-report "${REPORT_ARGS[@]}"
+        "${MANTIS_BIN[@]}" ci-report "${REPORT_ARGS[@]}"
         echo "::endgroup::"
 
         # 5. Clean up temporary files
@@ -143,5 +153,5 @@ runs:
           if [ "$MANTIS_PATH" != "." ] && [ -n "$MANTIS_PATH" ]; then
             FAIL_ARGS+=("--root" "$MANTIS_PATH")
           fi
-          $MANTIS_BIN diff "${FAIL_ARGS[@]}"
+          "${MANTIS_BIN[@]}" diff "${FAIL_ARGS[@]}"
         fi

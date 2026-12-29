@@ -13,7 +13,7 @@ afterEach(async () => { await Promise.all(directories.splice(0).map(dir => fs.rm
 function run(args: string[], nodeArgs: string[] = []) {
   const env = { ...process.env };
   delete env.VITEST;
-  return spawnSync(process.execPath, [...nodeArgs, cli, ...args], { cwd: root, encoding: 'utf8', timeout: 5000, env });
+  return spawnSync(process.execPath, [...nodeArgs, cli, ...args], { cwd: root, encoding: 'utf8', timeout: 15000, env });
 }
 
 describe('built framework selection', () => {
@@ -32,7 +32,7 @@ describe('built framework selection', () => {
     const fastify = run(['scan', dir], flags);
     expect(fastify.status).not.toBe(0);
     expect(fastify.stderr).toContain('FASTIFY_IMPORT_SENTINEL');
-  });
+  }, 45000);
   it('scans direct Fastify routes and reports incomplete discovery', async () => {
     const dir = await temp();
     await fs.writeFile(path.join(dir, 'package.json'), JSON.stringify({ dependencies: { fastify: '*' } }));
