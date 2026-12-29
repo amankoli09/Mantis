@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-alpha.1
+
+- Publish under the `@mantis-dev/mantis` organization scope.
+- Use framework-neutral route analysis diagnostics.
+- Refresh the npm quick start and use a hosted README banner.
+- Correct the npm executable path.
+
+
 All notable changes to Mantis will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),

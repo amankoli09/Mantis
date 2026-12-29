@@ -16,7 +16,7 @@ console.log('[pack:smoke] Starting Mantis package smoke test & tarball verificat
 
 // 1. Build CLI package
 console.log('1. Building packages...');
-execSync('pnpm --filter @amankoli09/mantis build', {
+execSync('pnpm --filter @mantis-dev/mantis build', {
   cwd: repoRoot,
   stdio: 'inherit',
   env: { ...process.env, NO_COLOR: '1' },
@@ -180,7 +180,7 @@ module.exports = app;
   ]) {
     const fixtureDir = path.join(consumerDir, `fixture-${framework.toLowerCase()}`);
     fs.cpSync(path.join(repoRoot, fixture), fixtureDir, { recursive: true });
-    const output = execFileSync(process.execPath, [path.join(consumerDir, 'node_modules/@amankoli09/mantis/dist/bin.js'), 'scan', '.'], {
+    const output = execFileSync(process.execPath, [path.join(consumerDir, 'node_modules/@mantis-dev/mantis/dist/bin.js'), 'scan', '.'], {
       cwd: fixtureDir,
       encoding: 'utf-8',
       env: { ...process.env, NO_COLOR: '1' },

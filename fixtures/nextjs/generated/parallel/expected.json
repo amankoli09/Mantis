@@ -14,7 +14,7 @@
     {
       "code": "MT-R005",
       "severity": "warning",
-      "message": "Fastify route declaration uses unsupported feature: Next.js parallel or intercepting route segment @slot is not supported",
+      "message": "Route analysis limitation: Next.js parallel or intercepting route segment @slot is not supported",
       "file": "app/@slot/x/route.ts",
       "line": 1,
       "column": 0

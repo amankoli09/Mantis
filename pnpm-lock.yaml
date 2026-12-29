@@ -212,7 +212,7 @@ importers:
         specifier: ^26.1.0
         version: 26.1.0(supports-color@7.2.0)
       mantis:
-        specifier: workspace:@amankoli09/mantis@*
+        specifier: workspace:@mantis-dev/mantis@*
         version: link:packages/cli
       prettier:
         specifier: ^3.5.1

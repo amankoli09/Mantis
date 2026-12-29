@@ -1,6 +1,6 @@
 {
-  "name": "@amankoli09/mantis",
-  "version": "0.2.0-alpha.0",
+  "name": "@mantis-dev/mantis",
+  "version": "0.2.0-alpha.1",
   "description": "Safe, static-first API contract testing and vulnerability scanner for supported API frameworks",
   "license": "MIT",
   "repository": {
@@ -27,7 +27,7 @@
   "type": "module",
   "sideEffects": false,
   "bin": {
-    "mantis": "./dist/bin.js"
+    "mantis": "dist/bin.js"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

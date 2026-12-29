@@ -1,46 +1,34 @@
-<img width="1672" height="941" alt="Banner2" src="https://github.com/user-attachments/assets/18dd3566-2ff4-4574-aeff-231cc53d40c8" />
+![Mantis — API discovery and safe contract testing](assets/mantis-banner.svg)
 
 # Mantis
 
-[![CI](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml/badge.svg)](https://github.com/amankoli1206/Mantis/actions/workflows/ci.yml)
+[![CI](https://github.com/amankoli09/Mantis/actions/workflows/ci.yml/badge.svg)](https://github.com/amankoli09/Mantis/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 Mantis is an evidence-backed static API model extractor and safety-first runtime contract test engine for Node.js + Express backend codebases. It reconstructs a comprehensive, deterministic API model directly from your source code AST without executing application code, plans safe boundary and type mutation tests, and tests your running service—linking every runtime crash, stack trace leak, or broken authorization check back to the exact source file and line.
 
 ---
 
-## ⚡ Quick Start (for your own Express project)
+## Quick start
 
-> **Note:** The intended public package is `@amankoli09/mantis`. Until the alpha is published,
-> install the tarball supplied by the maintainer. The CLI binary remains `mantis`.
+Requires Node.js 20 or newer. Install in your backend project.
 
 ```bash
-# 1. Install from a local tarball (replace <version> with the release you downloaded)
-npm install --save-dev /path/to/amankoli09-mantis-<version>.tgz
-
-# 2. Initialize a starter configuration in your project root
+npm install --save-dev @mantis-dev/mantis@alpha
 npx --no-install mantis init
-
-# 3. Statically scan your Express source tree
 npx --no-install mantis scan .
-
-# 4. Dry-run the test plan — zero HTTP requests sent, shows what would be tested
 npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
 
-After publication, install with `npm install --save-dev @amankoli09/mantis@alpha`.
-
-To run safe, read-only contract tests against your running service:
+Mantis discovers routes by reading source files. To plan tests against a local development service, initialize a configuration and preview the plan.
 
 ```bash
-npx --no-install mantis test . --base-url http://127.0.0.1:3000
+npx --no-install mantis ui .
 ```
 
-> **`$schema` note:** `mantis init` writes a `$schema` key pointing to
-> `https://raw.githubusercontent.com/amankoli09/Mantis/main/packages/runner/config.schema.json`.
-> That file is generated from the Zod schema (via `pnpm --filter @mantis/runner gen:schema`) and
-> committed to the repo. It exists only in the repository — it is not bundled inside the
-> `mantis` npm package. The raw GitHub URL works **only while the repository is public**.
+Review the plan before running live tests. Even a GET endpoint can have side effects. See [the safety guide](docs/safety.md).
+
+**Already using `@amankoli09/mantis`?** That package remains available. The new organization scope is a separate package. Update your dependency when ready.
 
 ---
 

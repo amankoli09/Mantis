@@ -96,10 +96,10 @@ export const DIAGNOSTICS_REGISTRY = {
   'MT-R005': {
     code: 'MT-R005',
     defaultSeverity: 'warning',
-    title: 'Unsupported Fastify Route Declaration',
-    description: 'A Fastify route declaration cannot be fully represented or resolved statically.',
+    title: 'Route Analysis Limitation',
+    description: 'A route declaration cannot be fully represented or resolved statically.',
     template: (params: { feature: string }) =>
-      `Fastify route declaration uses unsupported feature: ${params.feature}`,
+      `Route analysis limitation: ${params.feature}`,
   },
   'MT-I001': {
     code: 'MT-I001',

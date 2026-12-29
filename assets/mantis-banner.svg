@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="480" viewBox="0 0 1440 480" role="img" aria-labelledby="title desc">
+  <title id="title">Mantis</title>
+  <desc id="desc">Mantis API discovery and safe contract testing</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="0"><stop stop-color="#ffe0a0"/><stop offset=".48" stop-color="#d5bfff"/><stop offset="1" stop-color="#70caff"/></linearGradient>
+    <linearGradient id="fade" x2="0" y2="1"><stop stop-color="#f8fafc" stop-opacity="0"/><stop offset="1" stop-color="#f8fafc" stop-opacity=".75"/></linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h1440v480H0z"/>
+  <g fill="#fff" opacity=".32">
+    <path d="M0 0h220v130L0 50z"/><path d="M270 0h260v224L270 130z"/>
+    <path d="M580 0h250v176L580 84z"/><path d="M875 0h245v245l-245-90z"/>
+    <path d="M1170 0h270v185l-270-98z"/>
+  </g>
+  <path fill="url(#fade)" d="M0 0h1440v480H0z"/>
+  <g fill="#17252a" font-family="Arial, Helvetica, sans-serif">
+    <text x="72" y="100" font-size="25" letter-spacing="5" font-weight="700">MANTIS / OPEN SOURCE</text>
+    <text x="68" y="240" font-size="92" font-weight="700" letter-spacing="-5">Know your API.</text>
+    <text x="68" y="333" font-size="72" letter-spacing="-3">Test with evidence.</text>
+    <text x="74" y="410" font-size="25">Static route discovery · Safe contract testing · Source-level findings</text>
+  </g>
+</svg>

@@ -21,8 +21,8 @@ inputs:
     description: 'Fail on warning or error diagnostics'
     default: 'false'
   version:
-    description: 'Exact published @amankoli09/mantis version'
-    default: '0.2.0-alpha.0'
+    description: 'Exact published @mantis-dev/mantis version'
+    default: '0.2.0-alpha.1'
 runs:
   using: 'composite'
   steps:
@@ -41,7 +41,7 @@ runs:
           echo "::error::version must be an exact semantic version"
           exit 2
         fi
-        MANTIS=(npx --yes --package "@amankoli09/mantis@$MANTIS_VERSION" -- mantis)
+        MANTIS=(npx --yes --package "@mantis-dev/mantis@$MANTIS_VERSION" -- mantis)
         ARGS=("$MANTIS_PATH" --json)
         if [ -n "$MANTIS_MODEL_OUT" ]; then ARGS+=(--out "$MANTIS_MODEL_OUT"); fi
         if [ "$MANTIS_FAIL" = true ]; then ARGS+=(--fail-on warning); fi

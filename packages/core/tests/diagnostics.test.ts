@@ -30,6 +30,13 @@ describe('Diagnostics Registry & Factory', () => {
     ]);
   });
 
+  it('describes route analysis limitations without assuming a framework', () => {
+    const diag = createDiagnostic('MT-R005', { feature: 'duplicate route GET /users' });
+    expect(diag.message).toBe('Route analysis limitation: duplicate route GET /users');
+    expect(diag.severity).toBe('warning');
+    expect(DIAGNOSTICS_REGISTRY['MT-R005'].title).toBe('Route Analysis Limitation');
+  });
+
   it('creates MT-P001 parse error diagnostic with default severity', () => {
     const diag = createDiagnostic('MT-P001', {
       file: 'server.js',

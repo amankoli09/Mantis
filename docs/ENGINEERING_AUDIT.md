@@ -2,7 +2,7 @@
 
 ## Launch verification update
 
-The scoped package is now `@amankoli09/mantis`, with the `mantis` executable. The release workflow, action package resolution, quick start and flaky interactive test were corrected. The semver advisory was patched.
+The scoped package is now `@mantis-dev/mantis`, with the `mantis` executable. The release workflow, action package resolution, quick start and flaky interactive test were corrected. The semver advisory was patched.
 
 Local verification passed: full build, lint, typecheck, 1,434 tests across 144 files, documentation, branding, secret checks, startup budget, production dependency audit and isolated package smoke tests across all 11 frameworks. The smoke test also passed publint and Are the Types Wrong.
 

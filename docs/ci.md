@@ -267,7 +267,7 @@ jobs:
 
       - name: Run Mantis Scan with SARIF Export
         run: |
-          npx --yes --package @amankoli09/mantis@alpha -- mantis scan . --sarif mantis.sarif
+          npx --yes --package @mantis-dev/mantis@alpha -- mantis scan . --sarif mantis.sarif
 
       - name: Upload SARIF to GitHub Code Scanning
         if: always()
@@ -289,7 +289,7 @@ mantis_test:
   stage: test
   image: node:22
   before_script:
-    - npm install -g @amankoli09/mantis@alpha
+    - npm install -g @mantis-dev/mantis@alpha
   script:
     - npm run start &
     - sleep 3

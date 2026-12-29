@@ -35,9 +35,9 @@ inputs:
     required: false
     default: ''
   version:
-    description: 'Exact version of @amankoli09/mantis to run'
+    description: 'Exact version of @mantis-dev/mantis to run'
     required: false
-    default: '0.2.0-alpha.0'
+    default: '0.2.0-alpha.1'
   github-token:
     description: 'GitHub token for PR comment API calls (defaults to GITHUB_TOKEN)'
     required: false
@@ -74,7 +74,7 @@ runs:
             echo "::error::version must be an exact semantic version"
             exit 2
           fi
-          MANTIS_BIN=(npx --yes --package "@amankoli09/mantis@$MANTIS_VERSION" -- mantis)
+          MANTIS_BIN=(npx --yes --package "@mantis-dev/mantis@$MANTIS_VERSION" -- mantis)
         fi
 
         TEMP_DIR=$(mktemp -d)

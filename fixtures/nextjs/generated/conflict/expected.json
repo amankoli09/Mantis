@@ -35,7 +35,7 @@
     {
       "code": "MT-R005",
       "severity": "warning",
-      "message": "Fastify route declaration uses unsupported feature: page.tsx and route.ts conflict at the same route segment",
+      "message": "Route analysis limitation: page.tsx and route.ts conflict at the same route segment",
       "file": "app/conflict/route.ts",
       "line": 1,
       "column": 0

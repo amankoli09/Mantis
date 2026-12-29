@@ -40,7 +40,7 @@ const readmePath = path.resolve(repoRoot, 'README.md');
 // ---------------------------------------------------------------------------
 
 /** Section heading that introduces the stranger quick-start block. */
-const STRANGER_SECTION_HEADING = '## ⚡ Quick Start (for your own Express project)';
+const STRANGER_SECTION_HEADING = '## Quick start';
 
 /**
  * Extracts the shell commands from the first ```bash block inside the
@@ -109,7 +109,7 @@ let tempDir: string;
 beforeAll(() => {
   // Ensure the CLI is built
   if (!fs.existsSync(distBin)) {
-    const result = spawnSync('pnpm', ['--filter', '@amankoli09/mantis', 'build'], {
+    const result = spawnSync('pnpm', ['--filter', '@mantis-dev/mantis', 'build'], {
       cwd: repoRoot,
       encoding: 'utf8',
       stdio: 'pipe',

@@ -11,7 +11,7 @@
     {
       "code": "MT-R005",
       "severity": "warning",
-      "message": "Fastify route declaration uses unsupported feature: FastAPI application instance not found; standalone routers are not emitted",
+      "message": "Route analysis limitation: FastAPI application instance not found; standalone routers are not emitted",
       "file": "fixtures/fastapi/no-app"
     }
   ]
