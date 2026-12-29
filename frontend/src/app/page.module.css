@@ -140,7 +140,6 @@
   display: flex;
   align-items: center;
   gap: 35px;
-  border-bottom: 1px solid #aebfb333;
   padding-bottom: 48px;
 }
 .heroBottom p {
@@ -1233,7 +1232,6 @@
   gap: 40px;
   align-items: center;
   padding: 48px clamp(24px, 2.6vw, 76px);
-  border-top: 1px solid #20252620;
   border-bottom: 1px solid #20252620;
   background: linear-gradient(115deg, #fff0cf, #ede3ff 52%, #c9eeff);
   scroll-margin-top: 24px;
