@@ -1225,3 +1225,59 @@
     min-width: 17px;
   }
 }
+
+.install {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 40px;
+  align-items: center;
+  padding: 48px clamp(24px, 2.6vw, 76px);
+  border-top: 1px solid #20252620;
+  border-bottom: 1px solid #20252620;
+  background: linear-gradient(115deg, #fff0cf, #ede3ff 52%, #c9eeff);
+  scroll-margin-top: 24px;
+}
+.installEyebrow {
+  font-size: 11px;
+  letter-spacing: .12em;
+}
+.install h2 {
+  margin: 16px 0 12px;
+  font-size: clamp(28px, 2.5vw, 42px);
+  font-weight: 400;
+  letter-spacing: -.04em;
+}
+.install p, .installStatus {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.installCommand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #202526;
+  color: #fff;
+}
+.installCommand code {
+  flex: 1;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.installCommand button {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  background: #64dfc1;
+  color: #202526;
+  border: 0;
+  cursor: pointer;
+}
+.installStatus { display: block; margin-top: 10px; }
+.installLinks { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 16px; font-size: 14px; }
+@media (max-width: 800px) {
+  .install { grid-template-columns: 1fr; gap: 24px; }
+  .installCommand { padding: 16px; gap: 10px; }
+}

@@ -136,6 +136,7 @@ export default function HomePage() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [installCopied, setInstallCopied] = useState(false);
   const [menu, setMenu] = useState(false);
   const accordionTimeline = useRef<gsap.core.Timeline | null>(null);
   const accordionReady = useRef(false);
@@ -287,8 +288,8 @@ export default function HomePage() {
               Open source <span>↗</span>
             </a>
           </nav>
-          <a className={styles.darkButton} href="/docs/index.html">
-            Get started ↗
+          <a className={styles.darkButton} href="#install">
+            Get Mantis ↗
           </a>
         </header>
         <section className={styles.hero}>
@@ -321,6 +322,40 @@ export default function HomePage() {
                 <i /> ALPHA / OPEN SOURCE
               </span>
               <small>Static first. Safety always.</small>
+            </div>
+          </div>
+        </section>
+        <section id="install" className={styles.install} aria-labelledby="install-heading">
+          <div>
+            <span className={styles.installEyebrow}>AVAILABLE ON NPM · PUBLIC ALPHA</span>
+            <h2 id="install-heading">Bring Mantis to your backend.</h2>
+            <p>Install in your project directory. Requires Node.js 20 or newer.</p>
+          </div>
+          <div className={styles.installActions}>
+            <div className={styles.installCommand}>
+              <code>npm install --save-dev @mantis-dev/mantis@alpha</code>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText('npm install --save-dev @mantis-dev/mantis@alpha');
+                    setInstallCopied(true);
+                    window.setTimeout(() => setInstallCopied(false), 1800);
+                  } catch {
+                    setInstallCopied(false);
+                  }
+                }}
+                aria-label="Copy npm install command"
+              >
+                {installCopied ? 'Copied ✓' : 'Copy ↗'}
+              </button>
+            </div>
+            <span role="status" className={styles.installStatus}>
+              {installCopied ? 'Install command copied.' : 'Then run npx mantis scan . from your backend folder.'}
+            </span>
+            <div className={styles.installLinks}>
+              <a href="https://www.npmjs.com/package/@mantis-dev/mantis" target="_blank" rel="noreferrer">View package on npm ↗</a>
+              <a href="/docs/index.html">Read the quick start ↗</a>
             </div>
           </div>
         </section>
@@ -407,7 +442,7 @@ export default function HomePage() {
                         {copied ? 'Copied ✓' : 'Copy ↗'}
                       </button>
                     </div>
-                    <small>Preview command · npm release coming soon</small>
+                    <small>After installing Mantis · copy and run in your backend</small>
                   </div>
                   <a href={item.link} aria-label={`Read about ${item.title.toLowerCase()}`}>
                     ↗
@@ -553,12 +588,12 @@ export default function HomePage() {
           </h2>
         </div>
         <a
-          href="https://github.com/amankoli09/Mantis"
+          href="https://www.npmjs.com/package/@mantis-dev/mantis"
           className={styles.darkButton}
           target="_blank"
           rel="noreferrer"
         >
-          Build with Mantis ↗
+          Get Mantis on npm ↗
         </a>
       </section>
       <footer className={styles.footer}>
