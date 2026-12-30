@@ -51,6 +51,7 @@ export interface AppState {
   selectedRouteId?: string;
   selectedRouteIndex?: number;
   evidenceScroll: number;
+  detailTab: number;
   summaryIndex: number;
   sourceLines: Record<string, string>;
   screen: ScreenType;
@@ -82,6 +83,7 @@ export type TuiAction =
   | { type: 'CONFIG_SAVED' }
   | { type: 'SET_FILTER'; filter: string }
   | { type: 'FILTER_MODE'; active: boolean }
+  | { type: 'DETAIL_TAB'; delta: number }
   | { type: 'SCROLL_EVIDENCE'; delta: number }
   | { type: 'SOURCE_LOADED'; routeId: string; file: string; line: number; text: string }
   | { type: 'NAV_UP' }
@@ -99,7 +101,7 @@ export function createInitialState(width = 100, height = 28): AppState {
   return {
     baseUrl: '',
     markedRouteIds: [], run: { phase: 'idle', routeIds: [], results: {} },
-    filter: '', filtering: false, evidenceScroll: 0, summaryIndex: 0, sourceLines: {},
+    filter: '', filtering: false, evidenceScroll: 0, detailTab: 0, summaryIndex: 0, sourceLines: {},
     screen: 'home',
     width,
     height,
@@ -133,6 +135,7 @@ export function tuiReducer(state: AppState, action: TuiAction): AppState {
       return { ...state, filter: action.filter, selectedRouteId: routes[0]?.id, selectedRouteIndex: 0, evidenceScroll: 0 };
     }
     case 'FILTER_MODE': return { ...state, filtering: action.active };
+    case 'DETAIL_TAB': return { ...state, detailTab: ((state.detailTab ?? 0) + action.delta + 4) % 4, evidenceScroll: 0 };
     case 'SCROLL_EVIDENCE': return { ...state, evidenceScroll: Math.max(0, state.evidenceScroll + action.delta) };
     case 'SOURCE_LOADED': {
       const route = selectedRoute(state);

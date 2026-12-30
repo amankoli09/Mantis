@@ -13,6 +13,7 @@ import type { GeneratorPlugin, OraclePlugin, TestRunnerEngine } from '../plugins
 import { BUILTIN_GENERATORS } from '../generators/index.js';
 import { BUILTIN_ORACLES } from '../oracles/index.js';
 import { planTests } from '../planner/index.js';
+import { redactBinaryPayloads } from '../helpers/binary-redaction.js';
 import { runCrossAnalysis } from '../analysis/cross-analysis.js';
 
 export interface RunTestsOptions {
@@ -181,7 +182,7 @@ export async function runTests(options: RunTestsOptions): Promise<Report> {
       }
     : undefined;
 
-  return {
+  const report: Report = {
     reportVersion: '1.1.0',
     summary: {
       total,
@@ -198,4 +199,5 @@ export async function runTests(options: RunTestsOptions): Promise<Report> {
       ...(circuitBreaker ? { circuitBreaker } : {}),
     },
   };
+  return redactBinaryPayloads(report, testCases.map(test => test.request));
 }

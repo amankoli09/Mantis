@@ -162,6 +162,23 @@ Export scanned API map to Postman Collection v2.1, .http, or OpenAPI 3.0 specifi
 | `--out <file>` | Write exported artifact to designated file path | - |
 | `--title <title>` | Override collection/specification title | - |
 
+### `mantis import-routes <file>`
+
+Convert a runtime route inventory to an OpenAPI file
+
+#### Arguments
+
+| Argument | Description | Required |
+| :--- | :--- | :---: |
+| `file` | JSON route inventory | Yes |
+
+#### Options
+
+| Option | Description | Default |
+| :--- | :--- | :--- |
+| `--format <format>` | Inventory format, laravel or generic | - |
+| `--out <file>` | New OpenAPI output file | - |
+
 ### `mantis init`
 
 Generate starter mantis.config.json configuration
@@ -186,7 +203,9 @@ Open interactive terminal user interface (alias of ui)
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--adapter <name>` | Select a source adapter explicitly | - |
 | `--base-url <url>` | Override target API base URL | - |
+| `--spec <file>` | Explore a local OpenAPI document | - |
 
 ### `mantis pin [targetOrSubcommand] [extraArg]`
 
@@ -227,7 +246,7 @@ Re-render a recorded test session or report without network traffic
 | `--min-confidence <level>` | Minimum finding confidence to report (low, medium, high) | `"medium"` |
 | `--out <file>` | Write output to file | - |
 
-### `mantis scan <path>`
+### `mantis scan [path]`
 
 Statically scan a supported API codebase
 
@@ -235,18 +254,20 @@ Statically scan a supported API codebase
 
 | Argument | Description | Required |
 | :--- | :--- | :---: |
-| `path` | Path to backend application root directory | Yes |
+| `path` | Path to backend application root directory | No |
 
 #### Options
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--adapter <name>` | Select a source adapter explicitly | - |
 | `--baseline <file>` | Custom baseline file path (default: .mantis/baseline.json) | - |
 | `--json` | Output raw ApiModel JSON | - |
 | `--no-baseline` | Do not filter findings using baseline | - |
 | `--openapi` | Export OpenAPI 3.0 specification JSON | - |
 | `--out <file>` | Write output to file | - |
 | `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
+| `--spec <file>` | Read a local OpenAPI document instead of source code | - |
 | `--verbose` | Show detailed parameter types and provenances | - |
 
 ### `mantis test [path]`
@@ -263,6 +284,7 @@ Execute safe runtime tests against target API
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--adapter <name>` | Select a source adapter explicitly | - |
 | `--allow-destructive` | Permit destructive mutation effects (DELETE) | - |
 | `--allow-remote` | Allow testing non-local URLs | - |
 | `--allow-write` | Permit write mutation effects | - |
@@ -278,6 +300,7 @@ Execute safe runtime tests against target API
 | `--out <file>` | Write output to file | - |
 | `--pins` | Replay regression pins from .mantis/pins/ and report regressions | - |
 | `--sarif <file>` | Output findings as SARIF 2.1.0 JSON | - |
+| `--spec <file>` | Test operations from a local OpenAPI document | - |
 | `--yes` | Confirm destructive executions without prompting | - |
 
 ### `mantis ui [path]`
@@ -294,5 +317,7 @@ Open interactive terminal user interface
 
 | Option | Description | Default |
 | :--- | :--- | :--- |
+| `--adapter <name>` | Select a source adapter explicitly | - |
 | `--base-url <url>` | Override target API base URL | - |
+| `--spec <file>` | Explore a local OpenAPI document | - |
 

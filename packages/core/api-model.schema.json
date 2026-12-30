@@ -181,6 +181,7 @@
                         "path",
                         "query",
                         "header",
+                        "cookie",
                         "body"
                       ]
                     },
@@ -198,6 +199,9 @@
                     },
                     "type": {
                       "type": "string"
+                    },
+                    "catchAll": {
+                      "type": "boolean"
                     },
                     "schema": {
                       "type": "object",

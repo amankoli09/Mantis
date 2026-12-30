@@ -2,7 +2,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import readline from 'node:readline';
 import { promises as fs } from 'node:fs';
-import { scanProjectWithAdapter } from '../framework.js';
+import { scanProjectWithAdapter, parseAdapterName } from '../framework.js';
 import {
   type RunnerConfig,
   type AllowedEffect,
@@ -42,8 +42,13 @@ import {
 } from '@mantis/runner';
 import { formatTestTerminal, formatTestBanner } from '../ui/formatters.js';
 import { generateHtmlReport } from '../ui/html-report.js';
+import { loadSpecModel } from '../spec-project.js';
+import { redactHeaders, redactSecretValue } from '@mantis/runner';
+import { redactBinaryRequest } from '@mantis/core';
 
 export interface TestCliOptions {
+  spec?: string;
+  adapter?: string;
   /** Restrict interactive runs to local, read-only requests regardless of config. */
   safeInteractive?: boolean;
   config?: string;
@@ -85,6 +90,10 @@ export async function testCommand(
   targetPath?: string,
   options: TestCliOptions = {},
 ): Promise<number> {
+  if (options.spec && options.adapter) {
+    console.error('Error: Choose either --spec or --adapter.');
+    return 2;
+  }
   // 0. Safety check: safe output and sarif paths
   let safeOutPath: string | undefined;
   if (options.out) {
@@ -106,7 +115,7 @@ export async function testCommand(
     }
   }
 
-  const resolvedTarget = path.resolve(targetPath ?? '.');
+  const resolvedTarget = options.spec ? path.dirname(path.resolve(options.spec)) : path.resolve(targetPath ?? '.');
 
   // 1. Resolve / Load configuration
   let config: RunnerConfig;
@@ -226,7 +235,7 @@ export async function testCommand(
   // 5. Scan project to produce ApiModel
   let model;
   try {
-    model = await scanProjectWithAdapter(resolvedTarget);
+    model = options.spec ? await loadSpecModel(options.spec) : await scanProjectWithAdapter(resolvedTarget, options.adapter ? parseAdapterName(options.adapter) : undefined);
   } catch (err) {
     console.error(`Error scanning target: ${(err as Error).message}`);
     return 2;
@@ -240,7 +249,7 @@ export async function testCommand(
         projectRoot: resolvedTarget,
         baseUrl: config.baseUrl,
         framework: model.project?.framework,
-        autoStart: config.server?.autoStart,
+        autoStart: options.spec ? false : config.server?.autoStart,
         command: config.server?.command,
         cwd: config.server?.cwd,
         env: config.server?.env,
@@ -490,7 +499,12 @@ export async function testCommand(
     }
 
     if (options.json) {
-      const output = JSON.stringify({ banner, testCases }, null, 2);
+      const safeCases = testCases.map(tc => ({ ...tc, request: { ...redactBinaryRequest(tc.request),
+        headers: redactHeaders(tc.request.headers, config.auth?.header ? [config.auth.header] : []),
+        url: redactSecretValue(tc.request.url, config.auth?.value),
+        ...(tc.request.body && !tc.request.bodyEncoding ? { body: redactSecretValue(tc.request.body, config.auth?.value) } : {}),
+      } }));
+      const output = JSON.stringify({ banner, testCases: safeCases }, null, 2);
       if (options.out) {
         await fs.writeFile(safeOutPath!, output, 'utf-8');
       } else {

@@ -24,6 +24,7 @@ export const RequestPlanSchema = z.object({
   url: z.string().url(),
   headers: z.record(z.string(), z.string()),
   body: z.string().optional(),
+  bodyEncoding: z.literal('base64').optional(),
   effect: EffectSchema,
 });
 export type RequestPlan = z.infer<typeof RequestPlanSchema>;
@@ -231,10 +232,22 @@ export const RunnerConfigSchema = z.object({
     .record(z.string(), z.union([z.string(), z.number()]))
     .default({})
     .describe('Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint.'),
+  parameterSamples: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional()
+    .describe('Sample values for query, header and cookie parameters, keyed by parameter name.'),
   bodyOverrides: z
     .record(z.string(), z.record(z.string(), z.unknown()))
     .optional()
     .describe('Optional JSON body overrides keyed by endpoint ID (e.g. {"POST /users": {"name": "demo"}}). Overrides or extends values synthesized from extracted body schemas.'),
+  binaryFiles: z.record(z.string(), z.record(z.string(), z.object({
+    path: z.string().min(1),
+    filename: z.string().min(1).optional(),
+    contentType: z.string().regex(/^[\w.+-]+\/[\w.+-]+$/).optional(),
+  }).strict())).optional().describe('Explicit local files for multipart fields or the octet-stream body, keyed by endpoint ID and field name.'),
+  binarySamples: z.record(z.string(), z.record(z.string(), z.object({
+    base64: z.string().max(1_398_104).regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),
+    filename: z.string().min(1).optional(),
+    contentType: z.string().regex(/^[\w.+-]+\/[\w.+-]+$/).optional(),
+  }).strict())).optional().describe('Encoded binary samples, populated from binaryFiles when loading configuration.'),
   limits: RunnerLimitsSchema.prefault({}).describe('Safety resource limits for request timeouts, concurrency, max response size, and retries.'),
   allowRemote: z
     .boolean()

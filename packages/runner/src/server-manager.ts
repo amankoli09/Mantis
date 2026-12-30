@@ -180,6 +180,11 @@ export async function detectServerCommand(
   framework?: string,
   port = 3000,
 ): Promise<ServerCommand | null> {
+  if (framework === 'aspnet') return { command: 'dotnet', args: ['run', '--no-launch-profile', '--urls', `http://127.0.0.1:${port}`], cwd: projectRoot };
+  if (framework === 'laravel' && await fileExists(path.join(projectRoot, 'artisan'))) {
+    return { command: 'php', args: ['artisan', 'serve', '--host=127.0.0.1', `--port=${port}`], cwd: projectRoot };
+  }
+  if (framework === 'rails') return { command: 'bundle', args: ['exec', 'rails', 'server', '-b', '127.0.0.1', '-p', String(port)], cwd: projectRoot };
   const pkgPath = path.join(projectRoot, 'package.json');
   if (await fileExists(pkgPath)) {
     try {

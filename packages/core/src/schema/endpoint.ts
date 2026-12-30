@@ -52,7 +52,7 @@ export const MiddlewareItemSchema = z.union([
 ]);
 export type MiddlewareItem = z.infer<typeof MiddlewareItemSchema>;
 
-export const ParamLocationSchema = z.enum(['path', 'query', 'header', 'body']);
+export const ParamLocationSchema = z.enum(['path', 'query', 'header', 'cookie', 'body']);
 export type ParamLocation = z.infer<typeof ParamLocationSchema>;
 
 export const ParamDefinitionSchema = z.object({
@@ -60,6 +60,7 @@ export const ParamDefinitionSchema = z.object({
   in: ParamLocationSchema,
   required: z.union([z.boolean(), z.literal('unknown')]).default('unknown'),
   type: z.string().optional(),
+  catchAll: z.boolean().optional(),
   schema: z.record(z.string(), z.unknown()).optional(),
   description: z.string().optional(),
   provenance: ProvenanceSchema.optional(),

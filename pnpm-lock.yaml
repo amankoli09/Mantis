@@ -485,6 +485,9 @@ importers:
       '@mantis/core':
         specifier: workspace:*
         version: link:../core
+      '@mantis/parser-wasm':
+        specifier: workspace:*
+        version: link:../parser-wasm
       '@mantis/runner':
         specifier: workspace:*
         version: link:../runner

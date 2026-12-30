@@ -41,7 +41,7 @@ export type DiffRiskFlag = z.infer<typeof DiffRiskFlagSchema>;
 
 export const EndpointParameterDiffSchema = z.object({
   name: z.string(),
-  in: z.enum(['path', 'query', 'header', 'body']),
+  in: z.enum(['path', 'query', 'header', 'cookie', 'body']),
   kind: z.enum(['added', 'removed', 'modified']),
   requiredChange: z
     .object({

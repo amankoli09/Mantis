@@ -199,7 +199,7 @@ export async function executeRequest(options: ExecuteRequestOptions): Promise<Ex
         const response = await request(currentUrl, {
           method: plan.method,
           headers: plan.headers,
-          body: plan.body,
+          body: plan.bodyEncoding === 'base64' && plan.body !== undefined ? Buffer.from(plan.body, 'base64') : plan.body,
           signal: abortController.signal,
           dispatcher,
         });

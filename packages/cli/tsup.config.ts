@@ -10,7 +10,7 @@ export default defineConfig({
   async onSuccess() {
     await mkdir('dist/wasm', { recursive: true });
     await Promise.all([
-      ...['python', 'java', 'go'].map(language => copyFile(
+      ...['python', 'java', 'go', 'c_sharp', 'php', 'ruby'].map(language => copyFile(
         path.join('../parser-wasm/src/wasm', `tree-sitter-${language}.wasm`),
         path.join('dist/wasm', `tree-sitter-${language}.wasm`),
       )),

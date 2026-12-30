@@ -13,9 +13,12 @@ The `mantis.config.json` configuration file controls test execution parameters, 
 | `allowedEffects` | `("read" | "write" | "destructive")[]` | `["read"]` | Permitted mutation effects. unknown is never permitted. destructive also requires --allow-destructive CLI flag. |
 | `auth` | `RunnerAuth` | `undefined` | Optional authentication credentials for authenticated test generation. |
 | `baseUrl` | `string` (URL) | *(Required)* | Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true. |
+| `binaryFiles` | `Record<string, Record<string, object>>` | `undefined` | Explicit local files for multipart fields or the octet-stream body, keyed by endpoint ID and field name. |
+| `binarySamples` | `Record<string, Record<string, object>>` | `undefined` | Encoded binary samples, populated from binaryFiles when loading configuration. |
 | `bodyOverrides` | `Record<string, Record<string, unknown>>` | `undefined` | Optional JSON body overrides keyed by endpoint ID (e.g. {"POST /users": {"name": "demo"}}). Overrides or extends values synthesized from extracted body schemas. |
 | `followRedirects` | `boolean` | `false` | Follow HTTP redirects. When enabled, redirects are strictly constrained to the same host. |
 | `limits` | `RunnerLimits` | `{}` | Safety resource limits for request timeouts, concurrency, max response size, and retries. |
+| `parameterSamples` | `Record<string, string | number | boolean>` | `undefined` | Sample values for query, header and cookie parameters, keyed by parameter name. |
 | `pathParamSamples` | `Record<string, string | number>` | `{}` | Concrete sample values for dynamic path parameters (e.g. {"id": "1", "slug": "demo"}). Missing samples safely skip the endpoint. |
 | `probePaths` | `string[]` | `undefined` | List of probe paths checked at runtime to discover live routes not present in static code (live-route-not-in-code). |
 | `public` | string | object[] | `undefined` | Optional public endpoint declarations, provided as endpoint strings or objects with a reason. |

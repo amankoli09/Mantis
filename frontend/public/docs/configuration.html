@@ -109,6 +109,24 @@
 <td>Target running API base URL. Must be valid HTTP/HTTPS URL on local loopback unless allowRemote is true.</td>
 </tr>
 <tr>
+<td><code>binaryFiles</code></td>
+<td><code>Record&lt;string, Record&lt;string, object&gt;&gt;</code></td>
+<td><code>undefined</code></td>
+<td>Explicit local files for multipart fields or the octet-stream body, keyed by endpoint ID and field name.</td>
+</tr>
+<tr>
+<td><code>binarySamples</code></td>
+<td><code>Record&lt;string, Record&lt;string, object&gt;&gt;</code></td>
+<td><code>undefined</code></td>
+<td>Encoded binary samples, populated from binaryFiles when loading configuration.</td>
+</tr>
+<tr>
+<td><code>bodyOverrides</code></td>
+<td><code>Record&lt;string, Record&lt;string, unknown&gt;&gt;</code></td>
+<td><code>undefined</code></td>
+<td>Optional JSON body overrides keyed by endpoint ID (e.g. {&quot;POST /users&quot;: {&quot;name&quot;: &quot;demo&quot;}}). Overrides or extends values synthesized from extracted body schemas.</td>
+</tr>
+<tr>
 <td><code>followRedirects</code></td>
 <td><code>boolean</code></td>
 <td><code>false</code></td>
@@ -119,6 +137,14 @@
 <td><code>RunnerLimits</code></td>
 <td><code>{}</code></td>
 <td>Safety resource limits for request timeouts, concurrency, max response size, and retries.</td>
+</tr>
+<tr>
+<td><code>parameterSamples</code></td>
+<td>`Record&lt;string, string</td>
+<td>number</td>
+<td>boolean&gt;`</td>
+<td><code>undefined</code></td>
+<td>Sample values for query, header and cookie parameters, keyed by parameter name.</td>
 </tr>
 <tr>
 <td><code>pathParamSamples</code></td>

@@ -1,0 +1,17 @@
+{
+  "repository": "https://github.com/dotnet-architecture/eShopOnWeb",
+  "commit": "4da8212117e87d808d4bbc7da6286fd2147ce606",
+  "adapter": "aspnet",
+  "scope": "src/PublicApi/",
+  "completeWithinScope": true,
+  "routes": [
+    "POST /api/authenticate",
+    "GET /api/catalog-brands",
+    "GET /api/catalog-types",
+    "GET /api/catalog-items",
+    "POST /api/catalog-items",
+    "PUT /api/catalog-items",
+    "GET /api/catalog-items/:catalogItemId",
+    "DELETE /api/catalog-items/:catalogItemId"
+  ]
+}

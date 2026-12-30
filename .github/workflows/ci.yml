@@ -65,6 +65,40 @@ jobs:
       - name: Run packaging smoke test and tarball check
         run: pnpm pack:smoke
 
+  universal-smoke:
+    name: Universal backend smoke (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - run: node scripts/universal-smoke.mjs
+      - run: node scripts/check-aspnet-export.mjs
+      - uses: ruby/setup-ruby@v1
+        if: runner.os == 'Linux'
+        with:
+          ruby-version: '3.2'
+      - name: Verify Rails route exporter
+        if: runner.os == 'Linux'
+        run: |
+          gem install actionpack -v 6.1.7.10 --no-document
+          node scripts/check-rails-export.mjs
+      - run: pnpm exec vitest run packages/core/tests/media-serialization.test.ts packages/cli/tests/import-routes.test.ts
+
   dependency-audit:
     name: Dependency Security Audit
     runs-on: ubuntu-latest

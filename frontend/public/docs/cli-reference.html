@@ -480,6 +480,39 @@
 <td>-</td>
 </tr>
 </tbody></table></div>
+<h3 id="mantis-import-routes-file" class="docs-heading"><a href="#mantis-import-routes-file" class="anchor-link" aria-hidden="true">#</a> <code>mantis import-routes &lt;file&gt;</code></h3>
+<p class="docs-p">Convert a runtime route inventory to an OpenAPI file</p>
+<h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Argument</th>
+<th>Description</th>
+<th>Required</th>
+</tr></thead><tbody>
+<tr>
+<td><code>file</code></td>
+<td>JSON route inventory</td>
+<td>Yes</td>
+</tr>
+</tbody></table></div>
+<h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
+<div class="table-responsive"><table class="docs-table">
+<thead><tr>
+<th>Option</th>
+<th>Description</th>
+<th>Default</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--format &lt;format&gt;</code></td>
+<td>Inventory format, laravel or generic</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--out &lt;file&gt;</code></td>
+<td>New OpenAPI output file</td>
+<td>-</td>
+</tr>
+</tbody></table></div>
 <h3 id="mantis-init" class="docs-heading"><a href="#mantis-init" class="anchor-link" aria-hidden="true">#</a> <code>mantis init</code></h3>
 <p class="docs-p">Generate starter mantis.config.json configuration</p>
 <h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
@@ -518,8 +551,18 @@
 <th>Default</th>
 </tr></thead><tbody>
 <tr>
+<td><code>--adapter &lt;name&gt;</code></td>
+<td>Select a source adapter explicitly</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--base-url &lt;url&gt;</code></td>
 <td>Override target API base URL</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--spec &lt;file&gt;</code></td>
+<td>Explore a local OpenAPI document</td>
 <td>-</td>
 </tr>
 </tbody></table></div>
@@ -614,7 +657,7 @@
 <td>-</td>
 </tr>
 </tbody></table></div>
-<h3 id="mantis-scan-path" class="docs-heading"><a href="#mantis-scan-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis scan &lt;path&gt;</code></h3>
+<h3 id="mantis-scan-path" class="docs-heading"><a href="#mantis-scan-path" class="anchor-link" aria-hidden="true">#</a> <code>mantis scan [path]</code></h3>
 <p class="docs-p">Statically scan a supported API codebase</p>
 <h4 id="arguments" class="docs-heading"><a href="#arguments" class="anchor-link" aria-hidden="true">#</a> Arguments</h4>
 <div class="table-responsive"><table class="docs-table">
@@ -626,7 +669,7 @@
 <tr>
 <td><code>path</code></td>
 <td>Path to backend application root directory</td>
-<td>Yes</td>
+<td>No</td>
 </tr>
 </tbody></table></div>
 <h4 id="options" class="docs-heading"><a href="#options" class="anchor-link" aria-hidden="true">#</a> Options</h4>
@@ -636,6 +679,11 @@
 <th>Description</th>
 <th>Default</th>
 </tr></thead><tbody>
+<tr>
+<td><code>--adapter &lt;name&gt;</code></td>
+<td>Select a source adapter explicitly</td>
+<td>-</td>
+</tr>
 <tr>
 <td><code>--baseline &lt;file&gt;</code></td>
 <td>Custom baseline file path (default: .mantis/baseline.json)</td>
@@ -667,6 +715,11 @@
 <td>-</td>
 </tr>
 <tr>
+<td><code>--spec &lt;file&gt;</code></td>
+<td>Read a local OpenAPI document instead of source code</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--verbose</code></td>
 <td>Show detailed parameter types and provenances</td>
 <td>-</td>
@@ -694,6 +747,11 @@
 <th>Description</th>
 <th>Default</th>
 </tr></thead><tbody>
+<tr>
+<td><code>--adapter &lt;name&gt;</code></td>
+<td>Select a source adapter explicitly</td>
+<td>-</td>
+</tr>
 <tr>
 <td><code>--allow-destructive</code></td>
 <td>Permit destructive mutation effects (DELETE)</td>
@@ -770,6 +828,11 @@
 <td>-</td>
 </tr>
 <tr>
+<td><code>--spec &lt;file&gt;</code></td>
+<td>Test operations from a local OpenAPI document</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--yes</code></td>
 <td>Confirm destructive executions without prompting</td>
 <td>-</td>
@@ -798,8 +861,18 @@
 <th>Default</th>
 </tr></thead><tbody>
 <tr>
+<td><code>--adapter &lt;name&gt;</code></td>
+<td>Select a source adapter explicitly</td>
+<td>-</td>
+</tr>
+<tr>
 <td><code>--base-url &lt;url&gt;</code></td>
 <td>Override target API base URL</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>--spec &lt;file&gt;</code></td>
+<td>Explore a local OpenAPI document</td>
 <td>-</td>
 </tr>
 </tbody></table></div>

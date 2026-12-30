@@ -2,7 +2,7 @@
 import { Parser, Language, type Node as TreeSitterNode } from 'web-tree-sitter';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export type ParserLanguage = 'python' | 'java' | 'go';
+export type ParserLanguage = 'python' | 'java' | 'go' | 'c_sharp' | 'php' | 'ruby';
 export type ParseDiagnostic = { code: 'MT-P001'; file: string; line: number; column: number; reason: string };
 
 let initialized: Promise<void> | undefined;

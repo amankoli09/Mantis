@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/forem/forem",
+  "commit": "3a13fcd2d1ca600acf53068f4032b1302124fba9",
+  "adapter": "rails",
+  "scope": "config/routes.rb",
+  "completeWithinScope": false,
+  "routes": ["GET /up", "GET /r/mobile", "GET /.well-known/apple-app-site-association", "GET /a/:code", "GET /enter", "DELETE /sign_out"]
+}

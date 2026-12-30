@@ -2,6 +2,9 @@
 
 # Mantis
 
+See the [universal backend goal](docs/UNIVERSAL_BACKEND_GOAL.md) for the plan
+to support API testing across languages and frameworks.
+
 [![npm version](https://img.shields.io/npm/v/@mantis-dev/mantis.svg)](https://www.npmjs.com/package/@mantis-dev/mantis)
 [![npm downloads](https://img.shields.io/npm/dw/@mantis-dev/mantis.svg)](https://www.npmjs.com/package/@mantis-dev/mantis)
 
@@ -15,10 +18,7 @@ Mantis is an evidence-backed static API model extractor and safety-first runtime
 ## Quick start
 
 From your backend project folder, open the interactive UI with
-
-```bash
-npx @mantis-dev/mantis@alpha ui
-```
+`npx @mantis-dev/mantis@alpha ui`.
 
 After a local install, `npx mantis` also opens the UI in an interactive
 terminal. For a backend in a subfolder, use `npx mantis ui ./backend`.
@@ -35,6 +35,20 @@ npx --no-install mantis init
 npx --no-install mantis scan .
 npx --no-install mantis test . --dry-run --base-url http://127.0.0.1:3000
 ```
+
+## Use an OpenAPI document with any backend
+
+For a backend with an OpenAPI 3 document, run
+
+```bash
+mantis scan --spec ./openapi.yaml
+mantis test --spec ./openapi.yaml --base-url http://127.0.0.1:4000 --dry-run
+mantis ui --spec ./openapi.yaml --base-url http://127.0.0.1:4000
+```
+
+See [OpenAPI usage](docs/standalone-openapi.md) for live tests, credentials and
+limitations. See [adapter development](docs/adapter-development.md) for source
+framework selection, including ASP.NET Core, Laravel and Rails.
 
 Mantis discovers routes by reading source files. To plan tests against a local development service, initialize a configuration and preview the plan.
 

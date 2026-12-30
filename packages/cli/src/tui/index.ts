@@ -15,9 +15,12 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Report, RunnerConfig } from '@mantis/core';
 import { padWidth, truncateWidth } from './width.js';
+import type { ProjectFramework } from '../framework.js';
 
 export interface LaunchTuiOptions {
   projectPath?: string;
+  spec?: string;
+  adapter?: ProjectFramework;
   noColor?: boolean;
   baseUrl?: string;
 }
@@ -103,6 +106,11 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
       if (!model || !model.endpoints.length) { dispatch({ type: 'SHOW_TOAST', message: 'No routes available to run.' }); return; }
       const ids = routeIds ?? (state.markedRouteIds.length ? state.markedRouteIds : model.endpoints.map((endpoint) => endpoint.id));
       dispatch({ type: 'RUN_PREFLIGHT', routeIds: ids });
+      if (options.spec && !state.baseUrl && !state.data?.baseUrl) {
+        dispatch({ type: 'SET_BASE_URL', value: '' });
+        dispatch({ type: 'OPEN_SCREEN', screen: 'url' });
+        return;
+      }
       const fw = model.project?.framework;
       const defaultPort = fw === 'fastapi' || fw === 'flask' || fw === 'django' ? 8000 : fw === 'go' || fw === 'spring' ? 8080 : 3000;
       const url = state.baseUrl || state.data?.baseUrl || `http://127.0.0.1:${defaultPort}`;
@@ -122,7 +130,7 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
             projectRoot: root,
             baseUrl: config.baseUrl,
             framework: state.data?.model?.project?.framework,
-            autoStart: config.server?.autoStart,
+            autoStart: options.spec ? false : config.server?.autoStart,
             command: config.server?.command,
             cwd: config.server?.cwd,
             env: config.server?.env,
@@ -340,7 +348,9 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
           beginRun();
         }
       } else if (state.screen === 'explorer') {
-        if (key === '/') dispatch({ type: 'FILTER_MODE', active: true });
+        if (key === 'tab' || key === 'right' || key === 'left') dispatch({ type: 'DETAIL_TAB', delta: key === 'left' ? -1 : 1 });
+        else if (key === 'enter') dispatch({ type: 'DETAIL_TAB', delta: 1 });
+        else if (key === '/') dispatch({ type: 'FILTER_MODE', active: true });
         else if (key === ' ') dispatch({ type: 'TOGGLE_ROUTE_MARK' });
         else if (key === 'R' || key === 'r') beginRun();
         else if ((key === 'S' || key === 's') && completedReport) dispatch({ type: 'OPEN_SCREEN', screen: 'summary' });
@@ -358,10 +368,11 @@ export async function launchTui(options: LaunchTuiOptions = {}): Promise<number>
     renderCurrent();
 
     // Asynchronously fetch project summary in background
-    loadProjectSummary(options.projectPath ?? '.')
+    loadProjectSummary(options.projectPath ?? '.', options.spec, options.adapter)
       .then((data) => {
         if (!resolved) {
           dispatch({ type: 'DATA_LOADED', data });
+          if (state.screen === 'home' && data.model?.endpoints.length) dispatch({ type: 'OPEN_SCREEN', screen: 'explorer' });
         }
       })
       .catch((err: unknown) => {

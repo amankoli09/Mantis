@@ -8,6 +8,7 @@ import {
   getBodyOverride,
   getBodyParams,
   getSampleValueForParam,
+  getSampleValueFromSchema,
 } from '../helpers/body-helpers.js';
 
 export const validBaselineGenerator: GeneratorPlugin = {
@@ -24,7 +25,7 @@ export const validBaselineGenerator: GeneratorPlugin = {
     if (queryParams.length > 0) {
       const search = new URLSearchParams();
       for (const q of queryParams) {
-        search.set(q.name, String(getSampleValueForParam(q)));
+        search.set(q.name, String(getSampleValueForParam(q, config)));
       }
       finalUrl += `?${search.toString()}`;
     }
@@ -32,6 +33,12 @@ export const validBaselineGenerator: GeneratorPlugin = {
     const headers: Record<string, string> = {
       accept: 'application/json, */*',
     };
+    for (const param of endpoint.params.filter(p => p.in === 'header')) {
+      headers[param.name] = String(getSampleValueForParam(param, config));
+    }
+    const cookies = endpoint.params.filter(p => p.in === 'cookie')
+      .map(p => `${encodeURIComponent(p.name)}=${encodeURIComponent(String(getSampleValueForParam(p, config)))}`);
+    if (cookies.length) headers.cookie = cookies.join('; ');
 
     if (config.auth?.value) {
       const headerName = config.auth.header ?? 'Authorization';
@@ -42,13 +49,17 @@ export const validBaselineGenerator: GeneratorPlugin = {
     let baselineConfidence: 'high' | 'low' = 'high';
 
     if (['POST', 'PUT', 'PATCH'].includes(endpoint.method) || bodyParams.length > 0) {
-      headers['content-type'] = 'application/json';
+      headers['content-type'] = endpoint.requestBody?.contentType ?? 'application/json';
       for (const b of bodyParams) {
         if (b.type === 'unknown' && override?.[b.name] === undefined) {
           baselineConfidence = 'low';
         }
       }
-      body = JSON.stringify(buildBaselineBody(endpoint, config));
+      const schema = endpoint.requestBody?.schema;
+      const rootValue = schema && typeof schema.type === 'string' && schema.type !== 'object' && !schema.properties
+        ? getSampleValueFromSchema(schema, 'body', schema.type)
+        : buildBaselineBody(endpoint, config);
+      body = JSON.stringify(rootValue);
     }
 
     const testCase: TestCase = {

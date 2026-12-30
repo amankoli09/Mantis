@@ -66,6 +66,8 @@ export function getSampleValueFromSchema(
   paramType?: string,
 ): unknown {
   if (schema) {
+    // Recursive references are retained at the expansion boundary.
+    if (typeof schema.$ref === 'string') return schema.nullable === true ? null : {};
     if (Array.isArray(schema.enum) && schema.enum.length > 0) {
       return schema.enum[0];
     }
@@ -109,7 +111,9 @@ export function getSampleValueFromSchema(
   return 'test';
 }
 
-export function getSampleValueForParam(param: ParamDefinition): unknown {
+export function getSampleValueForParam(param: ParamDefinition, config?: RunnerConfig): unknown {
+  const sample = config?.parameterSamples?.[param.name];
+  if (sample !== undefined) return sample;
   return getSampleValueFromSchema(param.schema, param.name, param.type);
 }
 

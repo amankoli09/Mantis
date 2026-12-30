@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Local inventory
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:4000
+paths:
+  /items:
+    get:
+      responses:
+        '200':
+          description: Items
+    post:
+      requestBody:
+        $ref: '#/components/requestBodies/Item'
+      responses:
+        '201':
+          description: Created
+  /items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      responses:
+        '200':
+          description: Item
+    delete:
+      responses:
+        '204':
+          description: Deleted
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+  requestBodies:
+    Item:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Item'
+  schemas:
+    Item:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string

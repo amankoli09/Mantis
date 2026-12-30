@@ -1,0 +1,8 @@
+{
+  "repository": "https://github.com/laravel/laravel",
+  "commit": "a61022aaf79c999f26d5e3054ec5cd59d7cce6a2",
+  "adapter": "laravel",
+  "scope": "routes/web.php",
+  "completeWithinScope": true,
+  "routes": ["GET /"]
+}

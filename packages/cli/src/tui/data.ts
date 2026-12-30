@@ -11,8 +11,10 @@ import {
 import { detectProjectFramework, loadProjectAdapter, type ProjectFramework } from '../framework.js';
 import { loadConfig, loadSession, findLatestSession } from '@mantis/runner';
 import type { ProjectSummary } from './state.js';
+import { loadSpecModel } from '../spec-project.js';
 
 const FRAMEWORK_LABELS: Record<ProjectFramework, string> = {
+  aspnet: 'ASP.NET Core', laravel: 'Laravel', rails: 'Ruby on Rails',
   express: 'Express', fastify: 'Fastify', hono: 'Hono', koa: 'Koa', nestjs: 'NestJS',
   nextjs: 'Next.js', fastapi: 'FastAPI', flask: 'Flask', django: 'Django', spring: 'Spring', go: 'Go',
 };
@@ -60,7 +62,7 @@ export async function readSourceLine(root: string, file: string, line: number): 
  * Loads project summary asynchronously for the TUI home screen.
  * Read-only: executes zero user code and makes zero network requests.
  */
-export async function loadProjectSummary(projectPath: string = '.'): Promise<ProjectSummary> {
+export async function loadProjectSummary(projectPath: string = '.', spec?: string, adapter?: ProjectFramework): Promise<ProjectSummary> {
   const resolvedPath = path.resolve(projectPath);
 
   // 1. Project name from package.json if present
@@ -99,7 +101,8 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
   let frameworkLanguage = 'JavaScript';
 
   try {
-    const detection = await detectProjectFramework(resolvedPath);
+    const detection = adapter ? { status: 'selected' as const, framework: adapter }
+      : spec ? { status: 'not-found' as const } : await detectProjectFramework(resolvedPath);
     if (detection.status === 'selected') {
       frameworkName = FRAMEWORK_LABELS[detection.framework];
       frameworkLanguage = detection.framework === 'fastapi' || detection.framework === 'flask' || detection.framework === 'django' ? 'Python'
@@ -108,7 +111,11 @@ export async function loadProjectSummary(projectPath: string = '.'): Promise<Pro
         : detection.framework === 'nestjs' || detection.framework === 'nextjs' ? 'TypeScript'
         : 'JavaScript';
     }
-    model = await (await loadProjectAdapter(resolvedPath)).scan(resolvedPath);
+    if (spec) {
+      frameworkName = 'OpenAPI';
+      frameworkLanguage = 'Specification';
+      model = await loadSpecModel(spec);
+    } else model = await (await loadProjectAdapter(resolvedPath, adapter)).scan(resolvedPath);
   } catch (err: unknown) {
     scanError = (err as Error).message || 'Failed to scan project';
   }

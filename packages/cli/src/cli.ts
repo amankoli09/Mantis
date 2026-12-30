@@ -14,10 +14,21 @@ import { checkSpecCommand } from './commands/check-spec.js';
 import { pinCommand } from './commands/pin.js';
 import { bundleCommand } from './commands/bundle.js';
 import { actionReportCommand } from './commands/action-report.js';
-import { detectProjectFramework, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from './framework.js';
+import { detectProjectFramework, parseAdapterName, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from './framework.js';
+import { importRoutesCommand } from './commands/import-routes.js';
 
 export function createCli(): Command {
   const program = new Command();
+
+  program
+    .command('import-routes')
+    .description('Convert a runtime route inventory to an OpenAPI file')
+    .argument('<file>', 'JSON route inventory')
+    .requiredOption('--format <format>', 'Inventory format, laravel or generic')
+    .requiredOption('--out <file>', 'New OpenAPI output file')
+    .action(async (file: string, options: { format: string; out: string }) => {
+      process.exitCode = await importRoutesCommand(file, options.format, options.out);
+    });
 
   program
     .name('mantis')
@@ -37,7 +48,9 @@ export function createCli(): Command {
   program
     .command('scan')
     .description('Statically scan a supported API codebase')
-    .argument('<path>', 'Path to backend application root directory')
+    .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--spec <file>', 'Read a local OpenAPI document instead of source code')
+    .option('--adapter <name>', 'Select a source adapter explicitly')
     .option('--json', 'Output raw ApiModel JSON')
     .option('--openapi', 'Export OpenAPI 3.0 specification JSON')
     .option('--sarif <file>', 'Output findings as SARIF 2.1.0 JSON')
@@ -56,6 +69,8 @@ export function createCli(): Command {
     .command('test')
     .description('Execute safe runtime tests against target API')
     .argument('[path]', 'Path to backend application root directory', '.')
+    .option('--spec <file>', 'Test operations from a local OpenAPI document')
+    .option('--adapter <name>', 'Select a source adapter explicitly')
     .option('--config <file>', 'Path to mantis.config.json')
     .option('--base-url <url>', 'Override target API base URL')
     .option('--dry-run', 'Generate test plan and exit without sending HTTP requests')
@@ -296,7 +311,12 @@ export function createCli(): Command {
       }
     });
 
-  const uiAction = async (targetPath: string = '.', uiOptions: { baseUrl?: string } = {}) => {
+  const uiAction = async (targetPath: string = '.', uiOptions: { baseUrl?: string; spec?: string; adapter?: string } = {}) => {
+    if (uiOptions.spec && uiOptions.adapter) {
+      console.error('Error: Choose either --spec or --adapter.');
+      process.exitCode = 2;
+      return;
+    }
     const isTty = Boolean(process.stdin.isTTY && process.stdout.isTTY);
     const isCi = Boolean(process.env.CI && process.env.CI !== '0' && process.env.CI !== 'false');
     if (!isTty || isCi) {
@@ -304,8 +324,9 @@ export function createCli(): Command {
       process.exitCode = 2;
       return;
     }
-    const resolvedPath = path.resolve(targetPath);
-    const detection = await detectProjectFramework(resolvedPath);
+    const resolvedPath = uiOptions.spec ? path.dirname(path.resolve(uiOptions.spec)) : path.resolve(targetPath);
+    const adapter = parseAdapterName(uiOptions.adapter);
+    const detection = uiOptions.spec || adapter ? { status: 'selected' as const } : await detectProjectFramework(resolvedPath);
     if (detection.status !== 'selected') {
       console.error(detection.status === 'ambiguous' ? MIXED_FRAMEWORK_MESSAGE : NO_FRAMEWORK_MESSAGE);
       program.outputHelp();
@@ -313,7 +334,7 @@ export function createCli(): Command {
       return;
     }
     const { launchTui } = await import('./tui/index.js');
-    process.exitCode = await launchTui({ projectPath: resolvedPath, baseUrl: uiOptions.baseUrl });
+    process.exitCode = await launchTui({ projectPath: resolvedPath, baseUrl: uiOptions.baseUrl, spec: uiOptions.spec, adapter });
   };
 
   program
@@ -321,6 +342,8 @@ export function createCli(): Command {
     .description('Open interactive terminal user interface')
     .argument('[path]', 'Path to backend application root directory', '.')
     .option('--base-url <url>', 'Override target API base URL')
+    .option('--spec <file>', 'Explore a local OpenAPI document')
+    .option('--adapter <name>', 'Select a source adapter explicitly')
     .action(uiAction);
 
   program
@@ -328,6 +351,8 @@ export function createCli(): Command {
     .description('Open interactive terminal user interface (alias of ui)')
     .argument('[path]', 'Path to backend application root directory', '.')
     .option('--base-url <url>', 'Override target API base URL')
+    .option('--spec <file>', 'Explore a local OpenAPI document')
+    .option('--adapter <name>', 'Select a source adapter explicitly')
     .action(uiAction);
 
   return program;

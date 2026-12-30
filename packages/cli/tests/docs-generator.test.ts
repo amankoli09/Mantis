@@ -90,8 +90,8 @@ Intro paragraph with \`inline code\` and **bold text**.
     expect(html).toContain('<a href="compare.html">Compare link</a>');
   });
 
-  it('includes all 10 required pages in DOCS_PAGES registry', () => {
-    expect(DOCS_PAGES).toHaveLength(10);
+  it('includes all 11 required pages in DOCS_PAGES registry', () => {
+    expect(DOCS_PAGES).toHaveLength(11);
     const slugs = DOCS_PAGES.map((p: { slug: string }) => p.slug);
     expect(slugs).toContain('index');
     expect(slugs).toContain('how-scanning-works');

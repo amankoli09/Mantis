@@ -4,6 +4,7 @@ import type { TestCase } from '../schema/test-engine.js';
 import type { GeneratorPlugin } from '../plugins/types.js';
 import { BUILTIN_GENERATORS } from '../generators/index.js';
 import { sortEndpoints } from '../helpers/endpoint-helpers.js';
+import { serializeTestBody } from '../helpers/media-serialization.js';
 
 /**
  * Produces a deterministic test plan from an ApiModel and RunnerConfig.
@@ -21,7 +22,7 @@ export function planTests(
   for (const endpoint of sortedEndpoints) {
     for (const generator of generators) {
       const generated = generator.generate(endpoint, config);
-      testCases.push(...generated);
+      testCases.push(...generated.map(test => serializeTestBody(endpoint, test, config)));
     }
   }
 

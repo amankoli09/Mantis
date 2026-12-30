@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { SessionSchema, readBoundedFile, SESSION_FILE_BYTES, assertBoundedInput, type Session, type ExecutionResult } from '@mantis/core';
+import { redactBinaryRequest, SessionSchema, readBoundedFile, SESSION_FILE_BYTES, assertBoundedInput, type Session, type ExecutionResult } from '@mantis/core';
 
 const SENSITIVE_HEADER_NAMES = new Set([
   'authorization',
@@ -90,10 +90,10 @@ export function redactExecutionResult(result: ExecutionResult, secret?: string, 
     endpointId: result.endpointId,
     durationMs: result.durationMs,
     request: {
-      ...result.request,
+      ...redactBinaryRequest(result.request),
       url: reqUrl,
       headers: reqHeaders,
-      ...(reqBody !== undefined ? { body: reqBody } : {}),
+      ...(reqBody !== undefined && !result.request.bodyEncoding ? { body: reqBody } : {}),
     },
     ...(redactedError ? { error: redactedError } : {}),
   };
@@ -125,6 +125,8 @@ export function redactSession(session: Session): Session {
 
   const redactedConfig = {
     ...session.config,
+    binarySamples: undefined,
+    binaryFiles: undefined,
     baseUrl: secret ? redactSecretValue(session.config.baseUrl, secret) : session.config.baseUrl,
     bodyOverrides: session.config.bodyOverrides
       ? Object.fromEntries(

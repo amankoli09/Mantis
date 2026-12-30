@@ -26,6 +26,7 @@ export * from './helpers/endpoint-helpers.js';
 
 // Runner, Session & Config Schemas
 export * from './schema/runner.js';
+export * from './helpers/binary-redaction.js';
 
 // Test Engine Schemas & Validation
 export * from './schema/test-engine.js';
@@ -69,6 +70,8 @@ export * from './audit/formatters.js';
 // OpenAPI Spec Checker
 export * from './spec/types.js';
 export * from './spec/parser.js';
+export * from './spec/model.js';
+export * from './spec/references.js';
 export * from './spec/checker.js';
 export * from './spec/formatters.js';
 

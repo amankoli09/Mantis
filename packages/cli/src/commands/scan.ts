@@ -1,12 +1,15 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { exportOpenApi, generateSarifFromModel, filterDiagnostics, parseBaseline, readBoundedFile, BASELINE_FILE_BYTES, InputFileTooLargeError, InputBoundsError, type Baseline } from '@mantis/core';
-import { detectProjectFramework, loadProjectAdapter, MIXED_FRAMEWORK_MESSAGE, NO_FRAMEWORK_MESSAGE } from '../framework.js';
+import { loadProjectAdapter, parseAdapterName } from '../framework.js';
 import type { ApiModel } from '@mantis/core';
 import { resolveSafeOutputPath } from '@mantis/runner';
 import { formatScanTerminal } from '../ui/formatters.js';
+import { loadSpecModel } from '../spec-project.js';
 
 export interface ScanCliOptions {
+  spec?: string;
+  adapter?: string;
   json?: boolean;
   openapi?: boolean;
   out?: string;
@@ -27,6 +30,10 @@ export async function scanCommand(
   targetPath: string,
   options: ScanCliOptions = {},
 ): Promise<number> {
+  if (options.spec && options.adapter) {
+    console.error('Error: Choose either --spec or --adapter.');
+    return 2;
+  }
   let safeOutPath: string | undefined;
   if (options.out) {
     try {
@@ -47,7 +54,7 @@ export async function scanCommand(
     }
   }
 
-  const resolvedPath = path.resolve(targetPath);
+  const resolvedPath = options.spec ? path.dirname(path.resolve(options.spec)) : path.resolve(targetPath);
 
   // 1. Check directory existence and detect the project framework
   try {
@@ -61,17 +68,12 @@ export async function scanCommand(
     return 2;
   }
 
-  const detection = await detectProjectFramework(resolvedPath);
-  if (detection.status !== 'selected') {
-    console.error(detection.status === 'ambiguous' ? MIXED_FRAMEWORK_MESSAGE : NO_FRAMEWORK_MESSAGE);
-    return 2;
-  }
-
-  // 2. Run static scan
   let model: ApiModel;
-  const adapter = await loadProjectAdapter(resolvedPath);
   try {
-    model = await adapter.scan(resolvedPath);
+    if (options.spec) model = await loadSpecModel(options.spec);
+    else {
+      model = await (await loadProjectAdapter(resolvedPath, parseAdapterName(options.adapter))).scan(resolvedPath);
+    }
   } catch (err) {
     console.error((err as Error).message);
     return 2;

@@ -51,6 +51,7 @@ export interface OpenApiDocument {
  */
 export function expressPathToOpenApiPath(expressPath: string): string {
   return expressPath
+    .replace(/:([a-zA-Z0-9_]+)\*/g, '{$1}')
     .replace(/:([a-zA-Z0-9_]+)/g, '{$1}')
     .replace(/<[^>]+>/g, '{dynamicSegment}');
 }
@@ -106,6 +107,7 @@ export function exportOpenApi(
     for (const param of endpoint.params) {
       if (param.in === 'path') {
         parameters.push({
+          ...(param.catchAll ? { 'x-mantis-catch-all': true } : {}),
           name: param.name,
           in: 'path',
           required: true,

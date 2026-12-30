@@ -67,7 +67,7 @@ describe('built CLI binary (dist verification)', () => {
     });
     expect(res.status).toBe(0);
     expect(res.stdout).toContain('Usage: mantis [options] [command]');
-    expect(res.stdout).toContain('scan [options] <path>');
+    expect(res.stdout).toContain('scan [options] [path]');
     expect(res.stdout).toContain('test [options] [path]');
     expect(res.stdout).toContain('report [options] [session]');
   });

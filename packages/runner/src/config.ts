@@ -1,4 +1,6 @@
 import path from 'node:path';
+import { open } from 'node:fs/promises';
+import { constants } from 'node:fs';
 import { RunnerConfigSchema, checkExpiredSuppressions, readBoundedFile, CONFIG_FILE_BYTES, assertBoundedInput, type RunnerConfig } from '@mantis/core';
 
 function levenshtein(a: string, b: string): number {
@@ -29,6 +31,9 @@ const VALID_KEYS_BY_PATH: Record<string, string[]> = {
     'allowedEffects',
     'pathParamSamples',
     'bodyOverrides',
+    'binaryFiles',
+    'binarySamples',
+    'parameterSamples',
     'limits',
     'allowRemote',
     'followRedirects',
@@ -138,6 +143,34 @@ export async function loadConfig(
   }
 
   const config = validateConfig(parsed);
+
+  let totalBinaryBytes = 0;
+  for (const [endpoint, fields] of Object.entries(config.binaryFiles ?? {})) {
+    for (const [field, sample] of Object.entries(fields)) {
+      const file = path.resolve(path.dirname(resolvedPath), sample.path);
+      const handle = await open(file, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+      try {
+        const stat = await handle.stat();
+        if (!stat.isFile() || stat.size > 1_048_576) throw new Error('Binary sample must be a regular file of at most 1 MiB');
+        const buffer = Buffer.alloc(stat.size + 1);
+        let bytesRead = 0;
+        while (bytesRead < buffer.length) {
+          const result = await handle.read(buffer, bytesRead, buffer.length - bytesRead, bytesRead);
+          if (!result.bytesRead) break;
+          bytesRead += result.bytesRead;
+        }
+        if (bytesRead !== stat.size) throw new Error('Binary sample changed while reading');
+        totalBinaryBytes += bytesRead;
+        if (totalBinaryBytes > 4_194_304) throw new Error('Binary samples exceed the 4 MiB total limit');
+        config.binarySamples ??= {};
+        (config.binarySamples[endpoint] ??= {})[field] = {
+          base64: buffer.subarray(0, bytesRead).toString('base64'),
+          filename: sample.filename ?? path.basename(file),
+          contentType: sample.contentType,
+        };
+      } finally { await handle.close(); }
+    }
+  }
 
   // Resolve secret from environment variable if configured
   if (config.auth?.envVar) {

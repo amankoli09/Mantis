@@ -94,7 +94,7 @@ export function resolveEndpointUrl(
   const pathParams = endpoint.params.filter((p) => p.in === 'path');
   let resolvedPath = endpoint.path;
 
-  for (const p of pathParams) {
+  for (const p of [...pathParams].sort((a, b) => b.name.length - a.name.length)) {
     const sample = config.pathParamSamples?.[p.name];
     if (sample === undefined || sample === null) {
       return {
@@ -108,7 +108,12 @@ export function resolveEndpointUrl(
         },
       };
     }
-    resolvedPath = resolvedPath.replace(`:${p.name}`, encodeURIComponent(String(sample)));
+    if ((p.catchAll ? String(sample).split('/') : [String(sample)]).some(segment => segment === '.' || segment === '..') || (p.catchAll && !String(sample))) {
+      return { url: `${normalizedBase}${endpoint.path}`, path: endpoint.path,
+        skip: { code: 'no-sample-for-path-param', message: `Unsafe path sample for ${p.name}`, endpointId: endpoint.id, paramName: p.name } };
+    }
+    const encoded = p.catchAll ? String(sample).split('/').map(encodeURIComponent).join('/') : encodeURIComponent(String(sample));
+    resolvedPath = resolvedPath.split(`:${p.name}${p.catchAll ? '*' : ''}`).join(encoded);
   }
 
   const cleanPath = resolvedPath.startsWith('/') ? resolvedPath : `/${resolvedPath}`;

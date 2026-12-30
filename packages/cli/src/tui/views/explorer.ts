@@ -18,7 +18,6 @@ function methodPill(method: string, noColor?: boolean): string {
 }
 
 export function viewExplorer(state: AppState, options: ViewOptions = {}): string[] {
-  void options;
   const { width, height } = state;
   const fit = (s: string, w = width) => padWidth(truncateWidth(s, w), w);
   if (width < 80 || height < 24) return [fit(`Terminal too small (now ${width}x${height}, needs 80x24). Make the window bigger or press q to quit.`), ...Array.from({ length: height - 1 }, () => fit(''))];
@@ -77,7 +76,32 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
     if (!endpoint.mountChain?.length) details.push('  none found');
     for (const mount of endpoint.mountChain ?? []) details.push(`  ${mount.filePath}:${mount.line} ${state.sourceLines[`${mount.filePath}:${mount.line}`] ?? ''}`);
   } else details.push('No matching routes');
-  const scroll = Math.min(state.evidenceScroll, Math.max(0, details.length - rows));
+  const tab = state.detailTab ?? 0;
+  const section = (heading: string, end?: string) => {
+    const first = details.indexOf(heading);
+    const last = end ? details.indexOf(end, first + 1) : details.length;
+    return first < 0 ? [] : details.slice(first, last < 0 ? details.length : last);
+  };
+  let panel = details;
+  if (tab === 1 && endpoint) {
+    panel = [`${endpoint.method} ${endpoint.path}`, '', ...section('Parameters:', 'Middleware:')];
+  } else if (tab === 2 && endpoint) {
+    panel = [`${endpoint.method} ${endpoint.path}`, '', ...details.filter(line =>
+      line.startsWith('Source:') || line.startsWith('Confidence:') || line.startsWith('Effect:') ||
+      line.startsWith('Uncertain:') || line.startsWith('Reason:') || line === 'This route could not be fully resolved.'),
+      '', ...section('Authentication:', 'Parameters:'), '', ...section('Middleware:', 'Path chain:'), ...section('Path chain:')];
+  } else if (tab === 3 && endpoint) {
+    const last = state.run.results[endpoint.id];
+    panel = [`${endpoint.method} ${endpoint.path}`, '', 'Run results:',
+      ...(last ? section('Last run:', 'Source:') : ['  No result yet. Press R to run permitted routes.'])];
+  }
+  if (state.showHelp) panel = [
+    'Keyboard shortcuts', '', '↑ / ↓     Select a route', 'Tab / ←→   Switch detail tabs',
+    '/         Filter by method or path', 'Space     Mark a route for testing',
+    'R         Run permitted tests', 'S         Open run summary',
+    'J / K     Scroll detail panel', '?         Close this help', 'Esc       Back to home',
+  ];
+  const scroll = Math.min(state.evidenceScroll, Math.max(0, panel.length - rows));
   const counts = summarizeResults(state.run.results);
   const completed = Object.keys(state.run.results).length;
   const total = state.run.routeIds.length;
@@ -90,10 +114,14 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
   const cyan = (s: string) => (noColor ? s : `\x1b[36m${s}\x1b[0m`);
 
   const headerText = progress || `>_ Routes explorer · ${routes.length} ${routes.length === 1 ? 'route' : 'routes'}   Esc back`;
+  const tabs = ['Overview', 'Request', 'Evidence', 'Results'];
+  const tabBar = tabs.map((label, index) => index === tab
+    ? (noColor ? `[${label}]` : `\x1b[1m\x1b[36m[${label}]\x1b[0m`)
+    : dim(label)).join(' ');
   const lines = [
     bold(fit(headerText)),
-    cyan(fit(`Filter: ${state.filter}${state.filtering ? '▏' : ''}`)),
-    dim(fit(`${start ? `↑ ${start} more` : '─'.repeat(width)}`)),
+    cyan(fit(`Filter: ${state.filter || (state.filtering ? '' : 'all routes')}${state.filtering ? '▏' : ''}   ·   ${state.markedRouteIds.length} marked`)),
+    `${dim(fit(start ? `↑ ${start} more` : 'ROUTES', listWidth))} ${dim('│')} ${truncateWidth(tabBar, detailWidth)}`,
   ];
   for (let i = 0; i < rows; i++) {
     const route = routes[start + i];
@@ -103,16 +131,17 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
     const isSelected = Boolean(route && start + i === selected);
     let renderedLabel = plainLabel;
     if (isSelected) {
-      renderedLabel = `\x1b[7m${plainLabel}\x1b[27m`;
+      renderedLabel = noColor ? fit('› ' + plainLabel.slice(2), listWidth) : `\x1b[7m${plainLabel}\x1b[27m`;
     } else if (route && !noColor) {
       const pill = methodPill(route.method, noColor);
       renderedLabel = plainLabel.replace(route.method, pill);
     }
-    const rawDetail = details[scroll + i] ?? '';
+    const rawDetail = panel[scroll + i] ?? '';
     const detailText = fit(rawDetail, detailWidth);
     let styledDetail = detailText;
     if (!noColor && rawDetail) {
-      if (scroll + i === 0 && endpoint) {
+      if (scroll + i === 0 && state.showHelp) styledDetail = bold(detailText);
+      else if (scroll + i === 0 && endpoint) {
         const pill = methodPill(endpoint.method, noColor);
         styledDetail = detailText.replace(endpoint.method, pill);
       } else if (rawDetail.endsWith(':') && !rawDetail.startsWith(' ')) {
@@ -141,8 +170,8 @@ export function viewExplorer(state: AppState, options: ViewOptions = {}): string
     lines.push(`${renderedLabel} ${dim('│')} ${styledDetail}`);
   }
   const below = routes.length - start - rows;
-  const more = Math.max(0, details.length - scroll - rows);
+  const more = Math.max(0, panel.length - scroll - rows);
   lines.push(dim(fit(`${below > 0 ? `↓ ${below} more` : ''}${more ? `   … ${more} more lines` : ''}`)));
-  lines.push(dim(fit('↑↓ routes   / filter   Space mark   R run   S summary   J/K evidence   Esc back   q quit')));
+  lines.push(dim(fit('↑↓ routes   Tab/←→ details   / filter   Space mark   R run   S summary   ? help   J/K scroll   Esc back')));
   return lines.slice(0, height);
 }

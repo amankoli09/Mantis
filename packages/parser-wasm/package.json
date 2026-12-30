@@ -10,5 +10,5 @@
   "files": ["dist"],
   "dependencies": { "web-tree-sitter": "^0.25.10" },
   "devDependencies": { "tree-sitter-wasms": "0.1.13" },
-  "scripts": { "build": "pnpm run copy:wasm && tsup && mkdir -p dist/wasm && cp src/wasm/*.wasm dist/wasm/", "copy:wasm": "mkdir -p src/wasm && cp node_modules/tree-sitter-wasms/out/tree-sitter-python.wasm node_modules/tree-sitter-wasms/out/tree-sitter-java.wasm node_modules/tree-sitter-wasms/out/tree-sitter-go.wasm src/wasm/", "typecheck": "tsc --noEmit", "test": "vitest run", "lint": "eslint src tests" }
+  "scripts": { "build": "node copy-wasm.mjs && tsup && node copy-wasm.mjs --dist", "copy:wasm": "node copy-wasm.mjs", "typecheck": "tsc --noEmit", "test": "vitest run", "lint": "eslint src tests" }
 }

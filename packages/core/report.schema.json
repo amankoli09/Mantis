@@ -313,6 +313,10 @@
                   "body": {
                     "type": "string"
                   },
+                  "bodyEncoding": {
+                    "type": "string",
+                    "const": "base64"
+                  },
                   "effect": {
                     "type": "string",
                     "enum": [
@@ -470,6 +474,10 @@
                     "body": {
                       "type": "string"
                     },
+                    "bodyEncoding": {
+                      "type": "string",
+                      "const": "base64"
+                    },
                     "effect": {
                       "type": "string",
                       "enum": [
@@ -522,6 +530,10 @@
                     },
                     "body": {
                       "type": "string"
+                    },
+                    "bodyEncoding": {
+                      "type": "string",
+                      "const": "base64"
                     },
                     "effect": {
                       "type": "string",

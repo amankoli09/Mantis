@@ -97,8 +97,8 @@ try {
 
   console.log(`   ✓ Whitelist enforced: ${tarList.length} items verified with 0 forbidden files.`);
 
-  // The package includes the Tree-sitter runtime and three language grammars.
-  const MAX_COMPRESSED_KB = 850;
+  // Includes the Tree-sitter runtime and Python, Java, Go, C#, PHP and Ruby grammars.
+  const MAX_COMPRESSED_KB = 1600;
   if (sizeKb > MAX_COMPRESSED_KB) {
     throw new Error(
       `Tarball size (${sizeKb.toFixed(1)} KB) exceeds budget of ${MAX_COMPRESSED_KB} KB`,

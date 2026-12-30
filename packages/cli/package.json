@@ -84,6 +84,7 @@
     "@mantis/adapter-nextjs": "workspace:*",
     "@mantis/adapter-spring": "workspace:*",
     "@mantis/core": "workspace:*",
+    "@mantis/parser-wasm": "workspace:*",
     "@mantis/runner": "workspace:*"
   }
 }

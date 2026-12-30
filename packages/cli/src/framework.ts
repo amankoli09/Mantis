@@ -1,8 +1,15 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import type { FrameworkAdapter } from '@mantis/core';
+import { detectPolyglot, PolyglotAdapter } from './adapters/polyglot.js';
 
-export type ProjectFramework = 'express' | 'fastify' | 'hono' | 'koa' | 'nestjs' | 'nextjs' | 'fastapi' | 'flask' | 'django' | 'spring' | 'go';
+export type ProjectFramework = 'express' | 'fastify' | 'hono' | 'koa' | 'nestjs' | 'nextjs' | 'fastapi' | 'flask' | 'django' | 'spring' | 'go' | 'aspnet' | 'laravel' | 'rails';
+export const PROJECT_FRAMEWORKS: readonly ProjectFramework[] = ['express', 'fastify', 'hono', 'koa', 'nestjs', 'nextjs', 'fastapi', 'flask', 'django', 'spring', 'go', 'aspnet', 'laravel', 'rails'];
+export function parseAdapterName(name?: string): ProjectFramework | undefined {
+  if (name === undefined) return undefined;
+  if (!PROJECT_FRAMEWORKS.includes(name as ProjectFramework)) throw new Error(`Unknown adapter "${name}". Choose from ${PROJECT_FRAMEWORKS.join(', ')}.`);
+  return name as ProjectFramework;
+}
 export type FrameworkDetection =
   | { status: 'selected'; framework: ProjectFramework }
   | { status: 'ambiguous' }
@@ -72,8 +79,12 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
     } catch { /* Unreadable or unparseable entry: preserve manifest evidence. */ }
   }
   if (found.size > 1) return { status: 'ambiguous' };
-  const framework = [...found][0];
-  if (framework) return { status: 'selected', framework };
+  for (const stack of ['aspnet', 'laravel', 'rails'] as const) {
+    if (await detectPolyglot(resolved, stack)) found.add(stack);
+  }
+  if (found.size > 1) return { status: 'ambiguous' };
+  const detected = [...found][0];
+  if (detected) return { status: 'selected', framework: detected };
   // Python, Java (Spring), and Go adapters use source/manifest-level detection
   // because they do not have a package.json. Keep this lazy so JS projects do
   // not load their parsers unless their normal entry-point scan found nothing.
@@ -97,10 +108,17 @@ export async function detectProjectFramework(root: string): Promise<FrameworkDet
   return (await detectExpress(resolved)).detected ? { status: 'selected', framework: 'express' } : { status: 'not-found' };
 }
 
-export async function loadProjectAdapter(root: string): Promise<FrameworkAdapter> {
+export async function loadProjectAdapter(root: string, requested?: ProjectFramework): Promise<FrameworkAdapter> {
+  if (requested) return loadNamedAdapter(requested);
   const detection = await detectProjectFramework(root);
   if (detection.status === 'ambiguous') throw new Error(MIXED_FRAMEWORK_MESSAGE);
   if (detection.status === 'not-found') throw new Error(NO_FRAMEWORK_MESSAGE);
+  return loadNamedAdapter(detection.framework);
+}
+
+async function loadNamedAdapter(framework: ProjectFramework): Promise<FrameworkAdapter> {
+  const detection = { framework };
+  if (framework === 'aspnet' || framework === 'laravel' || framework === 'rails') return new PolyglotAdapter(framework);
   if (detection.framework === 'nestjs') {
     const { NestjsAdapter } = await import('@mantis/adapter-nestjs');
     return new NestjsAdapter();
@@ -146,7 +164,7 @@ export async function loadProjectAdapter(root: string): Promise<FrameworkAdapter
 }
 
 /** Detect and scan any adapter shipped with the CLI. */
-export async function scanProjectWithAdapter(root: string) {
-  const adapter = await loadProjectAdapter(root);
+export async function scanProjectWithAdapter(root: string, requested?: ProjectFramework) {
+  const adapter = await loadProjectAdapter(root, requested);
   return adapter.scan(root);
 }
