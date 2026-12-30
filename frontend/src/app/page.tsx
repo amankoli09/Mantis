@@ -53,6 +53,14 @@ const frameworks = [
   'Spring / Go',
 ];
 
+const installSteps = [
+  { title: 'Install in your backend folder', command: 'npm install --save-dev @mantis-dev/mantis@alpha' },
+  { title: 'Discover your routes', command: 'npx mantis scan .' },
+  { title: 'Preview tests against your running API', command: 'npx mantis test . --base-url http://127.0.0.1:3000 --dry-run' },
+  { title: 'Run permitted tests', command: 'npx mantis test . --base-url http://127.0.0.1:3000' },
+  { title: 'Explore in the terminal UI', command: 'npx mantis ui . --base-url http://127.0.0.1:3000' },
+];
+
 function Planes({ small = false }: { small?: boolean }) {
   if (small)
     return (
@@ -136,7 +144,8 @@ export default function HomePage() {
   const root = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(0);
   const [copied, setCopied] = useState(false);
-  const [installCopied, setInstallCopied] = useState(false);
+  const [copiedStep, setCopiedStep] = useState<number | null>(null);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [menu, setMenu] = useState(false);
   const accordionTimeline = useRef<gsap.core.Timeline | null>(null);
   const accordionReady = useRef(false);
@@ -329,33 +338,45 @@ export default function HomePage() {
           <div>
             <span className={styles.installEyebrow}>AVAILABLE ON NPM · PUBLIC ALPHA</span>
             <h2 id="install-heading">Bring Mantis to your backend.</h2>
-            <p>Install in your project directory. Requires Node.js 20 or newer.</p>
+            <p>Install in your backend project directory. Requires Node.js 20 or newer.</p>
+            <p>Start your API separately before testing or opening the terminal UI. Replace the example URL with your API’s actual address.</p>
           </div>
           <div className={styles.installActions}>
-            <div className={styles.installCommand}>
-              <code>npm install --save-dev @mantis-dev/mantis@alpha</code>
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    await navigator.clipboard.writeText('npm install --save-dev @mantis-dev/mantis@alpha');
-                    setInstallCopied(true);
-                    window.setTimeout(() => setInstallCopied(false), 1800);
-                  } catch {
-                    setInstallCopied(false);
-                  }
-                }}
-                aria-label="Copy npm install command"
-              >
-                {installCopied ? 'Copied ✓' : 'Copy ↗'}
-              </button>
-            </div>
+            <ol className={styles.installSteps}>
+              {installSteps.map((step, i) => (
+                <li key={step.title}>
+                  <span className={styles.installStepTitle}>{i + 1}. {step.title}</span>
+                  <div className={styles.installCommand}>
+                    <code>{step.command}</code>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(step.command);
+                          setCopyFailed(false);
+                          setCopiedStep(i);
+                          window.setTimeout(() => setCopiedStep(current => current === i ? null : current), 1800);
+                        } catch {
+                          setCopiedStep(null);
+                          setCopyFailed(true);
+                        }
+                      }}
+                      aria-label={`Copy command to ${step.title.toLowerCase()}`}
+                    >
+                      {copiedStep === i ? 'Copied ✓' : 'Copy ↗'}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ol>
             <span role="status" className={styles.installStatus}>
-              {installCopied ? 'Install command copied.' : 'Then run npx mantis scan . from your backend folder.'}
+              {copyFailed ? 'Clipboard unavailable. Select and copy the command manually.' : copiedStep !== null ? 'Command copied.' : 'Tests use read-only effects by default. Review the dry run first.'}
             </span>
             <div className={styles.installLinks}>
               <a href="https://www.npmjs.com/package/@mantis-dev/mantis" target="_blank" rel="noreferrer">View package on npm ↗</a>
               <a href="/docs/index.html">Read the quick start ↗</a>
+              <a href="/docs/cli-reference.html#mantis-test-path">Testing and rerun commands ↗</a>
+              <a href="/docs/cli-reference.html#mantis-ui-path">Terminal UI guide ↗</a>
             </div>
           </div>
         </section>
