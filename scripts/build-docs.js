@@ -11,6 +11,7 @@ const repoRoot = path.resolve(__dirname, '..');
 
 export const DOCS_PAGES = [
   { slug: 'index', title: 'Quick Start', file: 'docs/site/quick-start.md' },
+  { slug: 'installation', title: 'Installation', file: 'docs/site/installation.md' },
   {
     slug: 'how-scanning-works',
     title: 'How Scanning Works',

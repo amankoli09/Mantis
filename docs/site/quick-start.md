@@ -8,10 +8,13 @@ Mantis is an evidence-backed static API Model extractor and safety-first runtime
 
 ## 1. Installation
 
-For the alpha, install the tarball supplied by the maintainer in your Express project. This avoids downloading an unrelated npm package with the same name:
+For the published alpha and the full scan, testing and terminal UI workflow,
+see the [Installation guide](installation.md).
+
+Install the published alpha in your backend project.
 
 ```bash
-npm install --save-dev /absolute/path/to/amankoli09-mantis-0.2.0-alpha.0.tgz
+npm install --save-dev @mantis-dev/mantis@alpha
 npx --no-install mantis --version
 npx --no-install mantis --help
 ```
