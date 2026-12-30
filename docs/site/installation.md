@@ -69,3 +69,5 @@ npx --no-install mantis report
 
 For more options, see the [CLI Reference](cli-reference.md) and
 [troubleshooting guide](troubleshooting.md).
+
+For a backend with an OpenAPI specification, see the [OpenAPI workflows](openapi.html) guide.

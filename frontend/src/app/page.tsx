@@ -5,6 +5,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useLenis } from 'lenis/react';
 import styles from './page.module.css';
+import RoutePreview from '../components/RoutePreview';
 
 const capabilities = [
   {
@@ -51,6 +52,10 @@ const frameworks = [
   'Flask',
   'Django',
   'Spring / Go',
+  'ASP.NET Core',
+  'Laravel',
+  'Rails',
+  'OpenAPI',
 ];
 
 function Planes({ small = false }: { small?: boolean }) {
@@ -356,6 +361,7 @@ export default function HomePage() {
             <div className={styles.installLinks}>
               <a href="https://www.npmjs.com/package/@mantis-dev/mantis" target="_blank" rel="noreferrer">View package on npm ↗</a>
               <a href="/docs/installation.html">Installation guide ↗</a>
+              <a href="/docs/openapi.html">OpenAPI guide ↗</a>
               <a href="/docs/index.html">Read the quick start ↗</a>
             </div>
           </div>
@@ -364,13 +370,13 @@ export default function HomePage() {
           <p>A SHARED API MODEL. A GROWING FRAMEWORK ECOSYSTEM.</p>
           <div>
             {frameworks.map((name, i) => (
-              <a href="/docs/index.html" key={name} className={styles[`framework${i}`]}>
+              <a href={name === 'OpenAPI' ? '/docs/openapi.html' : '/docs/index.html'} key={name} className={styles[`framework${i}`]}>
                 {name}
               </a>
             ))}
           </div>
           <span className={styles.frameworkNote}>
-            Express is our launch focus. Additional adapters are in development.
+            Source coverage varies by framework. Use OpenAPI for any backend with a supported specification.
           </span>
         </section>
         <section className={styles.promise}>
@@ -471,6 +477,7 @@ export default function HomePage() {
             </a>
           </div>
         </div>
+        <RoutePreview />
         <div className={styles.showcaseGrid}>
           <article className={`${styles.project} ${styles.projectOne}`} data-reveal>
             <div className={`${styles.projectArt} ${styles.discoveryArt}`}>
