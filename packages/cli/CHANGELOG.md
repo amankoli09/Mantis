@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-alpha.2
+
+- Add standalone OpenAPI scanning, testing and terminal exploration.
+- Expand framework discovery and runtime route inventory imports.
+- Support binary request samples and catch-all route parameters.
+- Open the interactive route explorer after scanning, with detail tabs and keyboard navigation.
+
 ## 0.2.0-alpha.1
 
 - Publish under the `@mantis-dev/mantis` organization scope.

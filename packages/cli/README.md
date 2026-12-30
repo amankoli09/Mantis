@@ -19,7 +19,8 @@ npx @mantis-dev/mantis@alpha ui
 After installing locally, the shortest interactive command is `npx mantis`.
 Use the directory containing your backend source and its start script. For a
 backend in a subdirectory, pass its path, for example `npx mantis ui ./backend`.
-The UI scans your source first. Open **Explore routes and evidence**, or press
+The UI scans your source and opens the route explorer automatically. Use arrow keys
+to select routes and Tab to switch detail panels. From home, open **Explore routes and evidence**, or press
 `t` on the home screen to run local read-only tests. Mantis attempts to start
 the detected development server when tests begin. If startup fails, the UI
 shows the command and error when available. Start your API separately and
@@ -95,3 +96,11 @@ Runtime testing defaults to read-only effects and loopback targets. Mutating and
 - [MIT license](https://github.com/amankoli09/Mantis/blob/main/LICENSE)
 
 The previous `@amankoli09/mantis` package remains available. Install the new scope explicitly to migrate.
+
+## OpenAPI input
+
+```bash
+npx mantis scan --spec ./openapi.yaml
+npx mantis test --spec ./openapi.yaml --base-url http://127.0.0.1:4000 --dry-run
+npx mantis ui --spec ./openapi.yaml --base-url http://127.0.0.1:4000
+```
