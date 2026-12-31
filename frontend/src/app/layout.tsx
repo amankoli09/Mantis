@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   description:
     'Point Mantis at your backend. It reads the code, maps every endpoint, and tests them safely. Then it shows you where your API breaks and the exact line to look at.',
   icons: {
-    icon: '/assets/logos/mantislogo.png',
+    icon: { url: '/mantis-favicon.png', type: 'image/png', sizes: '333x333' },
   },
 };
 
