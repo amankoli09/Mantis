@@ -99,6 +99,42 @@ jobs:
           node scripts/check-rails-export.mjs
       - run: pnpm exec vitest run packages/core/tests/media-serialization.test.ts packages/cli/tests/import-routes.test.ts
 
+  independent-inventories:
+    name: Independent inventory (${{ matrix.inventory }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - inventory: eshop
+            repository: dotnet-architecture/eShopOnWeb
+            ref: 4da8212117e87d808d4bbc7da6286fd2147ce606
+          - inventory: laravel
+            repository: laravel/laravel
+            ref: a61022aaf79c999f26d5e3054ec5cd59d7cce6a2
+          - inventory: forem
+            repository: forem/forem
+            ref: 3a13fcd2d1ca600acf53068f4032b1302124fba9
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: .external-inventory
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - name: Compare pinned route declarations
+        run: node scripts/check-route-inventory.mjs research/route-inventories/${{ matrix.inventory }}.json .external-inventory
+
   dependency-audit:
     name: Dependency Security Audit
     runs-on: ubuntu-latest
