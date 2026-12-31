@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import console from 'node:console';
 import { fileURLToPath, URL } from 'node:url';
+import { compareRouteInventory } from './route-inventory-metrics.mjs';
 
 const [inventoryFile, project] = process.argv.slice(2);
 if (!inventoryFile || !project) throw new Error('Usage: node scripts/check-route-inventory.mjs <inventory.json> <checkout>');
@@ -13,9 +14,7 @@ const cli = fileURLToPath(new URL('../packages/cli/dist/bin.js', import.meta.url
 const result = spawnSync(process.execPath, [cli, 'scan', project, '--adapter', inventory.adapter, '--json'], { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 });
 if (result.status !== 0) throw new Error(result.stderr || 'Scan failed');
 const model = JSON.parse(result.stdout);
-const actual = new Set(model.endpoints.filter(e => e.provenance.filePath.replaceAll('\\', '/').includes(inventory.scope)).map(e => e.id));
-const expected = new Set(inventory.routes);
-const missing = [...expected].filter(id => !actual.has(id));
-const extra = inventory.completeWithinScope ? [...actual].filter(id => !expected.has(id)) : [];
-console.log(JSON.stringify({ repository: inventory.repository, expected: expected.size, matched: expected.size - missing.length, missing, extra }, null, 2));
-if (missing.length || extra.length) process.exitCode = 1;
+const actual = model.endpoints.filter(e => e.provenance.filePath.replaceAll('\\', '/').includes(inventory.scope)).map(e => e.id);
+const metrics = compareRouteInventory(inventory.routes, actual, inventory.completeWithinScope === true);
+console.log(JSON.stringify({ repository: inventory.repository, commit: inventory.commit, scope: inventory.scope, completeWithinScope: inventory.completeWithinScope === true, ...metrics }, null, 2));
+if (metrics.missing.length || metrics.extra.length) process.exitCode = 1;

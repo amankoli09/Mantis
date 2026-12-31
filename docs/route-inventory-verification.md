@@ -28,6 +28,31 @@ The checker verifies the checkout commit. It checks for extra routes only
 when the inventory marks its scope complete. It does not execute the checked
 out application.
 
+The checker reports recall and precision as fractions. Precision is null for
+partial inventories or when no routes were detected. CI runs the three pinned
+inventories on Linux. These checks measure declarations within the recorded
+scope, not live authorization or complete application behavior.
+
+## Express development benchmarks
+
+With the pinned checkouts described in `benchmarks/RESULTS.md` available under
+`benchmarks/.clones`, build the packages and run:
+
+```bash
+node scripts/measure-express-benchmarks.mjs
+```
+
+The script verifies each checkout revision and prints exact-ID matches, missing
+and extra routes, precision, recall and uncertain counts. These repositories
+have informed extractor development and are not a held-out evaluation.
+
+After adding literal route-table `forEach` mount support, the local scan matched
+60 of 61 labeled IDs across five repositories, with 62 detected IDs. The
+`node-express-boilerplate` scope matched 14 of 14 and also detected `OPTIONS /*`.
+The remaining exact-ID mismatch is `GET *` versus `GET /*` in `node-todo`.
+Computed paths, mutable tables and complex callbacks still require a runtime
+inventory or an OpenAPI specification.
+
 ## Framework runtime checks
 
 After building packages, run `node scripts/check-aspnet-export.mjs` with

@@ -217,7 +217,7 @@ Diagnostics report non-fatal syntax problems, unresolved module references, dyna
 
 Empirical validation on real-world open-source Express repositories (benchmarked in `M1-03`) identified specific architectural patterns that represent current static analysis boundaries:
 
-### 1. Dynamic Route Array Loops (e.g. `node-express-boilerplate`)
+### 1. Dynamic Route Array Loops
 
 - **Pattern**:
   ```javascript
@@ -229,12 +229,12 @@ Empirical validation on real-world open-source Express repositories (benchmarked
     router.use(route.path, route.route);
   });
   ```
-- **Limitation**:
-  Mantis performs static AST analysis without evaluating JavaScript runtime execution. It does not execute `Array.prototype.forEach()` loops or iterate object collections at scan time.
-- **Observed Impact**:
-  Subrouters (`authRoute`, `userRoute`) cannot be bound to their loop-mounted prefixes. The subrouters are extracted with root paths tagged as `confidence: "uncertain"` with diagnostics `MT-R002` and `MT-R004`.
-- **Remediation**:
-  Explicit, declarative mounts (`router.use('/auth', authRoute); router.use('/users', userRoute);`) allow 100% confirmed static extraction.
+- Mantis resolves this pattern when the table is a single-use constant literal,
+  each path is a literal string, and the callback consists of one mount call.
+  It does not execute application code. Computed paths, mutable tables and
+  complex callbacks remain unresolved.
+- For unsupported patterns, use explicit mounts or import a runtime route
+  inventory as described in [adapter development](adapter-development.md).
 
 ### 2. Dynamic Barrel Re-exports & Computed Exports
 

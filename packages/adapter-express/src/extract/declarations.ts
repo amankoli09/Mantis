@@ -36,6 +36,7 @@ import {
   mergeAndSortParams,
 } from './param-inference.js';
 import { inferEffectFromHandler } from './effect-inference.js';
+import { resolveStaticMountLoop } from './static-mount-loop.js';
 import {
   extractZodSchemasFromHandler,
   extractZodSchemasFromMiddlewareCall,
@@ -512,6 +513,20 @@ export function extractFileDeclarations(
 
       // 1. Check for app.use('/prefix', ...) or router.use(...) mounts & middlewares
       if ((appBinding || routerRecord) && methodName === 'use' && node.arguments.length > 0) {
+        const staticMounts = resolveStaticMountLoop(pathNode);
+        if (staticMounts) {
+          for (const mount of staticMounts) {
+            mounts.push({
+              prefix: mount.prefix,
+              line: node.loc?.start.line ?? 1,
+              column: node.loc?.start.column,
+              mountFilePath: relFile,
+              sourceRouterId: routerRecord?.id,
+              target: { type: 'identifier', name: mount.target },
+            });
+          }
+          return;
+        }
         const firstArg = node.arguments[0];
         let candidateArgs = node.arguments;
 
