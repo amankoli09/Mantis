@@ -58,81 +58,51 @@ const frameworks = [
   'OpenAPI',
 ];
 
-function Planes({ small = false }: { small?: boolean }) {
-  if (small)
-    return (
-      <div className={`${styles.planes} ${styles.smallPlanes}`} aria-hidden="true">
-        {Array.from({ length: 7 }, (_, i) => (
-          <i key={i} style={{ '--i': i, '--depth': (i + 1) / 7 } as React.CSSProperties} />
-        ))}
-      </div>
-    );
-  const shapes = [
-    '0,-150 150,-95 150,257 0,200',
-    '218,-200 663,-30 663,451 218,284',
-    '737,-180 1422,80 1422,730 737,473',
-    '0,-180 377,-37 377,156 0,14',
-    '454,-160 877,0 877,327 454,173',
-    '950,-200 1165,-118 1165,222 950,141',
-    '1250,-170 1672,-10 1672,395 1250,249',
-  ];
+function TerminalStatement() {
+  const [paused, setPaused] = useState(false);
+
   return (
-    <div className={styles.gradientScene} aria-hidden="true">
-      <svg viewBox="0 0 1672 940" preserveAspectRatio="none" className={styles.panelScene}>
-        <defs>
-          <linearGradient
-            id="mantis-atmosphere"
-            x1="0"
-            y1="230"
-            x2="1672"
-            y2="250"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#ffdc9f" />
-            <stop offset=".28" stopColor="#f7dcd4" />
-            <stop offset=".46" stopColor="#c2b4f7" />
-            <stop offset=".72" stopColor="#91d6fa" />
-            <stop offset="1" stopColor="#69bafa" />
-          </linearGradient>
-          <linearGradient
-            id="mantis-glass"
-            x1="0"
-            y1="200"
-            x2="1672"
-            y2="350"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#fff7e8" />
-            <stop offset=".35" stopColor="#f4eafb" />
-            <stop offset=".7" stopColor="#daf1ff" />
-            <stop offset="1" stopColor="#d4e7ff" />
-          </linearGradient>
-          <linearGradient
-            id="mantis-fade"
-            x1="0"
-            y1="180"
-            x2="0"
-            y2="940"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop stopColor="#eff3f5" stopOpacity="0" />
-            <stop offset=".48" stopColor="#eff3f5" stopOpacity=".25" />
-            <stop offset="1" stopColor="#eff3f5" />
-          </linearGradient>
-        </defs>
-        <path fill="url(#mantis-atmosphere)" d="M0 0h1672v940H0z" />
-        {shapes.map((points, i) => (
-          <polygon
-            key={i}
-            points={points}
-            fill="url(#mantis-glass)"
-            fillOpacity={i < 3 ? '.46' : '.64'}
-            className={styles.glassPanel}
-            style={{ '--depth': (i + 1) / 7, '--i': i } as React.CSSProperties}
-          />
-        ))}
-        <path fill="url(#mantis-fade)" d="M0 0h1672v940H0z" />
-      </svg>
+    <section id="terminal-workflow" className={styles.promise} data-paused={paused}>
+      <div className={styles.promiseContent} data-reveal>
+        <p className={styles.promiseLabel}>From source code to confidence</p>
+        <p className={styles.promiseCopy}>
+          <span className={styles.promiseLead} aria-hidden="true">→</span>{' '}
+          We help developers see their APIs clearly.{' '}
+          <span className={styles.promiseAccent}>
+            Map every <span className={styles.promiseEnding}>route <span className={styles.promiseSymbol} aria-hidden="true">↗</span></span>
+          </span>
+          ,{' '}
+          <span className={styles.promiseAccent}>
+            test the <span className={styles.promiseEnding}>edges <span className={styles.promiseSymbol} aria-hidden="true">⌁</span></span>
+          </span>
+          , and{' '}
+          <span className={styles.promiseAccent}>
+            follow the <span className={styles.promiseEnding}>evidence <span className={styles.promiseSymbol} aria-hidden="true">⌘</span></span>
+          </span>{' '}
+          so you can{' '}
+          <span className={styles.promiseAccent}>
+            ship with <span className={styles.promiseEnding}>confidence <span className={styles.promiseSymbol} aria-hidden="true">↗</span></span>
+          </span>
+          . That’s Mantis.
+        </p>
+        <button
+          type="button"
+          className={styles.promiseControl}
+          onClick={() => setPaused(!paused)}
+        >
+          {paused ? 'Resume animation' : 'Pause animation'}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+function ProjectPlanes() {
+  return (
+    <div className={`${styles.planes} ${styles.smallPlanes}`} aria-hidden="true">
+      {Array.from({ length: 7 }, (_, i) => (
+        <i key={i} style={{ '--i': i } as React.CSSProperties} />
+      ))}
     </div>
   );
 }
@@ -235,37 +205,10 @@ export default function HomePage() {
   };
   return (
     <main ref={root} className={styles.experiment}>
-      <div
-        className={styles.topArea}
-        onPointerMove={(event) => {
-          if (
-            event.pointerType === 'touch' ||
-            window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          )
-            return;
-          const area = event.currentTarget.querySelector<HTMLElement>(`.${styles.gradientScene}`);
-          if (!area) return;
-          const box = area.getBoundingClientRect();
-          if (event.clientY > box.bottom) return;
-          area.style.setProperty(
-            '--pointer-x',
-            `${((event.clientX - box.left - box.width / 2) / box.width) * 18}px`,
-          );
-          area.style.setProperty(
-            '--pointer-y',
-            `${Math.max(-5, Math.min(5, (event.clientY - box.top - 260) / 55))}px`,
-          );
-        }}
-        onPointerLeave={(event) => {
-          const area = event.currentTarget.querySelector<HTMLElement>(`.${styles.gradientScene}`);
-          area?.style.setProperty('--pointer-x', '0px');
-          area?.style.setProperty('--pointer-y', '0px');
-        }}
-      >
-        <Planes />
+      <div className={styles.topArea}>
         <header className={styles.header}>
           <a href="/" aria-label="Mantis homepage" className={styles.brand}>
-            <img src="/assets/logos/mantislogo.png" width="100" height="37" alt="Mantis" />
+            <img src="/assets/logos/mantislogo.png" width="531" height="196" alt="Mantis" />
           </a>
           <button
             className={styles.menuToggle}
@@ -293,41 +236,30 @@ export default function HomePage() {
               Open source <span>↗</span>
             </a>
           </nav>
-          <a className={styles.darkButton} href="#install">
-            Get Mantis ↗
+          <a className={styles.headerAction} href="#install">
+            Get Mantis <span aria-hidden="true">↗</span>
           </a>
         </header>
-        <section className={styles.hero}>
-          <span className={styles.heroEyebrow}>A CLEARER VIEW OF YOUR BACKEND</span>
-          <h1>
-            Your code reveals the API.
-            <br />
-            Mantis tests its limits.
-          </h1>
-          <div className={styles.heroBottom}>
-            <p>
-              Discover your endpoints, test the boundaries,
-              <br />
-              and follow every finding back to the source.
+        <section className={styles.hero} aria-labelledby="hero-heading">
+          <img
+            className={styles.heroLandscape}
+            src="/assets/mantis-hero-landscape.webp"
+            width="1672"
+            height="941"
+            alt=""
+            fetchPriority="high"
+          />
+          <div className={styles.heroContent}>
+            <h1 id="hero-heading" aria-label="Discover and test your API">
+              <span className={styles.heroIntro} aria-hidden="true">Discover your API.</span>
+              <span className={styles.heroFinal} aria-hidden="true">Discover &amp; test your API.</span>
+            </h1>
+            <p className={styles.heroDescription}>
+              Find routes in your code or OpenAPI spec, then test them from your terminal.
             </p>
-            <a
-              className={styles.heroArrow}
-              href="#outcomes"
-              aria-label="Explore Mantis capabilities"
-            >
-              →
+            <a className={styles.heroAction} href="#install">
+              Get started <span aria-hidden="true">↓</span>
             </a>
-            <p>
-              All from your code.
-              <br />
-              All in your terminal.
-            </p>
-            <div className={styles.heroBadge}>
-              <span>
-                <i /> ALPHA / OPEN SOURCE
-              </span>
-              <small>Static first. Safety always.</small>
-            </div>
           </div>
         </section>
         <section id="install" className={styles.install} aria-labelledby="install-heading">
@@ -367,7 +299,7 @@ export default function HomePage() {
           </div>
         </section>
         <section className={styles.frameworks} aria-label="Framework ecosystem">
-          <p>A SHARED API MODEL. A GROWING FRAMEWORK ECOSYSTEM.</p>
+          <p>Frameworks and specifications</p>
           <div>
             {frameworks.map((name, i) => (
               <a href={name === 'OpenAPI' ? '/docs/openapi.html' : '/docs/index.html'} key={name} className={styles[`framework${i}`]}>
@@ -379,29 +311,7 @@ export default function HomePage() {
             Source coverage varies by framework. Use OpenAPI for any backend with a supported specification.
           </span>
         </section>
-        <section className={styles.promise}>
-          <span className={styles.statementLabel}>FROM SOURCE CODE TO CONFIDENCE</span>
-          <p data-reveal>
-            <span className={styles.statementArrow}>→</span> We help developers see their APIs
-            clearly.{' '}
-            <span className={styles.mintText}>
-              Map every route <b aria-hidden="true">↗</b>
-            </span>
-            ,{' '}
-            <span className={styles.peachText}>
-              test the edges <b aria-hidden="true">⌁</b>
-            </span>
-            , and{' '}
-            <span className={styles.violetText}>
-              follow the evidence <b aria-hidden="true">⌘</b>
-            </span>{' '}
-            so you can{' '}
-            <span className={styles.roseText}>
-              ship with confidence <b aria-hidden="true">↗</b>
-            </span>
-            . That’s Mantis.
-          </p>
-        </section>
+        <TerminalStatement />
       </div>
       <section className={styles.outcomes} id="outcomes">
         <div className={styles.sectionHeading}>
@@ -481,7 +391,7 @@ export default function HomePage() {
         <div className={styles.showcaseGrid}>
           <article className={`${styles.project} ${styles.projectOne}`} data-reveal>
             <div className={`${styles.projectArt} ${styles.discoveryArt}`}>
-              <Planes small />
+              <ProjectPlanes />
               <div className={styles.endpointMap}>
                 <div>
                   <span>✳</span> API MODEL <small>source → clarity</small>
@@ -506,7 +416,7 @@ export default function HomePage() {
           </article>
           <article className={`${styles.project} ${styles.projectTwo}`} data-reveal>
             <div className={`${styles.projectArt} ${styles.testingArt}`}>
-              <Planes small />
+              <ProjectPlanes />
               <div className={styles.testCard}>
                 <div className={styles.miniHeader}>
                   <span>mantis / test plan</span>
@@ -543,7 +453,7 @@ export default function HomePage() {
           </article>
           <article className={`${styles.project} ${styles.projectThree}`} data-reveal>
             <div className={`${styles.projectArt} ${styles.evidenceArt}`}>
-              <Planes small />
+              <ProjectPlanes />
               <div className={styles.findingCard}>
                 <span className={styles.findingTag}>REVIEW FINDING</span>
                 <h4>Follow the evidence.</h4>
@@ -568,7 +478,7 @@ export default function HomePage() {
           </article>
           <article className={`${styles.project} ${styles.projectFour}`} data-reveal>
             <div className={`${styles.projectArt} ${styles.regressionArt}`}>
-              <Planes small />
+              <ProjectPlanes />
               <div className={styles.pinDiagram}>
                 <span>baseline</span>
                 <i>↓</i>
@@ -588,11 +498,8 @@ export default function HomePage() {
       </section>
       <section className={styles.finalCta}>
         <div>
-          <span>YOUR NEXT STEP STARTS AT THE SOURCE.</span>
           <h2>
-            Make room
-            <br />
-            for better APIs.
+            Run your first API scan.
           </h2>
         </div>
         <a
@@ -604,14 +511,36 @@ export default function HomePage() {
           Get Mantis on npm ↗
         </a>
       </section>
-      <footer className={styles.footer}>
-        <img src="/assets/logos/mantislogo.png" alt="Mantis" width="85" height="32" />
-        <span>STATIC FIRST. SAFETY ALWAYS.</span>
-        <div>
-          <a href="https://github.com/amankoli09/Mantis" target="_blank" rel="noreferrer">
-            GitHub ↗
-          </a>
-          <a href="/docs/index.html">Documentation ↗</a>
+      <footer id="footer" className={styles.footer}>
+        <div className={styles.footerCard}>
+          <div className={styles.footerTop}>
+            <div className={styles.footerBrand}>
+              <img src="/mantis-favicon.png" alt="" width="40" height="40" />
+              <span>Mantis</span>
+            </div>
+            <nav className={styles.footerNav} aria-label="Footer">
+              <div>
+                <h3>Explore</h3>
+                <a href="#install">Get started</a>
+                <a href="#inside">How it works</a>
+              </div>
+              <div>
+                <h3>Docs</h3>
+                <a href="/docs/index.html">Quick start</a>
+                <a href="/docs/openapi.html">OpenAPI guide</a>
+                <a href="/docs/cli-reference.html">CLI reference</a>
+              </div>
+              <div>
+                <h3>Project</h3>
+                <a href="https://github.com/amankoli09/Mantis">GitHub ↗</a>
+                <a href="https://www.npmjs.com/package/@mantis-dev/mantis">npm ↗</a>
+              </div>
+            </nav>
+          </div>
+          <div className={styles.footerBottom}>
+            <span>© {new Date().getFullYear()} Mantis</span>
+            <a href="#experiment-nav">Back to top ↑</a>
+          </div>
         </div>
       </footer>
     </main>
