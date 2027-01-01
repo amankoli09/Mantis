@@ -259,10 +259,8 @@ export async function testCommand(
     } catch (err) {
       console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
       console.error(`Details: ${(err as Error).message}`);
-      console.error(
-        'Likely causes: The backend server is not running, listening on a different port, or blocked by local firewall.',
-      );
-      console.error('Hint: Start your server, verify the port, then rerun "mantis test".\n');
+      console.error('Hint: Check the backend folder or start your server separately, then rerun the test.');
+      console.error('Use --base-url for its actual address. Configure server.command in mantis.config.json to override startup.\n');
       return 2;
     }
     if (managedServer.started) {
@@ -283,10 +281,7 @@ export async function testCommand(
       await managedServer.stop();
       console.error(`\nTarget Unreachable: Could not connect to baseUrl "${config.baseUrl}".`);
       console.error(`Details: ${preflight.error}`);
-      console.error(
-        'Likely causes: The backend server is not running, listening on a different port, or blocked by local firewall.',
-      );
-      console.error('Hint: Start your server, verify the port, then rerun "mantis test".\n');
+      console.error('Hint: Start the API and use --base-url with its actual address, then retry.\n');
       return 2;
     }
   }

@@ -1,4 +1,5 @@
 import { spawn, type ChildProcess } from 'node:child_process';
+import spawnPortable from 'cross-spawn';
 import { promises as fs } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
@@ -172,6 +173,15 @@ async function fileExists(filePath: string): Promise<boolean> {
   }
 }
 
+async function packageManagerFor(projectRoot: string, declaration?: string): Promise<string> {
+  const declared = declaration?.match(/^(npm|pnpm|yarn|bun)@/)?.[1];
+  if (declared) return declared;
+  if (await fileExists(path.join(projectRoot, 'pnpm-lock.yaml'))) return 'pnpm';
+  if (await fileExists(path.join(projectRoot, 'yarn.lock'))) return 'yarn';
+  if (await fileExists(path.join(projectRoot, 'bun.lock')) || await fileExists(path.join(projectRoot, 'bun.lockb'))) return 'bun';
+  return 'npm';
+}
+
 /**
  * Infers a server start command from the project layout and framework.
  */
@@ -191,12 +201,14 @@ export async function detectServerCommand(
       const pkg = JSON.parse(await fs.readFile(pkgPath, 'utf8')) as {
         scripts?: Record<string, string>;
         main?: string;
+        packageManager?: string;
       };
+      const manager = await packageManagerFor(projectRoot, pkg.packageManager);
       if (pkg.scripts?.dev) {
-        return { command: 'npm', args: ['run', 'dev'], cwd: projectRoot };
+        return { command: manager, args: ['run', 'dev'], cwd: projectRoot };
       }
       if (pkg.scripts?.start) {
-        return { command: 'npm', args: ['start'], cwd: projectRoot };
+        return { command: manager, args: ['run', 'start'], cwd: projectRoot };
       }
       if (pkg.main) {
         const isTs = pkg.main.endsWith('.ts') || pkg.main.endsWith('.mts');
@@ -302,7 +314,7 @@ export async function ensureServerRunning(options: EnsureServerOptions): Promise
   }
 
   const renderedCommand = `${spec.command} ${spec.args.join(' ')}`.trim();
-  const child: ChildProcess = spawn(spec.command, spec.args, {
+  const child: ChildProcess = spawnPortable(spec.command, spec.args, {
     cwd: spec.cwd,
     detached: process.platform !== 'win32',
     stdio: ['ignore', 'ignore', 'pipe'],
@@ -332,13 +344,20 @@ export async function ensureServerRunning(options: EnsureServerOptions): Promise
     exitSignal = signal;
   });
 
+  let windowsTermination: Promise<void> | undefined;
   const killChild = (signal: NodeJS.Signals = 'SIGTERM') => {
     if (!child.pid) return;
     try {
       if (process.platform !== 'win32') {
         process.kill(-child.pid, signal);
       } else {
-        child.kill(signal);
+        // Windows shims can spawn a separate process tree. Terminate only the
+        // tree created for this managed server, including its descendants.
+        windowsTermination ??= new Promise<void>((resolve) => {
+          const killer = spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
+          killer.once('error', () => { child.kill(signal); resolve(); });
+          killer.once('close', (code) => { if (code !== 0) child.kill(signal); resolve(); });
+        });
       }
     } catch {
       // Process may already be gone
@@ -369,6 +388,7 @@ export async function ensureServerRunning(options: EnsureServerOptions): Promise
     process.off('SIGTERM', onSignal);
     process.off('exit', onSignal);
     killChild('SIGTERM');
+    if (windowsTermination) await windowsTermination;
     const deadline = Date.now() + 1000;
     while (groupAlive() && Date.now() < deadline) {
       await new Promise((r) => setTimeout(r, 25));

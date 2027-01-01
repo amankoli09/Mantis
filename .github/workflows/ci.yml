@@ -97,7 +97,7 @@ jobs:
         run: |
           gem install actionpack -v 6.1.7.10 --no-document
           node scripts/check-rails-export.mjs
-      - run: pnpm exec vitest run packages/core/tests/media-serialization.test.ts packages/cli/tests/import-routes.test.ts
+      - run: pnpm exec vitest run packages/core/tests/media-serialization.test.ts packages/cli/tests/import-routes.test.ts packages/runner/tests/server-manager.test.ts packages/cli/tests/tui-entry.test.ts
 
   independent-inventories:
     name: Independent inventory (${{ matrix.inventory }})

@@ -39,6 +39,7 @@ export default defineConfig({
     '@babel/traverse',
     '@babel/types',
     'commander',
+    'cross-spawn',
     'picocolors',
     'undici',
     'yaml',

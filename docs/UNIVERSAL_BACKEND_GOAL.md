@@ -3,7 +3,9 @@
 The standalone workflow is available through `--spec`. See
 [OpenAPI usage](standalone-openapi.md) and [adapter development](adapter-development.md)
 for commands and coverage limits. Platform verification requires the CI matrix
-and independent route inventories.
+and independent route inventories. The CI workflow defines Windows smoke
+checks and pinned Linux inventory checks. A successful remote Windows run
+remains necessary to confirm Windows behavior for a new release.
 
 ## Goal
 

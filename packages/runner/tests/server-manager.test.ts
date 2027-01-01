@@ -77,6 +77,17 @@ describe('server-manager', () => {
     });
   });
 
+  it('uses the declared package manager before lockfiles, then falls back to lockfiles', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-manager-'));
+    tempDirs.push(dir);
+    const pkg = path.join(dir, 'package.json');
+    await fs.writeFile(pkg, JSON.stringify({ scripts: { dev: 'node server.js' } }));
+    await fs.writeFile(path.join(dir, 'pnpm-lock.yaml'), '');
+    expect(await detectServerCommand(dir, 'express')).toEqual({ command: 'pnpm', args: ['run', 'dev'], cwd: dir });
+    await fs.writeFile(pkg, JSON.stringify({ packageManager: 'yarn@4.0.0', scripts: { start: 'node server.js' } }));
+    expect(await detectServerCommand(dir, 'express')).toEqual({ command: 'yarn', args: ['run', 'start'], cwd: dir });
+  });
+
   it('auto-starts and stops a Node server when not already running', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-autostart-'));
     tempDirs.push(dir);

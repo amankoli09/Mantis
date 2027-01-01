@@ -66,6 +66,7 @@
     "@babel/types": "^7.29.8",
     "@termuijs/ui": "^0.1.7",
     "commander": "^13.1.0",
+    "cross-spawn": "^7.1.2",
     "picocolors": "^1.1.1",
     "undici": "^6.21.1",
     "yaml": "^2.9.1",

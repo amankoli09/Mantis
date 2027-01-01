@@ -129,6 +129,13 @@ You do not need to start your server before running `mantis test .`. When nothin
 
 Set `"autoStart": false` to disable spawning (for example in CI where the server is started separately). Auto-start is skipped for `--dry-run` and for non-loopback targets, even when `allowRemote: true`. Auto-start executes the project start command, so use it only with trusted projects. If the process exits early or never becomes ready, Mantis prints the start command and the tail of its stderr.
 
+For JavaScript projects, Mantis selects the package manager from the
+`packageManager` field, then the lockfile, and defaults to npm. Install that
+manager and the project dependencies before testing. If startup fails, check
+the working directory and command in the error, set `server.command` and
+`server.cwd` as needed, or start the API separately and pass its address with
+`--base-url`. The terminal UI also lets you change the target URL with `u`.
+
 ---
 
 ## Safety Safeguards & Precedence Rules

@@ -436,6 +436,9 @@ importers:
       commander:
         specifier: ^13.1.0
         version: 13.1.0
+      cross-spawn:
+        specifier: ^7.1.2
+        version: 7.1.2
       picocolors:
         specifier: ^1.1.1
         version: 1.1.1
@@ -522,6 +525,9 @@ importers:
       '@mantis/core':
         specifier: workspace:*
         version: link:../core
+      cross-spawn:
+        specifier: ^7.1.2
+        version: 7.1.2
       undici:
         specifier: ^6.21.1
         version: 6.29.1
