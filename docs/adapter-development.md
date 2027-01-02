@@ -46,8 +46,15 @@ Available names are `express`, `fastify`, `hono`, `koa`, `nestjs`,
 `nextjs`, `fastapi`, `flask`, `django`, `spring`, `go`, `aspnet`,
 `laravel` and `rails`.
 
-The ASP.NET adapter handles attribute routes and literal minimal API mappings
-and groups. Laravel handles literal Route calls, group prefixes and resource
+The ASP.NET adapter handles attribute routes and literal Minimal API mappings.
+It combines nested `MapGroup` prefixes, including empty groups and inline
+chains. It resolves local `const string` values and string concatenation and
+follows unambiguous, same-file registration helpers with a single route-builder
+parameter and a `void` block body. This includes local functions and extension
+methods. It also records explicit authorization conventions in supported
+fluent chains. Runtime values, cross-file helpers, and unsupported method
+signatures may require a runtime route inventory. Laravel handles literal
+Route calls, group prefixes and resource
 routes. Rails handles literal routes, namespaces and resource routes in
 `config/routes.rb`. Custom conventions, dynamic registrations, controller
 behavior and security policies may require an OpenAPI document or manual

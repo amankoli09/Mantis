@@ -64,6 +64,212 @@ function pathParams(route: string): Endpoint['params'] {
 function normalizeRoute(route: string): string {
   return route.replace(/\{\*{1,2}([A-Za-z_][\w]*)\}/g, ':$1*').replace(/\{([A-Za-z_][\w]*)(?:[^}]*)\}/g, ':$1').replace(/(^|\/)\*([A-Za-z_][\w]*)/g, '$1:$2*');
 }
+type AspNetGroup = { prefix: string; auth: string };
+const aspNetRoot: AspNetGroup = { prefix: '', auth: '' };
+const groupConventions = new Set([
+  'RequireAuthorization', 'AllowAnonymous', 'WithTags', 'WithMetadata',
+  'WithOpenApi', 'WithDescription', 'WithSummary', 'AddEndpointFilter',
+  'AddEndpointFilterFactory', 'RequireCors', 'RequireRateLimiting',
+  'ExcludeFromDescription',
+]);
+
+function aspNetCall(node: SyntaxNode | undefined) {
+  if (node?.type !== 'invocation_expression') return undefined;
+  const fn = node.childByFieldName('function');
+  if (fn?.type !== 'member_access_expression') return undefined;
+  const receiver = fn.childByFieldName('expression');
+  const name = fn.childByFieldName('name')?.text;
+  return receiver && name ? { receiver, name, member: fn } : undefined;
+}
+
+function aspNetArgument(node: SyntaxNode, name: string) {
+  const list = node.children.find(child => child.type === 'argument_list');
+  const values = list?.children.filter(child => child.type === 'argument') ?? [];
+  const named = values.find(arg => arg.children.some(child =>
+    child.type === 'name_colon' && child.children[0]?.text === name));
+  const first = named ?? values[0];
+  if (!named && first?.children.some(child => child.type === 'name_colon')) return undefined;
+  return first?.children.filter(child => child.type !== 'name_colon' && child.type !== 'comment').at(-1);
+}
+
+type AspNetBinding = { group?: AspNetGroup; constant?: string };
+type AspNetBindings = Map<string, AspNetBinding>;
+
+function aspNetString(node: SyntaxNode | undefined, visible: AspNetBindings[], depth = 0): string | undefined {
+  if (!node || depth >= 64) return undefined;
+  // Escaped strings need decoding and can change the actual runtime prefix.
+  if (node.type === 'string_literal') return node.text.includes('\\') ? undefined : literal(node.text);
+  if (node.type === 'identifier') return visible.find(scope => scope.has(node.text))?.get(node.text)?.constant;
+  if (node.type === 'parenthesized_expression') return aspNetString(node.children[0], visible, depth + 1);
+  if (node.type !== 'binary_expression' || field(node, 'operator') !== '+') return undefined;
+  const left = aspNetString(node.childByFieldName('left'), visible, depth + 1);
+  const right = aspNetString(node.childByFieldName('right'), visible, depth + 1);
+  if (left === undefined || right === undefined || left.length + right.length > CONFIG_FILE_BYTES) return undefined;
+  return left + right;
+}
+
+const aspNetBuilderType = /(?:^|\.)(?:RouteGroupBuilder|IEndpointRouteBuilder)$/;
+
+function aspNetRegistration(node: SyntaxNode) {
+  const parameters = node.childByFieldName('parameters')?.children.filter(child => child.type === 'parameter') ?? [];
+  const parameter = parameters[0];
+  if (parameters.length !== 1 || !parameter || !aspNetBuilderType.test(field(parameter, 'type'))) return undefined;
+  if (field(node, 'type') !== 'void' || node.childByFieldName('body')?.type !== 'block') return undefined;
+  const extension = node.type === 'method_declaration';
+  if (extension && (
+    !node.children.some(child => child.type === 'modifier' && child.text === 'static') ||
+    !parameter.children.some(child => child.type === 'parameter_modifier' && child.text === 'this')
+  )) return undefined;
+  return { node, extension, name: field(node, 'name'), parameter: field(parameter, 'name'),
+    scope: node.parent?.type === 'global_statement' ? node.parent.parent?.raw.id : node.parent?.raw.id };
+}
+
+function scanAspNetMinimalRoutes(
+  root: SyntaxNode,
+  add: (verb: string, route: string, node: SyntaxNode, authText: string) => void,
+  unresolved: (node: SyntaxNode) => void,
+) {
+  type Scopes = Map<number, AspNetBindings>;
+  const registrations = new Map<number, NonNullable<ReturnType<typeof aspNetRegistration>>>();
+  for (const type of ['method_declaration', 'local_function_statement']) {
+    for (const node of descendants(root, type)) {
+      const registration = aspNetRegistration(node);
+      if (registration) registrations.set(node.raw.id, registration);
+    }
+  }
+  const registrationsByName = new Map<string, NonNullable<ReturnType<typeof aspNetRegistration>>[]>();
+  for (const registration of registrations.values()) {
+    const candidates = registrationsByName.get(registration.name) ?? [];
+    candidates.push(registration);
+    registrationsByName.set(registration.name, candidates);
+  }
+  const scopeTypes = new Set(['compilation_unit', 'block', 'switch_section',
+    'method_declaration', 'local_function_statement', 'lambda_expression', 'anonymous_method_expression']);
+  const bindings = (parents: SyntaxNode[], scopes: Scopes) => parents.filter(parent => scopeTypes.has(parent.type))
+    .map(parent => {
+      let scope = scopes.get(parent.raw.id);
+      if (!scope) { scope = new Map(); scopes.set(parent.raw.id, scope); }
+      return scope;
+    });
+  const resolve = (receiver: SyntaxNode, visible: AspNetBindings[], depth = 0): AspNetGroup | undefined => {
+    if (depth >= 64) return undefined;
+    if (receiver.type === 'identifier') {
+      const scope = visible.find(set => set.has(receiver.text));
+      return scope ? scope.get(receiver.text)?.group : aspNetRoot;
+    }
+    const call = aspNetCall(receiver);
+    if (!call) return undefined;
+    const parent = resolve(call.receiver, visible, depth + 1);
+    if (!parent) return undefined;
+    if (call.name === 'MapGroup') {
+      const prefix = aspNetString(aspNetArgument(receiver, 'prefix'), visible);
+      return prefix === undefined ? undefined : { prefix: join(parent.prefix, prefix), auth: parent.auth };
+    }
+    if (!groupConventions.has(call.name)) return undefined;
+    const auth = ['RequireAuthorization', 'AllowAnonymous'].includes(call.name) ? ' ' + call.name : '';
+    return { prefix: parent.prefix, auth: parent.auth + auth };
+  };
+
+  const declarations = ['variable_declarator', 'parameter', 'assignment_expression', 'invocation_expression']
+    .flatMap(type => descendants(root, type))
+    .sort((a, b) => a.raw.startIndex - b.raw.startIndex || b.raw.endIndex - a.raw.endIndex);
+  const events = new Map<number, Array<{ node: SyntaxNode; parents: SyntaxNode[] }>>();
+  for (const node of declarations) {
+    const parents = ancestors(node);
+    const owner = parents.find(parent => registrations.has(parent.raw.id))?.raw.id ?? root.raw.id;
+    const entries = events.get(owner) ?? [];
+    entries.push({ node, parents });
+    events.set(owner, entries);
+  }
+
+  const active = new Set<number>();
+  let expansions = 0;
+  const visit = (owner: number, scopes: Scopes) => {
+    active.add(owner);
+    for (const { node, parents } of events.get(owner) ?? []) {
+      const call = aspNetCall(node);
+      const method = call?.name.match(/^Map(Get|Post|Put|Patch|Delete|Head|Options)$/)?.[1];
+      const visible = bindings(parents, scopes);
+      if (node.type === 'invocation_expression' && !method) {
+        const fn = node.childByFieldName('function');
+        const name = call?.name ?? (fn?.type === 'identifier' ? fn.text : '');
+        const candidates = registrationsByName.get(name)?.filter(candidate => candidate.extension
+          ? !!call
+          : !call && parents.some(parent => parent.raw.id === candidate.scope));
+        if (!candidates?.length) continue;
+        const target = candidates.length === 1 ? candidates[0] : undefined;
+        const argumentsList = args(node).filter(argument => argument.type !== 'comment');
+        const receiver = target?.extension
+          ? argumentsList.length === 0 ? call?.receiver : undefined
+          : argumentsList.length === 1 && target ? aspNetArgument(node, target.parameter) : undefined;
+        const group = receiver ? resolve(receiver, visible) : undefined;
+        if (!target || !group || active.has(target.node.raw.id) || active.size >= 64 || expansions >= 256) {
+          unresolved(node);
+          continue;
+        }
+        expansions++;
+        const nestedScopes = new Map(scopes);
+        nestedScopes.set(target.node.raw.id, new Map([[target.parameter, { group }]]));
+        visit(target.node.raw.id, nestedScopes);
+        continue;
+      }
+      if (node.type === 'parameter') {
+        const name = field(node, 'name');
+        if (name && aspNetBuilderType.test(field(node, 'type')) && !visible[0]?.has(name)) {
+          visible[0]?.set(name, {});
+        }
+        continue;
+      }
+      if (node.type === 'variable_declarator') {
+        const name = node.children.find(child => child.type === 'identifier')?.text;
+        const value = node.children.find(child => child.type === 'equals_value_clause')?.children[0];
+        const type = node.parent?.childByFieldName('type')?.text ?? '';
+        const isGroup = aspNetBuilderType.test(type);
+        const unresolvedGroup = isGroup || value?.type === 'identifier' ||
+          groupConventions.has(aspNetCall(value)?.name ?? '') ||
+          /\.\s*MapGroup\s*\(/.test(value?.text ?? '');
+        if (name) {
+          const group = value ? resolve(value, visible) : undefined;
+          const isConstant = ['string', 'System.String'].includes(type) &&
+            node.parent?.parent?.children.some(child => child.type === 'modifier' && child.text === 'const');
+          visible[0]?.set(name, {
+            group: group ?? (unresolvedGroup ? undefined : aspNetRoot),
+            constant: isConstant ? aspNetString(value, visible) : undefined,
+          });
+        }
+        continue;
+      }
+      if (node.type === 'assignment_expression') {
+        const name = node.childByFieldName('left');
+        if (name?.type === 'identifier') {
+          const scope = visible.find(set => set.has(name.text));
+          const value = node.childByFieldName('right');
+          if (scope && (scope.get(name.text)?.group !== aspNetRoot || (value && /\.\s*MapGroup\s*\(/.test(value.text)))) {
+            scope.set(name.text, {});
+          }
+        }
+        continue;
+      }
+      if (!call || !method) continue;
+      const group = resolve(call.receiver, visible);
+      const pattern = aspNetString(aspNetArgument(node, 'pattern'), visible);
+      if (!group || pattern === undefined) { unresolved(node); continue; }
+      let auth = group.auth;
+      // Follow only conventions applied to this endpoint, not calls inside its handler.
+      let current = node;
+      while (current.parent?.type === 'member_access_expression') {
+        const outer = current.parent.parent;
+        const chained = aspNetCall(outer);
+        if (!outer || chained?.receiver.raw.id !== current.raw.id) break;
+        if (['RequireAuthorization', 'AllowAnonymous'].includes(chained.name)) auth += ' ' + chained.name;
+        current = outer;
+      }
+      add(method, join(group.prefix, pattern), call.member.childByFieldName('name') ?? node, auth);
+    }
+    active.delete(owner);
+  };
+  visit(root.raw.id, new Map());
+}
 export async function scanPolyglot(root: string, stack: Stack): Promise<ApiModel> {
   root = path.resolve(root);
   const endpoints: Endpoint[] = [];
@@ -129,18 +335,7 @@ export async function scanPolyglot(root: string, stack: Stack): Promise<ApiModel
           }
         }
       }
-      const groups = new Map<string, string>();
-      for (const node of descendants(parsed.root, 'variable_declarator')) {
-        const match = node.text.match(/^(\w+)\s*=\s*(\w+)\.MapGroup\(\s*"([^"]+)"/);
-        if (match) groups.set(match[1]!, join(groups.get(match[2]!) ?? '', match[3]!));
-      }
-      for (const node of descendants(parsed.root, 'invocation_expression')) {
-        const match = field(node, 'function').match(/^(\w+)\.Map(Get|Post|Put|Patch|Delete|Head|Options)$/);
-        if (!match) continue;
-        const route = stringArg(args(node)[0]);
-        if (route !== undefined) add(match[2]!, join(groups.get(match[1]!) ?? '', route), node, node.parent?.text ?? '');
-        else unresolved(node);
-      }
+      scanAspNetMinimalRoutes(parsed.root, add, unresolved);
     } else if (stack === 'laravel') {
       const calls = [...descendants(parsed.root, 'scoped_call_expression'), ...descendants(parsed.root, 'member_call_expression')];
       for (const node of calls) {
