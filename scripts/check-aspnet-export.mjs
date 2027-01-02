@@ -18,11 +18,25 @@ try {
   const inventory = path.join(dir, 'routes.json');
   run('dotnet', ['run', '--project', project, '--no-build', '--', inventory]);
   const rows = JSON.parse(readFileSync(inventory, 'utf8'));
-  assert.deepEqual(rows.map(r => [r.method, r.path]).sort(), [['GET', '/files/{*path}'], ['GET', '/items/{id}'], ['POST', '/items']]);
+  const expected = [
+    ['GET', '/admin/reports'],
+    ['GET', '/api/ops/health'],
+    ['GET', '/api/ops/reports'],
+    ['GET', '/api/tenants/{tenantId}/items'],
+    ['GET', '/api/tenants/{tenantId}/items/{itemId}'],
+    ['GET', '/files/{*path}'],
+    ['GET', '/items/{id}'],
+    ['POST', '/items'],
+    ['POST', '/v2/items'],
+  ];
+  assert.deepEqual(rows.map(r => [r.method, r.path]).sort(), expected);
   const output = path.join(dir, 'openapi.json');
   const cli = 'packages/cli/dist/bin.js';
   run(process.execPath, [cli, 'import-routes', inventory, '--format', 'generic', '--out', output]);
   const model = JSON.parse(run(process.execPath, [cli, 'scan', '--spec', output, '--json']));
-  assert.deepEqual(model.endpoints.map(e => e.id).sort(), ['GET /files/:path*', 'GET /items/:id', 'POST /items']);
-  console.log('ASP.NET runtime exporter verified.');
+  const ids = result => result.endpoints.map(endpoint => endpoint.id).sort();
+  const source = JSON.parse(run(process.execPath, [cli, 'scan', path.dirname(project), '--adapter', 'aspnet', '--json']));
+  assert.deepEqual(ids(source), ids(model));
+  assert.equal(source.endpoints.length, expected.length);
+  console.log('ASP.NET source discovery matches the exported runtime inventory.');
 } finally { rmSync(dir, { recursive: true, force: true }); }
