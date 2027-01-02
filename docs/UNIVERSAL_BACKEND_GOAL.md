@@ -4,8 +4,8 @@ The standalone workflow is available through `--spec`. See
 [OpenAPI usage](standalone-openapi.md) and [adapter development](adapter-development.md)
 for commands and coverage limits. Platform verification requires the CI matrix
 and independent route inventories. The CI workflow defines Windows smoke
-checks and pinned Linux inventory checks. A successful remote Windows run
-remains necessary to confirm Windows behavior for a new release.
+checks and pinned Linux inventory checks. A successful run on Windows remains necessary to confirm Windows behavior
+for a new release.
 
 ## Goal
 
@@ -36,8 +36,9 @@ Runtime route imports cover dynamically registered routes when the framework
 can export its route table. See [adapter development](adapter-development.md).
 Independent project checks and their scope are recorded in
 [route inventory verification](route-inventory-verification.md).
-The CI workflow includes Windows, macOS and Linux smoke checks. Windows results
-require a GitHub Actions run. Rails and ASP.NET runtime exporters have local
+The CI workflow includes Windows, macOS and Linux smoke checks. The [Windows
+smoke instructions](route-inventory-verification.md#run-the-windows-smoke-checks-locally)
+cover the same checks on a local Windows PC. Rails and ASP.NET runtime exporters have local
 routing-framework checks. Binary file uploads and catch-all inventory imports
 are covered by automated tests. Independent inventory coverage is scoped as
 described in the verification document.

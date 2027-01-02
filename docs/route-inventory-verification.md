@@ -61,4 +61,27 @@ After building packages, run `node scripts/check-aspnet-export.mjs` with
 `node scripts/check-rails-export.mjs`. Both checks exercise the real routing
 framework, export a catch-all route and import the inventory through the CLI.
 The Linux CI job runs both checks. The cross-platform smoke matrix also
-runs the ASP.NET check. Windows execution requires a GitHub Actions runner.
+runs the ASP.NET check.
+
+## Run the Windows smoke checks locally
+
+If a hosted runner is unavailable, use PowerShell on a Windows PC with
+Git, Node.js 22, pnpm 12.15.0, and the .NET 8 SDK. Check out the exact Mantis
+commit to verify and run these commands from the repository root.
+
+```powershell
+git rev-parse HEAD
+node --version
+pnpm.cmd --version
+dotnet --version
+pnpm.cmd install --frozen-lockfile
+pnpm.cmd build:packages
+node scripts/universal-smoke.mjs
+node scripts/check-aspnet-export.mjs
+pnpm.cmd exec vitest run packages/core/tests/media-serialization.test.ts packages/cli/tests/import-routes.test.ts packages/runner/tests/server-manager.test.ts packages/cli/tests/tui-entry.test.ts
+```
+
+Each command must exit successfully. Record the commit, Windows version,
+and results so the verification can be attributed to the exact build.
+The server manager test checks that Mantis can start a local server through
+an npm script and shut down the process tree.

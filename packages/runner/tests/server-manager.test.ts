@@ -88,7 +88,7 @@ describe('server-manager', () => {
     expect(await detectServerCommand(dir, 'express')).toEqual({ command: 'yarn', args: ['run', 'start'], cwd: dir });
   });
 
-  it('auto-starts and stops a Node server when not already running', async () => {
+  it('starts a server through an npm script and stops its process tree', async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'mantis-autostart-'));
     tempDirs.push(dir);
 
@@ -107,7 +107,7 @@ s.listen(Number(process.env.PORT), '127.0.0.1');
     );
     await fs.writeFile(
       path.join(dir, 'package.json'),
-      JSON.stringify({ name: 'autostart-test', main: 'server.mjs' }),
+      JSON.stringify({ name: 'autostart-test', scripts: { start: 'node server.mjs' } }),
     );
 
     const baseUrl = `http://127.0.0.1:${port}`;
@@ -120,14 +120,15 @@ s.listen(Number(process.env.PORT), '127.0.0.1');
       timeoutMs: 10000,
     });
 
-    expect(managed.started).toBe(true);
-    expect(await isServerReachable(baseUrl)).toBe(true);
+    try {
+      expect(managed.started).toBe(true);
+      expect(await isServerReachable(baseUrl)).toBe(true);
+    } finally {
+      await managed.stop();
+    }
 
-    await managed.stop();
-    // Give OS a moment to release the socket
-    await new Promise((r) => setTimeout(r, 150));
     expect(await isServerReachable(baseUrl, 200)).toBe(false);
-  });
+  }, 15000);
 
   it('parses quoted command lines and derives the effective port from baseUrl', () => {
     expect(parseCommandLine('node "my server.js" --flag \'a b\'')).toEqual([
